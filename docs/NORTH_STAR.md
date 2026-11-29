@@ -4,6 +4,8 @@ Status: Current
 Owner: Krish Raja
 Last verified: 2026-11-26
 
+Serves: Mindmake's visibility rung of the priority ladder, through makeyourmindup's North Star (new organic subscribers a week).
+
 > By 31 December 2026, the publication grows every week from posts people share because they are useful, with zero paid boosts, and people who make the calls or make the work in the creative, arts, music, entertainment, media and sports industries make up most of the new subscribers.
 
 Set by Krish on 18 October 2026; its reader narrowed by Krish on 26 November 2026. It is not reached yet. It is what every session in this repository works toward.
