@@ -91,7 +91,13 @@ class LearnTests(unittest.TestCase):
             root = config_root(tmp)
             doc = learn.build(posts(), {'ok': True, 'directive': {'web_analytics': block()}}, entries(), SUNDAY, root)
             self.assertEqual((doc['judged_week_of'], doc['for_week_of'], doc['basis']), (JUDGED, PLAN, 'subscribers'))
-            self.assertEqual(doc['counts'], {'posts_in_week': 7, 'from_the_mix': 6, 'not_from_the_mix': 1})
+            self.assertEqual({k: doc['counts'][k] for k in ('posts_in_week', 'from_the_mix', 'not_from_the_mix')},
+                             {'posts_in_week': 7, 'from_the_mix': 6, 'not_from_the_mix': 1})
+            # No board read: the one post not from the mix is unjoined, said as such.
+            self.assertEqual(doc['counts']['board'], 'absent')
+            self.assertEqual(doc['counts']['kinds'], {'mix_post': 6, 'piece_post': 0, 'offday_post': 0, 'unjoined': 1})
+            self.assertEqual(doc['counts']['verdicts_by_channel']['instagram'],
+                             {'works': 1, 'neutral': 0, 'fails': 1, 'insufficient': 0})
             verdicts = {r['concept_id']: r['verdict'] for r in doc['rows']}
             self.assertEqual(verdicts, {'meme-a': 'works', 'meme-b': 'works', 'meme-c': 'works',
                                         'carousel-d': 'fails', 'carousel-e': 'fails', 'level-up-f': 'insufficient'})
@@ -103,6 +109,36 @@ class LearnTests(unittest.TestCase):
             text = json.dumps(learned)
             for private in ('post0', 'meme-a', 'placement_', 'carousel-d', 'sessions'):
                 self.assertNotIn(private, text)
+
+    def test_posts_not_from_the_mix_are_matched_to_board_items(self):
+        """A post the index does not have is joined to the board's off-day item or piece by its utm_content; the
+        lanes, and so the mix, do not move on it (counts only)."""
+        week = WEEK_POSTS + [('instagram', '2026-11-13', None), ('x', '2026-11-11', None)]
+        piece = '0f0f0f0f-0000-4000-8000-000000000001'
+        contents = ['placement_%02d' % n for n in range(len(week))]
+        contents[6] = learn.route.item_content('offday-tue-1', 'x')
+        contents[8] = learn.route.item_content(piece, 'instagram')
+        listed = {'offdays': [{'id': 'tue-1', 'day': 'tue', 'option_id': '1', 'item': 'offday-tue-1'}],
+                  'days': [{'day': 'wed', 'piece_id': piece}]}
+        posts_read = {'posts': [posted(n, c, d, contents[n]) for n, (c, d, _) in enumerate(week)]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = config_root(tmp)
+            directive = {'ok': True, 'directive': {'web_analytics': block()}}
+            doc = learn.build(posts_read, directive, entries(), SUNDAY, root, listed)
+            self.assertEqual(doc['counts']['board'], 'read')
+            self.assertEqual(doc['counts']['kinds'], {'mix_post': 6, 'piece_post': 1, 'offday_post': 1, 'unjoined': 1})
+            self.assertEqual(sum(sum(v.values()) for v in doc['counts']['verdicts_by_channel'].values()), 9)
+            self.assertEqual(len(doc['rows']), 6, 'only mix posts reach the lanes')
+            learned = mix.learn_from_verdicts(doc, root)
+            self.assertEqual(learned['counts']['kinds']['offday_post'], 1)
+            text = json.dumps(learned)
+            for private in ('post0', 'offday-tue', piece, 'placement_'):
+                self.assertNotIn(private, text)
+            # A board that could not be read is named by its code; nothing is guessed.
+            self.assertEqual(learn.build(posts_read, directive, entries(), SUNDAY, root, 'board_unreachable')
+                             ['counts']['board'], 'board_unreachable')
+        self.assertEqual(learn.board_items(None), {})
+        self.assertEqual(learn.read_board(False, dt.date(2026, 11, 9)), 'absent')
 
     def test_a_verdict_changes_next_weeks_plan(self):
         """The wire end to end: subscriber verdicts, mix learn, the committed file, and mix plan reading it."""
@@ -170,10 +206,12 @@ class LearnTests(unittest.TestCase):
             buffer = FakeBuffer([raw(n, c, d, 'placement_%02d' % n) for n, (c, d, _) in enumerate(WEEK_POSTS)])
             text = io.StringIO()
             with patch.object(learn, 'read_entries', return_value=(entries(), {})), contextlib.redirect_stdout(text):
-                code = learn.main(['learn', '--now', SUNDAY], buffer=(buffer, None), make_client=FakeCC, root=root)
+                code = learn.main(['learn', '--now', SUNDAY], buffer=(buffer, None), make_client=FakeCC, root=root,
+                                  board=False)
             self.assertEqual(code, 0, text.getvalue())
             self.assertIn('learn: week of 2026-11-09 for the plan of 2026-11-23; 7 posts, 6 from the mix; by subscribers '
                           'works=3 neutral=0 fails=2 insufficient=1', text.getvalue())
+            self.assertIn('board absent mix_post=6 piece_post=0 offday_post=0 unjoined=1', text.getvalue())
             for private in ('post0', 'meme-', 'placement_'):
                 self.assertNotIn(private, text.getvalue())
             self.assertTrue((root / '.scratch/learn/verdicts-for-2026-11-23.json').is_file())
@@ -181,7 +219,7 @@ class LearnTests(unittest.TestCase):
             text = io.StringIO()
             with patch.object(learn, 'read_entries', return_value=(entries(), {})), contextlib.redirect_stdout(text):
                 code = learn.main(['learn', '--now', SUNDAY], buffer=(None, 'Buffer not configured'),
-                                  make_client=FakeCC, root=root)
+                                  make_client=FakeCC, root=root, board=False)
             self.assertEqual((code, text.getvalue().strip()), (1, 'learn: not written; buffer_not_configured'))
 
 

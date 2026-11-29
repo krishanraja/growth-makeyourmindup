@@ -30,6 +30,19 @@ the shadow week the PC automations, the daily heartbeat
 ([jobs/daily-growth.md](jobs/daily-growth.md)) and the GitHub workflows keep
 running unchanged.
 
+## What this engine gives Krish
+
+- **He approves an idea and its mock once, and the engine carries it everywhere.** His yes on a concept in the
+  week's mix plan releases every post made from it on Instagram, YouTube, TikTok and X, while each post matches the
+  approved mock and passes every check; LinkedIn stays his click ([engine/concepts.py](engine/concepts.py),
+  AGENTS.md, "Idea and mock approval").
+- **It is the one system that judges ideas by the subscribers they brought**, not by engagement (Ruling, Krish,
+  2026-11-12). Every Sunday the learn run ([engine/run/learn.py](engine/run/learn.py)) judges the last full week's
+  posts by the sign-ups their own links brought and commits `lists/mix-learn/for-<Monday>.json`, which moves next
+  week's mix toward the lanes that worked.
+- **What it should do with that every Sunday:** tell content-engine and Krish which kind of idea to chase next,
+  from that learn file and the latest `docs/reviews/*-what-works.md` review.
+
 ## Four engines
 
 Krish opens a Codex session with "Run Acquisition", "Run Engagement", "Run
