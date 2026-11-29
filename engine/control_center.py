@@ -169,7 +169,7 @@ def opener(loopback=False):
     return urllib.request.build_opener(*handlers)
 
 
-# Canonical JSON and digests ------------------------------------------------
+# Canonical JSON and digests
 
 def whole(value):
     """Send whole numbers as int: JavaScript writes 1 where Python writes 1.0."""
@@ -223,7 +223,7 @@ def payload_digest(wall, channel=None, exact_payload=None, target=None, amount_u
     return sha256_hex(whole(value))
 
 
-# The published report schema ----------------------------------------------
+# The published report schema
 
 def load_schema():
     with open(SCHEMA_PATH, encoding='utf-8') as handle:
@@ -311,7 +311,7 @@ def schema_errors(value, schema, path='report'):
     return errors
 
 
-# Building a report --------------------------------------------------------
+# Building a report
 
 def iso(value=None):
     return instant(value).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -705,7 +705,7 @@ def build_report(run_id, mode, observed_at, revision, captured_at, status, objec
     return validate_report(report)
 
 
-# The client ---------------------------------------------------------------
+# The client
 
 class Client:
     """The six protocol calls for one engine, over HTTPS to the approved origin."""
@@ -962,7 +962,7 @@ def match_decisions(decisions, proposals):
     return out
 
 
-# The go-live step of the autonomy loop ------------------------------------
+# The go-live step of the autonomy loop
 
 def _decided_at(item):
     """A decision's time, or None when it has none that can be read."""

@@ -225,7 +225,7 @@ class ProposedQuestionsTest(unittest.TestCase):
         self.assertEqual(hold['reason'], 'The proposed AI-answer questions could not be read')
 
 
-# AEO's win kits, the digest re-ask and shipped answer pieces (proposed 1.23.0; Ruling, Krish, 2026-11-13) ---------
+# AEO's win kits, the digest re-ask and shipped answer pieces (proposed 1.23.0; Ruling, Krish, 2026-11-13)
 
 HOSTS = ['home.makeyourmindup.ai', 'makeyourmindup.ai']
 KIT_A = {

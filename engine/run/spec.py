@@ -39,7 +39,7 @@ VERDICTS = ('works', 'neutral', 'fails', 'insufficient')
 LENGTH = {'week': 7, 'piece': 8, 'express': 1}
 
 
-# Computed fields ------------------------------------------------------------
+# Computed fields
 
 def payload(slot):
     """Exactly what Krish signs for one slot; no other field moves the digest."""
@@ -158,7 +158,7 @@ def with_mix(spec, mix):
     return computed(spec)
 
 
-# Lint -----------------------------------------------------------------------
+# Lint
 
 def lint_digest(spec):
     """What lint.json is bound to: the spec less its signature and Buffer draft ids.
@@ -515,7 +515,7 @@ def lint_report(spec, records=None, root=ROOT, urgency=None):
             'spec_sha256': digest, 'errors': result['errors'], 'warnings': result['warnings']}
 
 
-# Computed readiness ---------------------------------------------------------
+# Computed readiness
 
 def run_dir(spec, runs=None, root=ROOT):
     run_id = spec.get('run_id') if isinstance(spec, dict) else None
@@ -780,7 +780,7 @@ def status(spec, runs=None, root=ROOT, records=None):
                       for slot in spec['slots']]}
 
 
-# The saved Buffer drafts ------------------------------------------------------
+# The saved Buffer drafts
 
 def fill_drafts(spec, posts):
     """A copy with each slot's buffer_draft_id, buffer_channel_id and meta read from
@@ -817,7 +817,7 @@ def fill_drafts(spec, posts):
     return spec
 
 
-# The blind send test for a slot -------------------------------------------
+# The blind send test for a slot
 
 def send_test_review(spec, slot_id, answer=None, stage=None, assets=None):
     """A slot's blind request, or with the reader's answer the review record run status reads.
@@ -848,7 +848,7 @@ def send_test_review(spec, slot_id, answer=None, stage=None, assets=None):
             'payload_sha256': slot['payload_sha256'], 'send_test': result}
 
 
-# Command line ---------------------------------------------------------------
+# Command line
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='growth.py run', description='Run specs: new, lint and computed status. Offline.')

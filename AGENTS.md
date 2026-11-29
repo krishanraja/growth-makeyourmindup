@@ -375,9 +375,9 @@ humour on Mindmake, and no joke that needs more than one outside reference to la
 and never runs on a schedule; each call costs about half a cent, capped at 200 a day. Install:
 `pip install -r requirements-humour.txt && pip install --no-deps -r requirements-humour-engine.txt`.
 
-## Ask divergent-thinker (2026-11-18)
+## Ask divergence-engine (2026-11-18)
 
-divergent-thinker is the fleet's divergent thinking engine: it proposes ideas and measures how far an idea sits from
+divergence-engine (formerly divergent-thinker; renamed by Ruling, Krish, 2026-11-24) is the fleet's divergent thinking engine: it proposes ideas and measures how far an idea sits from
 the obvious one, and never sends, posts or spends. This engine reaches it only through Control Center's route on its
 own bearer (`POST /api/growth/engines/makeyourmindup/divergent`, control-center#963), in `engine/divergent.py`. It is
 **dormant until Control Center serves it**: every use reads capabilities first, and with `features.divergent` not
@@ -446,7 +446,7 @@ Neither readable means the desk is unavailable and the week runs exactly as befo
 - **Ideas only** (`docs/ENGINE-BOUNDARY.md`): the sheet gives the claim and the mechanic; content-engine keeps the
   story, copy, design and rendering.
 - **Engines.** The humour engine reads an idea's premise through `engine/humour.py`, its three house rules holding;
-  divergent-thinker runs in namespace `growth-makeyourmindup:ideas` (`growth.py divergent score --lane ideas` with the
+  divergence-engine runs in namespace `growth-makeyourmindup:ideas` (`growth.py divergent score --lane ideas` with the
   three obvious ideas, free). Unavailable is never a pass.
 - **Walls.** Each idea reaches Krish only as a concept in the week's one mix plan proposal, stage `plan` behind
   `strategy`; approving it approves the idea and its mock, nothing more. The desk never posts, sends or spends, and

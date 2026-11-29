@@ -100,7 +100,7 @@ def refusal(error):
     return 'divergent-thinker: not consulted (' + str(code) + '); nothing was retried'
 
 
-# Recovery plays -------------------------------------------------------------
+# Recovery plays
 
 def spark_text(spark):
     """The play in words, as Krish reads it: what it is, how it works, why it is not obvious, the first step."""
@@ -196,7 +196,7 @@ def recovery(client, directive, gap, sent, now, held=False):
     return chosen, [line[:500] for line in lines], holds
 
 
-# Hooks before the mix plan --------------------------------------------------
+# Hooks before the mix plan
 
 def plan_hooks(mix, ideas=()):
     """[(where, hook)] the plan would carry: each concept's claim (its caption hook) and each idea's planned Note."""
@@ -242,7 +242,7 @@ def guard_hooks(client, mix, ideas=(), live=()):
             'divergence_index': answer.get('divergenceIndex')}
 
 
-# Recording what went live ----------------------------------------------------
+# Recording what went live
 
 URL = re.compile(r'https?://\S+', re.I)
 
@@ -281,7 +281,7 @@ def record_live(client, posts, now):
     return 'divergent-thinker: recorded ' + str(len(items)) + ' live posts to ' + HOOKS
 
 
-# At will: any session in this repository, by hand -----------------------------
+# At will: any session in this repository, by hand
 
 # The ops Control Center's route takes, and the ones that spend model calls on its key (a refusal while held).
 OPS = ('map', 'provoke', 'challenge', 'diverge', 'score', 'record')

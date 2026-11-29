@@ -102,7 +102,7 @@ def is_closed(engine, state):
     return state == CLOSED or state in getattr(mod, 'CLOSED_STATES', ())
 
 
-# Records ------------------------------------------------------------------------------------------------
+# Records
 
 
 def privacy_errors(record):
@@ -314,7 +314,7 @@ def check(root=ROOT):
     return errors
 
 
-# Start --------------------------------------------------------------------------------------------------
+# Start
 
 
 def _first_action(engine, records):
@@ -355,7 +355,7 @@ def start(engine, root=ROOT, now=None, private=True, session=None):
                           'forbidden_actions': contract['forbidden_actions']}}
 
 
-# Sessions and handoffs ---------------------------------------------------------------------------------
+# Sessions and handoffs
 
 SESSION_RULE = ('One engine per session. Work owned by another engine becomes a handoff (python growth.py engine '
                 'handoff); ask Krish the question it prints, send its message to that engine\'s session, and '

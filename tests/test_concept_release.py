@@ -232,7 +232,7 @@ class ReleaseBase(unittest.TestCase):
 
 
 class ConceptReleaseTests(ReleaseBase):
-    # End to end -------------------------------------------------------------------------
+    # End to end
 
     def test_end_to_end_a_dispatched_plan_he_approves_schedules_its_derived_post_in_the_window(self):
         items = self.stage.propose()
@@ -339,7 +339,7 @@ class ConceptReleaseTests(ReleaseBase):
         self.assertEqual((plan, reason), (None, 'no_open_plan'), 'his yes on the mix plan never parents a go-live')
         self.assertEqual(items[0]['stage'], 'plan')
 
-    # The review, read back by its exact sha --------------------------------------------------
+    # The review, read back by its exact sha
 
     def test_a_review_for_another_sha_is_refused(self):
         # The review the dispatch carries was of other words: the runner refuses to record it.
@@ -393,7 +393,7 @@ class ConceptReleaseTests(ReleaseBase):
         self.assertEqual(judge.call_count, 1, 'the one judge, fed the Control Center readback')
         self.assertEqual(calls[0]['lens'], 'send-test')
 
-    # The week's holds, loud ------------------------------------------------------------------
+    # The week's holds, loud
 
     def test_a_week_with_no_plan_in_control_center_holds_loudly(self):
         self.stage.hand_derived()
@@ -534,7 +534,7 @@ class ConceptReleaseTests(ReleaseBase):
         self.assertEqual(summary['holds'], {'concept_post_not_reviewed': 1, 'share_ask_refused': 1}, summary)
         self.assertEqual(self.buf.mutations(), [])
 
-    # The mix plan dispatch --------------------------------------------------------------------
+    # The mix plan dispatch
 
     def test_the_mix_plan_payload_is_closed_and_recomputed(self):
         payload = dispatch_of(self.stage.plan)

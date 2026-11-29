@@ -192,7 +192,7 @@ class PayloadRejected(ValueError):
         super().__init__(code)
 
 
-# The closed payload shapes ----------------------------------------------------
+# The closed payload shapes
 
 def _closed(value, required, optional=frozenset(), where='payload'):
     if not isinstance(value, dict):
@@ -530,7 +530,7 @@ def load_payload(path):
         raise PayloadRejected('payload_unreadable') from None
 
 
-# Authority ------------------------------------------------------------------------
+# Authority
 
 def new_formats(root=None):
     """Formats that are not derivatives of an approved piece: each needs his eyes alone.
@@ -562,7 +562,7 @@ def needs_own_review(slot, formats):
     return bool(slot['per_item_review']) or fmt in formats or any(p in formats for p in re.split(r'[-_]', fmt))
 
 
-# The plan a proposal names ---------------------------------------------------------
+# The plan a proposal names
 
 def open_plan(cc, decisions, now):
     """(plan, None) for the newest plan Krish approved that is still open, or (None, code).
@@ -605,7 +605,7 @@ def open_plan(cc, decisions, now):
     return None, 'no_open_plan'
 
 
-# The go-live manifest ---------------------------------------------------------------
+# The go-live manifest
 
 class Slots:
     def __init__(self):
@@ -919,7 +919,7 @@ def golive_item(pid, run_id, group, kind, number, parts, on, day, root, express,
                     expires_at=max(dues) if dues else None, stage='go_live', parent_proposal_id=plan_id)
 
 
-# Go-lives proposed before a channel was handed to another engine ---------------------------
+# Go-lives proposed before a channel was handed to another engine
 
 PART = re.compile(r'\(part (\d+) of (\d+)\)$')
 HANDED_OFF_ONLY = ("It carried only a post on Krish's personal LinkedIn, which is growth-mindmake's since 13 "
@@ -1018,7 +1018,7 @@ def handed_off_golives(cc, sent, now, root=ROOT):
     return reports, withdraw, None, full
 
 
-# The week packet -----------------------------------------------------------------------
+# The week packet
 
 def packet_proposal(packet, plan):
     week, slots = packet['week'], packet['slots']
@@ -1051,7 +1051,7 @@ def packet_proposal(packet, plan):
                     + ask, 'advice', 'strategy', 'reviewed', exact_payload=words, stage='plan')
 
 
-# Reports ------------------------------------------------------------------------------------
+# Reports
 
 def _objectives():
     return [objective('new_subscribers', reason='Measured by the measure job; this handoff only proposes'),
@@ -1102,7 +1102,7 @@ def deliver_reports(cc, reports, summary):
             summary['loud'].append('report_conflict')
 
 
-# Posts made from an approved concept ---------------------------------------------------------
+# Posts made from an approved concept
 
 def review_record(slot, line):
     """The record autorelease reads back by this slot's exact payload_sha256 (cc_records.REVIEW).
@@ -1194,7 +1194,7 @@ def deliver_index(cc, day, entries, now, root, summary):
     deliver_records(cc, [index_report(day, len(found) + 1, fresh, now, root)], cc_records.INDEX, summary)
 
 
-# The weekly ideas board (growth-mix-plan) --------------------------------------------------------
+# The weekly ideas board (growth-mix-plan)
 
 def check_mock_links(mix, links, fetch):
     """Every mock link he opens from the ask is one of the files he approves (review 3, S7).
@@ -1362,7 +1362,7 @@ def deliver_version(cc, week_of, version, now, root, summary):
     deliver_records(cc, [version_report(week_of, len(found) + 1, version, now, root)], cc_records.VERSION, summary)
 
 
-# The run ------------------------------------------------------------------------------------
+# The run
 
 def handoff(event, payload, cc=None, buffer=None, now=None, deliver=False, fetch=None, root=None, out_path=None,
             fetch_bytes=None):

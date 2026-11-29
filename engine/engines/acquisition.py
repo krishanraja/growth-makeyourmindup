@@ -57,7 +57,7 @@ def _closed(record):
     return core.is_closed('acquisition', record.get('state'))
 
 
-# Detail checks ------------------------------------------------------------------------------------------
+# Detail checks
 
 
 def _opportunity_errors(record):
@@ -147,7 +147,7 @@ def validate_detail(record):
     return [] if isinstance(d.get('rule'), str) and d['rule'].strip() else ['a rule states detail.rule']
 
 
-# Ranking ------------------------------------------------------------------------------------------------
+# Ranking
 
 
 def has_path(record):
@@ -179,7 +179,7 @@ def rank_routes(opportunities):
     return sorted(sorted(open_, key=lambda r: r['id']), key=strength, reverse=True)
 
 
-# Outreach -----------------------------------------------------------------------------------------------
+# Outreach
 
 
 def outreach_errors(draft):
@@ -384,7 +384,7 @@ def add(record, root=core.ROOT):
     return core.append('acquisition', record, root)
 
 
-# Recovery -----------------------------------------------------------------------------------------------
+# Recovery
 
 
 def _brief(r):

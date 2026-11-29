@@ -151,7 +151,7 @@ def validate_detail(record):
     return errors
 
 
-# Domain rules -------------------------------------------------------------------------------------------
+# Domain rules
 
 
 def _outgoing(item):

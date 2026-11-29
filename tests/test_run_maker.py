@@ -188,7 +188,7 @@ class MakerTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    # The stage ----------------------------------------------------------------------------------
+    # The stage
 
     def handoff(self, payload, now=PLANNED):
         return handoff.handoff(handoff.MIX_PLAN, payload, self.cc.client(), None, now, True, self.drive.fetch, ROOT,
@@ -230,7 +230,7 @@ class MakerTests(unittest.TestCase):
         return autorelease.autorelease(self.cc.client(), self.buf.client(), RELEASE_AT, True,
                                        lambda url: self.drive.fetch(url)[:2], board=self.board)
 
-    # End to end ---------------------------------------------------------------------------------
+    # End to end
 
     def test_end_to_end_the_maker_drafts_tomorrow_and_release_schedules_each_post(self):
         self.approved(routed=True)
@@ -361,7 +361,7 @@ class MakerTests(unittest.TestCase):
             route.content_of('...')
 
     # content-engine's 10/10 judges (Ruling, Krish, 2026-11-12: "Judge them; count passes."). Since 26 Nov 2026
-    # content-engine's make flow asks them itself; the maker binds the pass to the post it saves. -------------------
+    # content-engine's make flow asks them itself; the maker binds the pass to the post it saves.
 
     def test_every_carousel_and_short_is_bound_to_its_post_and_no_judge_is_asked(self):
         self.approved()
@@ -573,7 +573,7 @@ class MakerTests(unittest.TestCase):
         per_day = len(cfg['slot_times']) * len(cfg['channels'])
         self.assertLessEqual(per_day, handoff.MAX_INDEX_PARTS, 'one index record per draft fits the day index')
 
-    # His authority -----------------------------------------------------------------------------------
+    # His authority
 
     def test_an_unapproved_concept_makes_no_draft(self):
         # Ruling (Krish, 2026-11-12): with no approved mix the week makes nothing and asks him once; nothing of his
@@ -616,7 +616,7 @@ class MakerTests(unittest.TestCase):
             code = maker.main(['maker', '--deliver', '--now', NOW], out=out.append)
         self.assertEqual((code, json.loads(out[0])['holds']), (1, {'anthropic_key_missing': 1}))
 
-    # The mocks ---------------------------------------------------------------------------------------
+    # The mocks
 
     def test_a_mock_whose_bytes_differ_from_its_hash_makes_no_draft(self):
         self.approved()
@@ -703,7 +703,7 @@ class MakerTests(unittest.TestCase):
         self.assertIn('https://drive.usercontent.google.com/download?id=SyntheticDriveFile0002&export=download',
                       self.drive.calls, 'the corrected file is downloaded and hashed before use')
 
-    # The words and the review --------------------------------------------------------------------------
+    # The words and the review
 
     def test_a_slot_with_no_caption_holds_and_the_maker_writes_none(self):
         payload = dispatch_of(self.plan)
@@ -765,7 +765,7 @@ class MakerTests(unittest.TestCase):
         self.assertNotIn(self.concept['idea'], review['user'])
         self.assertNotIn('drive.usercontent', review['user'])
 
-    # The slots record -------------------------------------------------------------------------------
+    # The slots record
 
     def test_slots_that_differ_from_the_plan_he_approved_hold_loudly(self):
         self.approved()
@@ -865,7 +865,7 @@ class MakerTests(unittest.TestCase):
         summary, code = self.make()
         self.assertEqual((code, summary['holds']), (1, {'slots_record_missing': 1}), summary)
 
-    # With no approved mix: one ask a week, nothing drafted (Ruling, Krish, 2026-11-12 and 2026-11-26) -------------
+    # With no approved mix: one ask a week, nothing drafted (Ruling, Krish, 2026-11-12 and 2026-11-26)
 
     def asks(self):
         """Every ask on his list: the proposals with this title, across every report."""
@@ -987,7 +987,7 @@ class MakerTests(unittest.TestCase):
                          'with no plan at all the week holds loudly, as before')
         self.assertEqual((self.asks(), self.words.calls), ([], []))
 
-    # Which day, which channels -------------------------------------------------------------------
+    # Which day, which channels
 
     def test_by_hand_only_today_or_tomorrow_is_made(self):
         self.approved()
@@ -1040,7 +1040,7 @@ class MakerTests(unittest.TestCase):
             maker.placement_files(mocks[:1], 'carousel', 'tiktok')
 
 
-    # His words on the option (Ruling, Krish, 2026-11-02) --------------------------------------------
+    # His words on the option (Ruling, Krish, 2026-11-02)
 
     def noted(self, note):
         """The plan approved per option on the board, every option carrying his words."""

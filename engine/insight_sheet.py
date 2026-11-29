@@ -57,7 +57,7 @@ METHODS_PATHS = (Path('skills') / 'insight-desk' / 'references' / 'methods-by-ca
                  Path('candidates') / 'insight-desk' / 'references' / 'methods-by-category.md')
 
 
-# Reading -------------------------------------------------------------------------------------------------------
+# Reading
 
 def adapter(root=ROOT):
     path = Path(root) / ADAPTER
@@ -114,7 +114,7 @@ def _int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-# Checking ------------------------------------------------------------------------------------------------------
+# Checking
 
 def _scores(node, where, errors):
     if isinstance(node, dict):
@@ -349,7 +349,7 @@ def check(sheet, methods=None):
     return errors
 
 
-# Into the mix --------------------------------------------------------------------------------------------------
+# Into the mix
 
 def concept_id(lane, idea_id):
     """The concept_id the mix gives an idea in a lane (engine/mix.py, idea_pool): two ideas with the same one would
@@ -405,7 +405,7 @@ def load(path, methods=None):
     return sheet
 
 
-# Command line --------------------------------------------------------------------------------------------------
+# Command line
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='python3 -m engine.insight_sheet',

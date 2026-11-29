@@ -168,7 +168,7 @@ def first_line(words, limit=72):
     return line if len(line) <= limit else line[:limit - 3].rstrip() + '...'
 
 
-# Boost readings -------------------------------------------------------------------------------------------
+# Boost readings
 
 
 def boost_readings(records):
@@ -202,7 +202,7 @@ def covering(post, boosts):
             and b['window_start'] - dt.timedelta(days=LEAD_DAYS) <= day <= b['window_end']]
 
 
-# The reading ----------------------------------------------------------------------------------------------
+# The reading
 
 
 def _row(post, indicator, boosts):

@@ -58,7 +58,7 @@ PLAN_FILE = Path('specs') / 'standing-plan.json'
 EXPERIMENTS_FILE = 'experiments.json'
 
 
-# Weeks and days, in New York ----------------------------------------------------------------
+# Weeks and days, in New York
 
 def _midnight(day):
     from .run.spec import ny_midnight
@@ -113,7 +113,7 @@ def _sunday(monday):
     return (monday + dt.timedelta(days=6)).isoformat()
 
 
-# What has passed ------------------------------------------------------------------------------
+# What has passed
 
 def local_candidates(root, now):
     """[(proposal_id, reason)] for the runner's own standing asks whose subject has passed: the standing plan once

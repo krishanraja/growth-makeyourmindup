@@ -721,7 +721,7 @@ class HandoffTests(unittest.TestCase):
                 self.assertEqual(growth.main(['run', 'handoff', '--event', GO_LIVE, '--payload', str(path)]), 1)
         self.assertEqual(json.loads(out.getvalue())['error'], 'buffer_key_missing')
 
-    # B1: what goes out besides the words is signed and shown --------------------------
+    # B1: what goes out besides the words is signed and shown
 
     def instagram_draft(self, first_comment='Synthetic first comment for the post.', tags=None):
         image = dict(self.fix.image, image={'altText': 'Synthetic alt text',
@@ -776,7 +776,7 @@ class HandoffTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'wrong_account'):
             specmod.fill_drafts({'slots': [slot]}, {'ig-1': post})
 
-    # B2 ---------------------------------------------------------------------------------
+    # B2
 
     def test_a_draft_on_another_account_is_never_proposed(self):
         self.buf.posts[P_X]['channel']['name'] = 'synthetic-other-venture'
@@ -785,7 +785,7 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(summary['holds'], {'wrong_account': 1})
         self.assertNotIn('x-1', parse_manifest(self.proposals()[0]['exact_payload']))
 
-    # S5 and the run window -----------------------------------------------------------------
+    # S5 and the run window
 
     def test_an_impossible_due_date_holds_that_slot_in_the_handoff(self):
         self.fix.slots[1] = self.fix.maker('x-1', 'x', P_X, due='2026-02-30T14:00:00Z')
@@ -845,7 +845,7 @@ class HandoffTests(unittest.TestCase):
         summary, _ = self.run_handoff()
         self.assertEqual(summary['holds'], {'due_outside_run_window': 1})
 
-    # The second adversarial review of the posting path, 29 Oct 2026 ------------------------
+    # The second adversarial review of the posting path, 29 Oct 2026
 
     def test_the_handoff_reads_every_page_of_decisions(self):
         # F100: his No on the plan is the 102nd decision, past the first page of 100.

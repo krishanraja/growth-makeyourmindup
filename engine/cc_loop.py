@@ -100,7 +100,7 @@ def week_start(now):
     return dt.datetime(monday.year, monday.month, monday.day, tzinfo=dt.timezone(offset)).astimezone(UTC)
 
 
-# The loop -----------------------------------------------------------------
+# The loop
 
 class Loop:
     def __init__(self, client, command, run_id, clock=None):
@@ -212,7 +212,7 @@ def run(client, command, run_id, build, since, clock=None):
     return loop.finish(build, since)
 
 
-# The GitHub runner --------------------------------------------------------
+# The GitHub runner
 
 def clean_env():
     return {key: value for key, value in os.environ.items() if key not in SECRET_ENV}
@@ -683,7 +683,7 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
     return report, ('offline_checks_failed' if failed else None)
 
 
-# The publication workspace ------------------------------------------------
+# The publication workspace
 
 ALL_SOURCES = 'publication'
 SOURCE_PREFIX = 'source:'
@@ -1004,7 +1004,7 @@ def workspace_report(job, run_id, now, envelopes=(), queue=None, observations=No
     return report, None
 
 
-# Local state in the workspace ---------------------------------------------
+# Local state in the workspace
 
 def state_path(root, name):
     return Path(root) / STATE_DIR / name

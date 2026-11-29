@@ -68,7 +68,7 @@ def iso(value):
     return instant(value).isoformat()
 
 
-# 1. The readback -------------------------------------------------------------
+# 1. The readback
 
 def plan_errors(mix_doc, cfg):
     """Why this week's plan file cannot be trusted as the plan he was shown, or None.
@@ -175,7 +175,7 @@ def judge(pid, week_of, item, concepts, trust, proposals, decisions, ledger=None
     return record, None
 
 
-# The same readback on L0, from Control Center ---------------------------------------
+# The same readback on L0, from Control Center
 
 PART_SCHEMA = 'growth-mix-part/1'
 PART_KEYS = frozenset({'schema', 'week_of', 'part', 'parts', 'targets', 'concepts'})
@@ -304,7 +304,7 @@ def plan_path(root, week_of):
     return Path(root) / MIX_DIR / ('plan-' + week_of + '.json')
 
 
-# 2. Apply to a run ---------------------------------------------------------------
+# 2. Apply to a run
 
 def _go_live_part(spec, existing):
     """The week's go-live part of an existing decision.json, checked against its signature, or None."""
@@ -471,7 +471,7 @@ def _monday(spec):
     return (day - dt.timedelta(days=day.weekday())).isoformat()
 
 
-# The loop's hook -------------------------------------------------------------------
+# The loop's hook
 
 def after_readback(root, decisions, now=None):
     """Called by the Control Center loop right after it matches decisions. Returns lines to print.

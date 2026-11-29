@@ -141,7 +141,7 @@ def probe(cc, run_id_of, schema, cap):
     return None
 
 
-# Addresses ---------------------------------------------------------------------
+# Addresses
 
 def review_run_id(payload_sha256):
     return SLUG + ':review:' + payload_sha256[:12]
@@ -174,7 +174,7 @@ def mocks_run_id(week_label, key, number):
     return SLUG + ':mocks:' + week_label + ':' + key + ':' + str(number)
 
 
-# Records too large for one report ------------------------------------------------
+# Records too large for one report
 
 def chunked(schema, make, items):
     """The fewest records make(items_chunk, i, n) can be split into, items in order, each fitting one report.
@@ -235,7 +235,7 @@ def latest_version(records):
     return group
 
 
-# Writing -----------------------------------------------------------------------
+# Writing
 
 def objectives():
     return [objective('new_subscribers', reason='Measured by the measure job; this lane only records'),
