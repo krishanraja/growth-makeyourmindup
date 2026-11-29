@@ -4,6 +4,20 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-11-29
+
+Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
+
+From "What changed recently":
+
+- 2026-11-16 Krish asked for an aggressive 7-day push (16 Nov): the analysis first, then a comment campaign approved in batches in Codex, and a boost test on the top performers, each boost on his Yes.
+- 2026-11-15 Krish asked to improve automated creative production and advertising analysis, with ad account changes draft-only and no launches or budget changes.
+
+From "Where it is right now":
+
+- No branch is left unmerged: the hourly stray guard (.github/workflows/stray-guard.yml) deletes merged and closed-PR branches, opens a pull request for any branch idle six hours, marks drafts idle a day ready, merges green ones and lists the rest in one issue; AGENTS.md tells every session to read open pull requests first and land or delete its branch. (2026-11-26)
+- tests/test_lane_docs.py no longer checks the links inside the krish-canon block, which is rendered from ai-harness and names files in other repositories, so the canon sync pull request can pass. (2026-11-26)
+
 ## 2026-11-28
 
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
