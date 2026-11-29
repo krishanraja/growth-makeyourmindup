@@ -1,0 +1,67 @@
+{
+  "schema": "growth-mix-learn/1",
+  "basis": "subscribers",
+  "for_week_of": "2026-11-30",
+  "judged_week_of": "2026-11-16",
+  "lanes": {},
+  "channels": {},
+  "counts": {
+    "posts_in_week": 37,
+    "from_the_mix": 0,
+    "not_from_the_mix": 37,
+    "board": "absent",
+    "kinds": {
+      "mix_post": 0,
+      "piece_post": 0,
+      "offday_post": 0,
+      "unjoined": 37
+    },
+    "verdicts_by_channel": {
+      "tiktok": {
+        "works": 0,
+        "neutral": 0,
+        "fails": 0,
+        "insufficient": 2
+      },
+      "x": {
+        "works": 0,
+        "neutral": 0,
+        "fails": 0,
+        "insufficient": 7
+      },
+      "threads": {
+        "works": 0,
+        "neutral": 0,
+        "fails": 0,
+        "insufficient": 7
+      },
+      "youtube": {
+        "works": 0,
+        "neutral": 0,
+        "fails": 0,
+        "insufficient": 4
+      },
+      "facebook": {
+        "works": 0,
+        "neutral": 0,
+        "fails": 0,
+        "insufficient": 7
+      },
+      "instagram": {
+        "works": 0,
+        "neutral": 0,
+        "fails": 0,
+        "insufficient": 8
+      },
+      "substack-notes": {
+        "works": 0,
+        "neutral": 0,
+        "fails": 0,
+        "insufficient": 2
+      }
+    },
+    "joined_to_a_lane": 0,
+    "no_lane": 0,
+    "insufficient_because": {}
+  }
+}
