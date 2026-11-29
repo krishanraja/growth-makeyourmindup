@@ -198,7 +198,7 @@ PREVIEW_CLEAR_ROUTE = {
 DROP_HOLD = 'edit_would_drop_alt_text_or_ai_label'
 
 
-# Slot identity -------------------------------------------------------------
+# Slot identity
 
 def slot_digest(slot, domain=None):
     """sha256 of the canonical JSON of exactly what would act, under its path's domain.
@@ -399,7 +399,7 @@ def verify_asset_bytes(slot, paths):
     return True
 
 
-# Live Buffer state ---------------------------------------------------------
+# Live Buffer state
 
 def _post(value):
     if isinstance(value, dict) and 'status' not in value and isinstance(value.get('post'), dict):
@@ -505,7 +505,7 @@ def _carried(slot, target):
     return alts, ai
 
 
-# Exact call arguments ------------------------------------------------------
+# Exact call arguments
 
 def _asset_input(asset, alts):
     kind = media_kind(asset)
@@ -787,7 +787,7 @@ def stored_link_preview(slot, post):
     return bool(service_meta(post, CHANNELS[slot['channel']][0]).get('linkAttachment'))
 
 
-# Plan ----------------------------------------------------------------------
+# Plan
 
 def decision_digest(decision):
     return sha256_hex(decision.get('slots'))
@@ -1260,7 +1260,7 @@ def release_plan(spec, decision, ledger=None, asset_paths=None, channels=None, n
     return {'calls': calls, 'holds': holds, 'ledger': ledger}
 
 
-# Readback ------------------------------------------------------------------
+# Readback
 
 def _readback_digest(post):
     return hashlib.sha256(json.dumps(post, sort_keys=True, separators=(',', ':'),
@@ -1408,7 +1408,7 @@ def engine_publications(posts, ledger, accounts=None):
     return out
 
 
-# Command line --------------------------------------------------------------
+# Command line
 
 def _golive_ledger_part(root, key):
     path = Path(root) / '.scratch' / 'cc' / 'golive-ledger.json'  # engine/cc_loop.py GOLIVE_LEDGER

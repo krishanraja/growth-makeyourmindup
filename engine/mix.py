@@ -66,7 +66,7 @@ LANE_NAMES = {'repurposed_carousel': 'repurposed carousels', 'meme': 'memes', 'p
               'level_up': 'level-up advice'}
 
 
-# Configuration --------------------------------------------------------------
+# Configuration
 
 def load(root=ROOT):
     """mix.json, checked against the social records: every lane placement a format its channel takes."""
@@ -128,7 +128,7 @@ def targets(root=ROOT, urgency=None):
     return out
 
 
-# Layout ---------------------------------------------------------------------
+# Layout
 
 def rest_days(cfg):
     """The days nothing publishes (mix.json rest_days; Ruling, Krish, 2026-11-02: "Let's eliminate Sunday from
@@ -217,7 +217,7 @@ def interleave(counts):
     return order
 
 
-# Concepts -------------------------------------------------------------------
+# Concepts
 
 def _slug(text):
     out = ''.join(c if c.isalnum() else '-' for c in str(text).lower()).strip('-')
@@ -285,7 +285,7 @@ def ready(concept):
     return bool(concept['claim']) and (bool(concept['mock_sha256']) or concept['text_only'])
 
 
-# The plan -------------------------------------------------------------------
+# The plan
 
 def plan(inventory, week_of, ideas=(), mocks=None, learned=None, root=ROOT, urgency=None):
     """The week's mix, its concepts and the one plan proposal for Krish."""
@@ -479,7 +479,7 @@ def payload_text(mix, cfg):
     return '\n'.join(head + [line for _, line in items] + tail)
 
 
-# A week too long for one approval -------------------------------------------------
+# A week too long for one approval
 
 PAYLOAD_CAP = 8000  # engine/control_center.py proposal: an exact_payload over it is held, never cut
 EVIDENCE_CAP = 12  # the report schema's evidence items a proposal carries: one mock view link per concept
@@ -665,7 +665,7 @@ def lines_changed(engine_text, approved_text):
     return max(dropped, added)
 
 
-# Learning -------------------------------------------------------------------
+# Learning
 
 # Since 12 November the verdicts are by subscribers (Ruling, Krish, 2026-11-12: the engine reads subscribers
 # every week and judges posts by subscribers, not engagement): the scheduled learn workflow
@@ -767,7 +767,7 @@ def learned_for(week_of, root=ROOT):
     return value, path
 
 
-# Command line ---------------------------------------------------------------
+# Command line
 
 LIVE_FILE = divergent.LIVE_FILE  # written by growth.py run measure auto
 

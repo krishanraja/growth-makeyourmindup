@@ -65,7 +65,7 @@ def missing(secret):
     return 'missing_secret:' + secret
 
 
-# Inputs -------------------------------------------------------------------------------------------------
+# Inputs
 
 
 def _error_code(exc):
@@ -214,7 +214,7 @@ def live_buffer():
     return buffer_client(links=True)
 
 
-# The rows -----------------------------------------------------------------------------------------------
+# The rows
 
 
 def _pieces_days(listed):
@@ -382,7 +382,7 @@ def gather(start, days, fixtures=None, now=None):
     return read_board(board, mondays), read_buffer(client, since, why)
 
 
-# LEDGER.md ----------------------------------------------------------------------------------------------
+# LEDGER.md
 
 
 def _cell(value):
@@ -406,7 +406,7 @@ def markdown(ledger):
     return '\n'.join(lines) + '\n'
 
 
-# The command --------------------------------------------------------------------------------------------
+# The command
 
 
 def summary(ledger):

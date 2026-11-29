@@ -170,7 +170,7 @@ def digest_on_file(s):
     return value if isinstance(value, str) and DIGEST.match(value) else None
 
 
-# AEO's win kits (proposed 1.23.0; Ruling, Krish, 2026-11-13) --------------------------------------
+# AEO's win kits (proposed 1.23.0; Ruling, Krish, 2026-11-13)
 
 def _text(value, limit=300):
     """A string field with its whitespace collapsed, cut to limit, or None."""
@@ -606,7 +606,7 @@ def block(directive):
     return lines
 
 
-# Proposing the questions for his approval (Ruling, Krish, 2026-11-13) -----------------------------
+# Proposing the questions for his approval (Ruling, Krish, 2026-11-13)
 
 def _clean(text):
     return ' '.join(str(text).split()).strip('"\u201c\u201d ')

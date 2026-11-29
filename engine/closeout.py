@@ -59,7 +59,7 @@ STATUS_BULLET = re.compile(r'^- .*\((\d{4}-\d{2}-\d{2})\)$')
 EM_DASH = '—'
 
 
-# A note ---------------------------------------------------------------------
+# A note
 
 def parse_note(name, text):
     """{path, date, status, changed, next, check, problems}. Each label starts a line and runs on until the
@@ -130,7 +130,7 @@ def read_notes(root=ROOT):
             for p in sorted(folder.glob('*.md')) if p.name.lower() != 'readme.md']
 
 
-# NOW.md ---------------------------------------------------------------------
+# NOW.md
 
 def _section(lines, heading):
     """(start, end): the heading's index and the next '## ' heading's (or the end), or None."""

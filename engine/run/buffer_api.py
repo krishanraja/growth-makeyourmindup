@@ -195,7 +195,7 @@ class Buffer:
     def __repr__(self):
         return '<Buffer client>'
 
-    # Transport -------------------------------------------------------------
+    # Transport
 
     def _send(self, body):
         data = json.dumps(body, ensure_ascii=False).encode('utf-8')
@@ -250,7 +250,7 @@ class Buffer:
             raise BufferError('buffer_bad_response')
         return result['data']
 
-    # Reads -----------------------------------------------------------------
+    # Reads
 
     def account_check(self):
         """Proves the key works. Returns ids only: {'account': True, 'organization_ids': [...]}."""
@@ -292,7 +292,7 @@ class Buffer:
             variables['after'] = page['endCursor']
         raise BufferError('too_many_posts')
 
-    # The one mutation --------------------------------------------------------
+    # The one mutation
 
     def schedule_draft(self, post, due_at, text=None):
         """Schedule one draft at exactly due_at, carrying its whole payload.
@@ -315,7 +315,7 @@ class Buffer:
         return result['post']
 
 
-# Carrying a draft forward ---------------------------------------------------
+# Carrying a draft forward
 
 def _uncarried(record, handled):
     """True when the record sets a field (truthy) the edit does not handle (F109)."""
@@ -497,7 +497,7 @@ def signed_meta(post, hashes):
     return _plain_numbers(body)
 
 
-# Media bytes -----------------------------------------------------------------
+# Media bytes
 
 def download_bytes(url, cap=ASSET_CAP, timeout=ASSET_TIMEOUT, loopback_for_tests=False):
     """The bytes at url, read fresh, capped. Never sends a key. Any failure raises

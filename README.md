@@ -4,6 +4,13 @@ The social media manager and distribution engine for makeyourmindup and
 Krish's named personal accounts. It owns posting strategy, amplification,
 authorised automatic posting, engagement preparation, live audits and
 channel performance. It makes no asset and writes no caption.
+
+**Its place in Krish's second brain.** This repository is an engine, not a brain structure or a consultant: Krish
+approves an idea and its mock once, and it carries the posts to every channel with the subscribe route, checks and
+read-back. It is the only part that can say which of his ideas brought people in, because it measures each post by
+the sign-ups it brought. It serves the first of his three jobs, organising the mundane (scheduling, posting,
+read-back and measurement), so his attention goes to the ideas.
+
 [The ownership and handoff contract](docs/ENGINE-BOUNDARY.md)
 keeps those responsibilities separate. Growth preserves evidence, tracks
 each placement and fits human review into 20 minutes a day, 30 on Sunday. Krish
@@ -29,6 +36,19 @@ with Control Center (AGENTS.md, "Outreach for Make Your Mind Up"). Through
 the shadow week the PC automations, the daily heartbeat
 ([jobs/daily-growth.md](jobs/daily-growth.md)) and the GitHub workflows keep
 running unchanged.
+
+## What this engine gives Krish
+
+- **He approves an idea and its mock once, and the engine carries it everywhere.** His yes on a concept in the
+  week's mix plan releases every post made from it on Instagram, YouTube, TikTok and X, while each post matches the
+  approved mock and passes every check; LinkedIn stays his click ([engine/concepts.py](engine/concepts.py),
+  AGENTS.md, "Idea and mock approval").
+- **It is the one system that judges ideas by the subscribers they brought**, not by engagement (Ruling, Krish,
+  2026-11-12). Every Sunday the learn run ([engine/run/learn.py](engine/run/learn.py)) judges the last full week's
+  posts by the sign-ups their own links brought and commits `lists/mix-learn/for-<Monday>.json`, which moves next
+  week's mix toward the lanes that worked.
+- **What it should do with that every Sunday:** tell content-engine and Krish which kind of idea to chase next,
+  from that learn file and the latest `docs/reviews/*-what-works.md` review.
 
 ## Four engines
 
@@ -68,10 +88,13 @@ an `instruction_ack` when the session acted on his instruction.
 [docs/LANES.md](docs/LANES.md) says, in plain words, what runs on its own
 (L0 GitHub Actions), what waits for one press in Control Center (L2) and
 what waits for Krish's hands (L3: LinkedIn, the Buffer plan, one-time set-up
-in [docs/SETUP-ONCE.md](docs/SETUP-ONCE.md)). GitHub Actions runs nine
-workflows: control-center, release, measure, keys, handoff, check,
-maker ([docs/MAKER.md](docs/MAKER.md)), ledger and learn
-([docs/MIX.md](docs/MIX.md), "Learning"). There
+in [docs/SETUP-ONCE.md](docs/SETUP-ONCE.md)). GitHub Actions runs ten
+engine workflows: control-center, release, measure, keys, handoff, check,
+maker ([docs/MAKER.md](docs/MAKER.md)), ledger, learn
+([docs/MIX.md](docs/MIX.md), "Learning") and discoverability (Mondays,
+`engine/run/discoverability.py`), plus three housekeeping workflows:
+auto-merge, branch-sweep and stray-guard (AGENTS.md, "No branch is ever left
+unmerged"). There
 are no Claude routines and no Claude schedules of any kind (Krish, 29 Oct
 2026): a new schedule is a GitHub Actions job. His one exception that day is
 the daily credits session in `lanes.json` (`claude_sessions`,

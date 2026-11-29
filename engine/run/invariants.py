@@ -293,7 +293,7 @@ def load_boundary(root=ROOT):
     return data
 
 
-# The production boundary (Ruling, Krish, 2026-11-26) --------------------------------------------
+# The production boundary (Ruling, Krish, 2026-11-26)
 
 BOUNDARY_SKIP = ('.git', '.scratch', 'node_modules', '__pycache__', '.pytest_cache', '.venv')
 CODE_SUFFIXES = ('.py', '.mjs', '.js', '.cjs', '.ts', '.sh', '.ps1', '.yml', '.yaml')
@@ -354,7 +354,7 @@ def check_production_boundary(root=ROOT):
     return problems
 
 
-# Authority and lanes (Krish, 27 Oct 2026: rules R105 to R107) -----------------
+# Authority and lanes (Krish, 27 Oct 2026: rules R105 to R107)
 
 AUTHORITY_FIELDS = ('schema_version', 'kind', 'note', 'source_file', 'first_signed_week', 'show_before_post_until',
                     'publish_board', 'derivative_formats', 'new_formats_need_eyes', 'any_other_class', 'krish_hands')

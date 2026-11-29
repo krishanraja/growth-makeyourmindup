@@ -17,11 +17,11 @@ channels right now, the faster we learn."
 - `--ideas FILE`: this week's filler ideas, each with `idea_id`, `lane`,
   `idea`, `claim`, `source_url` and `source_date`, and optionally `note`, the
   Substack Note hook planned with it. Given ideas, the plan also asks
-  divergent-thinker to score every caption hook and Note against the live posts
+  divergence-engine to score every caption hook and Note against the live posts
   held here, with zero model calls, and flags in `hook_guard` a hook that sits on
   the obvious one or repeats one already live; nothing is dropped. Dormant until
   Control Center serves it; `--offline` skips it (AGENTS.md, "Ask
-  divergent-thinker");
+  divergence-engine");
   to check a hook by hand, `python growth.py divergent score --problem TEXT --ideas-file F --obvious-file F`
   (AGENTS.md, "At will");
 - `--mocks FILE`: `{concept_id: {claim, mock_sha256, style_card?}}` once the mocks exist (each mock made in a Claude

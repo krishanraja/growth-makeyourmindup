@@ -563,7 +563,7 @@ class AutoreleaseTests(unittest.TestCase):
                        BKEY, TOKEN, self.fix.golive['payload_sha256']):
             self.assertNotIn(secret, text)
 
-    # B1: the digest covers everything the edit sends ------------------------------
+    # B1: the digest covers everything the edit sends
 
     def test_a_metadata_change_after_approval_holds(self):
         # Krish approved the post with no topic, no tags and this alt text. A topic,
@@ -579,7 +579,7 @@ class AutoreleaseTests(unittest.TestCase):
             self.assertEqual(self.buf.posts[P_THREADS]['status'], 'draft')
             self.assertEqual(summary['slots'].get('scheduled'), 1)
 
-    # B2: the account, not just the service ----------------------------------------
+    # B2: the account, not just the service
 
     def test_a_draft_on_another_account_holds(self):
         # Same service, another venture's channel in the shared organisation.
@@ -595,7 +595,7 @@ class AutoreleaseTests(unittest.TestCase):
         self.assertEqual(summary['holds'], {'wrong_account': 1})
         self.assertEqual(self.buf.posts[P_X]['status'], 'draft')
 
-    # S1: schedule only near the due time ----------------------------------------------
+    # S1: schedule only near the due time
 
     def test_a_slot_more_than_ninety_minutes_out_is_never_read_or_edited(self):
         summary, code = self.run_once(now='2026-11-04T12:29:00Z')  # 91 minutes before DUE
@@ -614,7 +614,7 @@ class AutoreleaseTests(unittest.TestCase):
         self.assertEqual(self.buf.mutations(), [])
         self.assertEqual(self.buf.posts[P_THREADS]['status'], 'draft')
 
-    # S4: the scheduled-after-decline alarm ----------------------------------------------
+    # S4: the scheduled-after-decline alarm
 
     def test_a_no_after_scheduling_is_loud_and_never_unscheduled(self):
         self.run_once()
@@ -656,7 +656,7 @@ class AutoreleaseTests(unittest.TestCase):
         summary, code = self.run_once()
         self.assertEqual((code, summary['loud'], summary['holds']), (0, [], {}))
 
-    # S3: read order -----------------------------------------------------------------------
+    # S3: read order
 
     def old_golives(self, prefix, count=30):
         for n in range(count):
@@ -684,7 +684,7 @@ class AutoreleaseTests(unittest.TestCase):
         self.assertEqual(len(reads), 5, [c['path'] for c in reads])
         self.assertEqual(summary['slots']['scheduled'], 2)
 
-    # S5: an impossible date ------------------------------------------------------------------
+    # S5: an impossible date
 
     def test_an_impossible_due_date_holds_that_slot_only(self):
         lines = [dict(self.fix.lines[0], due_at='2026-02-30T14:00:00Z'), self.fix.lines[1], self.fix.lines[2]]
@@ -706,7 +706,7 @@ class AutoreleaseTests(unittest.TestCase):
         self.assertEqual((code, summary['holds']), (0, {'bad_due_at': 1}))
         self.assertEqual(summary['slots'].get('scheduled'), 1)
 
-    # Nits ---------------------------------------------------------------------------------------
+    # Nits
 
     def test_already_scheduled_means_the_full_digest_not_words_and_time(self):
         self.run_once()
@@ -743,7 +743,7 @@ class AutoreleaseTests(unittest.TestCase):
         self.assertEqual(summary['holds'], {'readback_mismatch': 1})
         self.assertEqual(summary['slots']['scheduled'], 1)
 
-    # The second adversarial review of the posting path, 29 Oct 2026 ------------------------
+    # The second adversarial review of the posting path, 29 Oct 2026
 
     def page_like_control_center(self):
         """The stand-in serves only decisions after since, 100 a read, as the real route does."""

@@ -93,6 +93,10 @@ Growth reads nothing new:
 Growth receives finished assets with their captions in the manifest and posts them; content-engine reads its reviews
 and the mix at week open and at learn.
 
+Growth's performance hand-back is `lists/mix-learn/for-<Monday>.json` (the Sunday learn file: every post judged by
+the subscribers it brought, counts only) and the latest performance review, always named
+`docs/reviews/YYYY-MM-DD-what-works.md`; other files in `docs/reviews` are one-off reads, not the performance review.
+
 ## 26 October 2026: the original split (history)
 
 Ruling: Krish, 26 October 2026. Superseded on 26 November 2026 where it leaves any production with Growth (above).

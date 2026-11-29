@@ -65,7 +65,7 @@ def _number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
 
 
-# Attribution --------------------------------------------------------------------------------------------
+# Attribution
 
 
 def attribute(source_rows):
@@ -139,7 +139,7 @@ def _attribution_errors(rows, value, source_rows):
     return errors
 
 
-# Freshness, windows and the ladder ----------------------------------------------------------------------
+# Freshness, windows and the ladder
 
 
 def freshness(observation, now):
@@ -203,7 +203,7 @@ def scorecard(observation, now, metric=None):
             'unavailable': unavailable, 'paid_counted': False}
 
 
-# Allocation ---------------------------------------------------------------------------------------------
+# Allocation
 
 
 def _recommendation_errors(i, rec, memo_day, evidence_ok):
@@ -304,7 +304,7 @@ def allocation_errors(memo, links=None, memo_day=None):
     return errors + _money_errors(memo.get('money'), evidence_ok)
 
 
-# Detail rules -------------------------------------------------------------------------------------------
+# Detail rules
 
 
 def _observation_errors(d):
@@ -398,7 +398,7 @@ def validate_detail(record):
     return errors
 
 
-# Shared history -----------------------------------------------------------------------------------------
+# Shared history
 
 # What an evidence record must show for each basis that changes something, and for each spend case.
 SHOWS = {
@@ -469,7 +469,7 @@ def check_shared(everything):
     return errors
 
 
-# Recovery -----------------------------------------------------------------------------------------------
+# Recovery
 
 
 def _open(record):

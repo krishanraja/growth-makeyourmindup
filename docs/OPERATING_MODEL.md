@@ -254,7 +254,7 @@ everything is, and what needs to be done every day.
 
 ## 4. The ledger: one place for what's what
 
-`calendar/ledger.json` in this repository has one row per day per slot. Each
+`calendar/ledger.json`, built by this repository as a run artifact and never committed, has one row per day per slot. Each
 row holds:
 
 - date, slot (hero or off-day), series and format;

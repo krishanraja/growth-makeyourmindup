@@ -67,7 +67,7 @@ class SessionTests(unittest.TestCase):
                             'Measurement judges results; Publishing only checks the reader view',
                             extra.get('links', ()), None, extra.get('to_session'), self.root, NOW)
 
-    # close --------------------------------------------------------------------------------------------------
+    # close
 
     def test_close_refuses_missing_and_weak_learnings(self):
         for weak in (None, [], ['none'], ['Nothing'], ['too short to say'], ['Nothing, it all went fine today'],
@@ -145,7 +145,7 @@ class SessionTests(unittest.TestCase):
                    self.root, NOW)
         self.assertEqual(core.check(self.root), [])
 
-    # handoff ------------------------------------------------------------------------------------------------
+    # handoff
 
     def test_handoff_appends_to_the_target_queue_and_prints_the_paste_message(self):
         with self.assertRaises(ValueError):
@@ -219,7 +219,7 @@ class SessionTests(unittest.TestCase):
         # A later session the same day need not list what an earlier session already reported.
         core.close('publishing', learnings(better_next_time=OTHER), self.root, NOW)
 
-    # done ---------------------------------------------------------------------------------------------------
+    # done
 
     def test_done_closes_the_handoff_in_the_target_only(self):
         made = self.handoff()
@@ -255,7 +255,7 @@ class SessionTests(unittest.TestCase):
         pending = core.start('acquisition', self.root, NOW)['recover']['outstanding_approvals']
         self.assertIn(gated, [r['id'] for r in pending])
 
-    # privacy -------------------------------------------------------------------------------------------------
+    # privacy
 
     def test_no_url_in_a_committed_handoff_or_session(self):
         post = 'https://www.linkedin.com/posts/someone-activity-123'
@@ -276,7 +276,7 @@ class SessionTests(unittest.TestCase):
         core.close('publishing', learnings(handoffs=[made['id']]), self.root, NOW)
         self.assertEqual(core.check(self.root), [])
 
-    # session links, private --------------------------------------------------------------------------------
+    # session links, private
 
     def test_the_registry_lives_under_scratch_and_the_cli_sets_shows_and_clears_it(self):
         link = 'https://chatgpt.com/codex/tasks/task-measure'
@@ -359,7 +359,7 @@ class SessionTests(unittest.TestCase):
         good = dict(made, detail=dict(made['detail'], from_session_ref=link))
         self.assertEqual(core.validate(good), [])
 
-    # Krish's example, end to end ---------------------------------------------------------------------------
+    # Krish's example, end to end
 
     def test_publishing_schedules_then_hands_the_results_to_measurement(self):
         core.append('publishing', edition(), self.root)

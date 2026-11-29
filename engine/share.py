@@ -108,7 +108,7 @@ def rules_or_default(rules=None):
     return _DEFAULT[0]
 
 
-# The share-CTA lint -------------------------------------------------------
+# The share-CTA lint
 
 def cta_applies(snackable, rules=None):
     """Whether post copy of this kind is checked for share asks (share.json share_cta_scope)."""
@@ -132,7 +132,7 @@ def cta_errors(text, rules=None):
     return found
 
 
-# The share block ----------------------------------------------------------
+# The share block
 
 def _role(text, rules):
     """The words before the first clause break: who the person is, never what the clause says they do."""
@@ -289,7 +289,7 @@ def receiver_relation(text, rules=None):
     return None
 
 
-# The blind send test ------------------------------------------------------
+# The blind send test
 
 def _canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False)

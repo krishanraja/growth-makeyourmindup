@@ -121,7 +121,7 @@ def count(value, field):
     return value
 
 
-# Configuration: invariants/ga4.json ---------------------------------------
+# Configuration: invariants/ga4.json
 
 def load_config(root=ROOT, path=None):
     """The measurement id, the env names and the event names with their verified flags."""
@@ -170,7 +170,7 @@ def verified_event(config, key):
     return event['name']
 
 
-# Credentials ---------------------------------------------------------------
+# Credentials
 
 class Credentials:
     """A service account's email, RSA key and the property id. The key never prints."""
@@ -230,7 +230,7 @@ def credentials(environ=None):
     return Credentials(email, n, d, property_id)
 
 
-# Minimal DER and RS256 -----------------------------------------------------
+# Minimal DER and RS256
 
 def _tlv(data, pos):
     """One DER element at pos: (tag, start of value, end of value)."""
@@ -346,7 +346,7 @@ def assertion(creds, now=None):
     return signing_input + '.' + b64url(creds.sign(signing_input.encode('ascii')))
 
 
-# Transport: two Google origins, no redirects, bounded ----------------------
+# Transport: two Google origins, no redirects, bounded
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     """A redirect could carry the bearer elsewhere, so none is followed."""
@@ -452,7 +452,7 @@ def run_report(creds, transport, body, now=None):
                            'Accept': 'application/json'})
 
 
-# Requests -------------------------------------------------------------------
+# Requests
 
 def date_range(start, end, today):
     """At most 90 days, inclusive, ending before today in New York: today is still being processed."""
@@ -544,7 +544,7 @@ def capture_from_response(response, config, property_id, captured_at, start, end
     return validate_capture(capture, config, captured_at)
 
 
-# The ga4_report capture ------------------------------------------------------
+# The ga4_report capture
 
 def validate_capture(capture, config=None, now=None):
     """A GA4 report saved for the join: whole counts, no future capture, inside its range."""
@@ -590,7 +590,7 @@ def validate_capture(capture, config=None, now=None):
     return capture
 
 
-# Join to slots by utm_content --------------------------------------------------
+# Join to slots by utm_content
 
 def edition_link(tags):
     """True when a link's tags ({utm name: value}) are the weekly edition's: its three fixed tags, exactly, and an
@@ -720,7 +720,7 @@ def join(capture, spec, config=None, now=None):
             'newsletter': newsletter}
 
 
-# Control Center's directive block (protocol 1.10.0) -------------------------
+# Control Center's directive block (protocol 1.10.0)
 # Krish, 27 Oct 2026: "just get google analytics from control center". Control
 # Center reads the mymu property daily and sends this engine `web_analytics`:
 # rows of dim_type source_medium, landing_page and utm_content, where a
@@ -949,7 +949,7 @@ def reconcile(ga4_weekly_signups, substack_all_source):
     return out
 
 
-# Command line ------------------------------------------------------------------
+# Command line
 
 def _private_path(path, root, default):
     """Numbers stay out of git: inside --root or this repository only under .scratch/, and never overwritten."""

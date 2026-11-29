@@ -143,7 +143,7 @@ NAMES = {'x': 'X', 'instagram': 'Instagram', 'tiktok': 'TikTok', 'youtube': 'You
 LIVE = ['scheduled', 'sending', 'sent']
 STATE_DIR = Path('.scratch') / 'cc'
 
-# With no approved weekly mix (Ruling, Krish, 2026-11-12) ------------------------------------
+# With no approved weekly mix (Ruling, Krish, 2026-11-12)
 STANDING_PLAN = Path('specs') / 'standing-plan.json'
 # What week_state says when the week has no approved mix yet, waiting on the plan or on his press: the maker makes
 # nothing and asks him once. Every other hold (a record that does not match, a hash, a stop) stays as it was.
@@ -227,7 +227,7 @@ def is_draft(post):
     return isinstance(post, dict) and post.get('status') == 'draft' and post.get('dueAt') is None
 
 
-# The week's plan, slots and mock manifest, read back from Control Center ------------------------
+# The week's plan, slots and mock manifest, read back from Control Center
 
 def read_plan(cc, monday):
     """(parts, [(proposal, part record)]) of the plan in force, read by digest, or Held."""
@@ -342,7 +342,7 @@ def caption_of(manifest, concept_id, channel, fmt):
     return entry['words'], entry.get('title') or ''
 
 
-# One placement's files ---------------------------------------------------------------------
+# One placement's files
 
 def placement_files(mocks, fmt, channel):
     """The (sha256, extension) files a placement carries, from its concept's mocks in order, or Held.
@@ -368,7 +368,7 @@ def placement_files(mocks, fmt, channel):
     return [(sha, ext) for sha, ext, _ in picked]
 
 
-# The caption's checks and its review ------------------------------------------------------------------
+# The caption's checks and its review
 
 def brief_of(slot, concept, voice, files, note=None):
     """What the share declaration is told about the post: its channel, account, format, idea and claim.
@@ -500,7 +500,7 @@ def review_words(anthropic, slot, words, share, assets):
     return answer
 
 
-# Buffer --------------------------------------------------------------------------------------
+# Buffer
 
 def draft_metadata(channel, files, title):
     video = any(release.MEDIA.get('.' + ext) == 'video' for _, ext in files)
@@ -513,7 +513,7 @@ def draft_metadata(channel, files, title):
     return None
 
 
-# With no approved weekly mix: one ask a week (Ruling, Krish, 2026-11-12) ----------------------
+# With no approved weekly mix: one ask a week (Ruling, Krish, 2026-11-12)
 
 def standing_plan(root, decisions):
     """The standing plan (specs/standing-plan.json), or None when there is none or his latest decision on it is a no:

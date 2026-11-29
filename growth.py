@@ -255,7 +255,7 @@ def main(argv=None):
     sub.add_parser('ledger', help="calendar/ledger.json: each day's slot, stage, next action and owner (read-only)")
     sub.add_parser('engine', help='run one of the four engines from shared records: start, check, show, history (read-only); handoff, close, done')
     sub.add_parser('humour', help='the humour engine on call: check, compare, doctor (engine/humour.py)')
-    sub.add_parser('divergent', help='divergent-thinker at will: map, provoke, challenge, diverge, score, record (engine/divergent.py)')
+    sub.add_parser('divergent', help='divergence-engine (formerly divergent-thinker) at will: map, provoke, challenge, diverge, score, record (engine/divergent.py)')
     sub.add_parser('closeout', help='closeout notes: check them, or fold them into NOW.md (the fold job on main)')
     p = sub.add_parser('pieces'); p.add_argument('--days', type=int, default=21); p.add_argument('--full', action='store_true')
     p.add_argument('--feed-file'); p.add_argument('--now'); p.add_argument('--json', action='store_true')

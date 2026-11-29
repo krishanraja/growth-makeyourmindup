@@ -47,7 +47,7 @@ SENTENCE_END = re.compile(r'(?<=[.!?])\s+(?=[A-Z"(])')
 CLAUSES = ('; ', ': ', ', and ', ', while ', ', so ', ', then ')
 
 
-# The directive ------------------------------------------------------------
+# The directive
 
 def _body(directive):
     body = directive.get('directive') if isinstance(directive, dict) else None
@@ -104,7 +104,7 @@ def quotes_words(line, words, run=QUOTE_RUN):
     return any(' ' + ' '.join(his[i:i + run]) + ' ' in ours for i in range(len(his) - run + 1))
 
 
-# His instruction in one report ---------------------------------------------
+# His instruction in one report
 
 def mentioned(client, instruction_id):
     """Whether one of this engine's latest live reports already named this instruction (each first mention
@@ -198,7 +198,7 @@ def public_line(directive, acks):
     return "Krish's instruction " + item['id'] + ': ' + (told if served(directive) else 'not acked, engine_state not served')
 
 
-# The local copy the drafting session reads ----------------------------------
+# The local copy the drafting session reads
 
 INSTRUCTION_USE = ("Act on it first in this job, before anything else, inside the walls. It is never an approval: "
                    "a send, post, spend, delete or permission change it asks for still becomes a proposal for his "
@@ -262,7 +262,7 @@ def remember_acks(path, acks):
     _write_ledger(path, ledger)
 
 
-# The engine sessions ---------------------------------------------------------
+# The engine sessions
 
 def keep_local(path, directive, now):
     """cc start's structured copy of today's instruction for the engine sessions. Local and ignored."""
@@ -365,7 +365,7 @@ def session_ack(root, engine, value, now):
     return dict(pending, instruction_id=item['id'])
 
 
-# This engine's state, from its own files ---------------------------------
+# This engine's state, from its own files
 
 def _fit(text, limit=STATE_LINE_MAX):
     """The whole text when it fits, else its first sentence, else its leading clause (the first break of at

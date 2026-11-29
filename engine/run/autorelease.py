@@ -151,7 +151,7 @@ SHOW_BEFORE_POST_DEFAULT = '2026-11-29'
 DERIVATIVE_KEYS = ('derivative_formats', 'derivatives')
 
 
-# Show-before-post gate -------------------------------------------------------
+# Show-before-post gate
 
 def _authority(root=None):
     path = Path(root or ROOT) / AUTHORITY_FILE
@@ -217,7 +217,7 @@ def may_release(slot, golive_decision, board_decision, today, root=None):
     return standing_derivative_allowed(slot, board_decision, today, root)
 
 
-# The signed manifest ---------------------------------------------------------
+# The signed manifest
 
 def line_digest(line):
     """A go-live line's digest: the slot fields under the go-live domain (F105)."""
@@ -345,7 +345,7 @@ def parse_manifest(text, engine=True, bad=None):
     return lines
 
 
-# Reading the go-lives back from Control Center --------------------------------
+# Reading the go-lives back from Control Center
 
 def staged_report_run_id(proposal_id, payload_sha256):
     if not isinstance(proposal_id, str) or not isinstance(payload_sha256, str) or not HEX64.match(payload_sha256):
@@ -467,7 +467,7 @@ def revoked_versions(decisions):
     return [(pid, d) for _, pid, d in sorted(out, key=lambda row: row[0], reverse=True)]
 
 
-# One slot ------------------------------------------------------------------------
+# One slot
 
 class Run:
     def __init__(self, buffer, now, deliver, fetch, root=None, clock=None):
@@ -938,7 +938,7 @@ def check_revoked(cc, run, decisions, stopped, now, held):
                 run.check_scheduled(line)
 
 
-# The go-live ledger, kept in Control Center -----------------------------------------------
+# The go-live ledger, kept in Control Center
 
 def seed_claims(cc, state_root, proposals, decisions, now):
     """Read back, by their exact run_id, the go-lives this lane already finished acting on, into the
@@ -1005,7 +1005,7 @@ def record_claim(cc, action, now, root, outcomes):
     return isinstance(stored, dict) and stored.get('proposal_id') == action['proposal_id']
 
 
-# Posts made from an approved concept (the mix plan) -----------------------------------------
+# Posts made from an approved concept (the mix plan)
 
 MAX_DERIVED = 40  # derived slots read in one run; past it the run is loud (derived_too_many_reads)
 MAX_NUMBERED = 24  # day indexes and plan versions probed
@@ -1150,7 +1150,7 @@ def week_state(cc, monday, decisions, state_root, now, root, proposals=(), board
             'stopped_proposals': stopped, 'mix': binding}
 
 
-# The week's mix, approved once on the board (Ruling, Krish, 2026-10-30) ----------------------
+# The week's mix, approved once on the board (Ruling, Krish, 2026-10-30)
 
 MIX_PENDING = ('mix_board_not_configured', 'mix_not_approved', 'mix_not_proposed')
 
@@ -1506,7 +1506,7 @@ def derived_lane(cc, run, decisions, state_root, now, root, summary, proposals=(
         summary['derived']['repropose'] = again
 
 
-# The run ----------------------------------------------------------------------------
+# The run
 
 class Unpaged(Exception):
     """Krish's decisions did not page out within the cap: nothing is read as complete."""

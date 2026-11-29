@@ -86,7 +86,7 @@ def plain(text, field):
     return text
 
 
-# Growth-sources capture --------------------------------------------------
+# Growth-sources capture
 
 def validate_capture(capture, now=None):
     """A structured Substack Growth-sources read; F54 settle rule enforced."""
@@ -227,7 +227,7 @@ def paid_week(capture):
     return out
 
 
-# Followers per channel per day ------------------------------------------
+# Followers per channel per day
 
 def followers_daily(rows):
     """Daily follower snapshots per channel, via the shared metric registry."""
@@ -259,7 +259,7 @@ def followers_daily(rows):
     return [{'channel': p, 'scope': s, 'days': d} for (p, s), d in sorted(channels.items())]
 
 
-# North Star --------------------------------------------------------------
+# North Star
 
 def _scalar(text):
     text = text.strip()
@@ -592,7 +592,7 @@ def northstar(capture, today=None, root=ROOT, sources_path='invariants/sources.j
             'week_target': target, 'paid_subscribers': paid_week(capture), 'not_counted_because': why}
 
 
-# Built to be sent: the snackable lane's primary measure ---------------------
+# Built to be sent: the snackable lane's primary measure
 
 # Krish, 2026-10-28: snackable posts are built to be sent from one person to
 # another. Sends (native shares) per reach and saves per reach are their primary
@@ -640,7 +640,7 @@ def share_rates(channel, metrics, rules=None):
     return out
 
 
-# What-Works verdicts -----------------------------------------------------
+# What-Works verdicts
 
 def _indicator(row, field):
     if not isinstance(row, dict):
@@ -695,7 +695,7 @@ def verdict(post, history, window_hours, elapsed_hours):
     return judge(post, history, window_hours, elapsed_hours)['verdict']
 
 
-# Judged by subscribers ----------------------------------------------------
+# Judged by subscribers
 # Ruling (Krish, 2026-11-12): the engine reads subscribers every week and judges posts by subscribers, not
 # engagement. A post's verdict is the sign-ups attributed to it over its first seven days (the subscriber
 # judge window, jobs/measurement.md); engagement is kept beside it only as supporting evidence.
@@ -737,7 +737,7 @@ def judge_subscribers(sign_ups, sessions, elapsed_hours, covered=True, reason=No
     return out
 
 
-# Command line ------------------------------------------------------------
+# Command line
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
