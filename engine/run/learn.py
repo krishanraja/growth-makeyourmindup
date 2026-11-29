@@ -18,8 +18,9 @@ lanes. Each such post is then matched to the judged week's board items (content-
 /api/board/<Monday>/pieces, its off-day items and its pieces) by its utm_content (route.item_content, or the bare
 content_of(item), the rule Control Center binds on), and counted as a piece post, an off-day post or unjoined, with
 verdict tallies by channel for every post. Those are counts beside the lanes: the mix moves only on lane verdicts.
-The board read needs GROWTH_WRITEBACK_TOKEN; without it the board is 'absent' and every such post is unjoined. Reads only: Buffer's sent posts, today's directive and Control Center's records. It writes one
-local file under .scratch/learn/ and prints counts and codes only, never a word, URL, id or figure: this
+The board read needs GROWTH_WRITEBACK_TOKEN; without it the board is 'absent' and every such post is unjoined.
+Reads only: Buffer's sent posts, today's directive and Control Center's records. It writes one local
+file under .scratch/learn/ and prints counts and codes only, never a word, URL, id or figure: this
 repository and its Actions logs are public. Nothing here posts, sends, publishes or spends.
 """
 import argparse
