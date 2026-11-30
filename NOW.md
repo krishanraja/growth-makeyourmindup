@@ -2,7 +2,7 @@
 repo: krishanraja/growth-makeyourmindup
 product: makeyourmindup growth engine
 as_of: 2026-11-29
-head: 4d19929
+head: 126bbaf
 lifecycle: live
 production_url: none
 state_doc: README.md
@@ -33,6 +33,7 @@ The last reading is the whole week of 2 November: 1 new subscriber of 86, all so
 
 Lifecycle: live. The detail is in `README.md`.
 
+- the North Star now names what it serves above it (the Serves line Krish approved on 2026-11-29), so the auditor's vision check can trace its number to the Ikigai or the priority ladder. (2026-11-29)
 - The Sunday learn now counts every sent post by kind (mix post, piece post, off-day post, unjoined) and tallies every post's subscriber verdict by channel; the mix still moves only on lane verdicts. The board read stays absent until learn.yml carries GROWTH_WRITEBACK_TOKEN, so the kinds are not working yet. The README says what this engine gives Krish, and ENGINE-BOUNDARY.md names lists/mix-learn and the dated what-works review as the performance hand-back (F91 is partial: content-engine's cycle.json row s0-growth-reviews still reads the name-sorted latest file in docs/reviews). The AGENTS.md go-live wording (F20, F41) is held for Krish, because AGENTS.md is this repository's house rules; the proposed wording keeps the exact words for sends: "gather everything up to go-live: the finished assets and captions content-engine handed over (posted word for word), the exact words of any send, and the amount". (2026-11-29)
 - Documentation brought in line with the code. The README now says this engine's place in Krish's second brain (an engine that carries approved posts everywhere and measures each by the sign-ups it brought; it serves organising the mundane) and names all thirteen GitHub Actions workflows, discoverability and the three housekeeping ones included. divergent-thinker is called divergence-engine where this repository describes it (AGENTS.md, docs/MIX.md, the growth.py help), keeping the `divergent-thinker spark` label Control Center counts. docs/OPERATING_MODEL.md says the ledger files are a run artifact, never committed. The trailing dash rules on section comments in 34 Python files are gone, the words kept; no behaviour changed. Every remaining unresolved path in the Markdown is a gitignored `.scratch/` file, a file in another fleet repository, history, or a file the docs say was deleted. (2026-11-29)
 - The closeout fold now also runs every hour and on demand, so notes merged by the auto-merge token fold without waiting for a hand push; COPY-DOCTRINE.md describes v5 (the Edition, the Saturday email, the narrowed reader, no series names). (2026-11-28)
@@ -40,7 +41,6 @@ Lifecycle: live. The detail is in `README.md`.
 - docs/V5-REBRAND.md now names Archivo as a v5 face (structure and video captions) beside Anton, Fraunces and DM Mono; only IBM Plex Mono is retired. (2026-11-26)
 - This engine now carries the makeyourmindup v5 rebrand in docs/V5-REBRAND.md, read first from AGENTS.md: the locked look and what is retired, the daily Edition and its promise, no series names on new surfaces, the Saturday edition to all subscribers (Krish, 26 Nov), nothing sent until Substack's branding is v5, content-engine making every asset, and the social profiles and ManyChat work in flight. (2026-11-26)
 - docs/V5-REBRAND.md section 7 now says the v5 profile set is final, in Drive 1 Brand kit (permanent) > Channel art and in the makeyourmindup brand kit zip under Channel art/, and that content-engine scripts/channel-kit/ is retired. (2026-11-26)
-- docs/BRAND-KIT.md and docs/ASSET-STORAGE.md describe the v5 brand kit in Drive: one folder, 1 Brand kit (permanent), with Channel art inside it; 2 Channel art (permanent) is retired and everything older is in _Archive / 2026-11-26 v4 brand (retired, do not use). (2026-11-26)
 
 ## What changed recently
 
@@ -57,7 +57,7 @@ Lifecycle: live. The detail is in `README.md`.
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-11-29): Krish says yes or no to the AGENTS.md go-live wording above, and whether learn.yml may read the board with GROWTH_WRITEBACK_TOKEN.
+- Next (2026-11-29): none from this change.
 - Waiting on Krish (11 November): run Tasks 2 and 4 of the Cowork subscriber-push brief, the subscribe surfaces and the ranked swap list for Acquisition (`docs/briefs/2026-11-11-cowork-substack-subscriber-push.md`). Its Task 1 reading is now the weekly subscriber job (`jobs/subscribers.md`, first run 12 November) and its Task 3 profile links are the browser audit's (`jobs/channel-audit.md`, approved 12 November).
 - Waiting on Krish (10 November): his yes or no on one outreach draft at his gate, a recommendation ask to Nate's Newsletter. Its author, Nate B. Jones, wrote the post it cites, read in full; it passed `growth.py check` and the voice check. He sends it from his own Codex session, on the exact draft he approves. Three more are held, not at his gate, until their source is read in full: pitches to Claire Vo (How I AI) and Dan Turchin (AI and the Future of Work), and an ask to Gennaro Cuofano (The Business Engineer). Rows are in `lists/swaps.md` and `lists/pitches.md`; exact words stay in the ignored `.scratch/`.
 - Waiting on Krish (10 November): two rulings, nothing built until he gives them. At U5, may the swaps and pitches jobs research more than three a run (`intensity.json` raises only posts and engagement taps)? Is one honest follow-up, seven or more days after no reply, allowed under "no follow chasing" (rule 5)? The third question, whether Substack shows subscribers per Note, was answered by the 12 November read: it found per-item subscriber metrics for posts and for Notes (two items inspected, not the whole week).

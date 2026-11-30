@@ -8,6 +8,14 @@ and by people doing the same job by hand. Nothing in this file describes current
 
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
 
+From "Where it is right now":
+
+- docs/BRAND-KIT.md and docs/ASSET-STORAGE.md describe the v5 brand kit in Drive: one folder, 1 Brand kit (permanent), with Channel art inside it; 2 Channel art (permanent) is retired and everything older is in _Archive / 2026-11-26 v4 brand (retired, do not use). (2026-11-26)
+
+## 2026-11-29
+
+Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
+
 From "What changed recently":
 
 - 2026-11-16 Krish asked for an aggressive 7-day push (16 Nov): the analysis first, then a comment campaign approved in batches in Codex, and a boost test on the top performers, each boost on his Yes.
