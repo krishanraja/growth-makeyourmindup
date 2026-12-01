@@ -92,6 +92,20 @@
       "sampling_note": "Six comparable observations is a review floor, not statistical power; set a power-based target when a baseline exists.",
       "start": null,
       "end": null
+    },
+    {
+      "experiment_id": "site-vs-substack-signup",
+      "status": "planned",
+      "hypothesis": "The site's one-step Brain Food sheet (https://www.makeyourmindup.ai/) turns more bio-link visits into sign-ups than Substack's own subscribe page (the tagged home.makeyourmindup.ai/subscribe link), because it asks for the email once, in place.",
+      "primary_metric": "new_free",
+      "guardrail": "Sign-ups per 1,000 bio-link visits, read per arm; unsubscribes in the first 30 days; a site sign-up Substack does not record counts as a failure of the site arm",
+      "decision_rule": "For two weeks the bio link alternates by week between the two destinations. Compare new_free per 1,000 bio-link visits in each week with matched posting; the winner becomes the subscribe route (specs/subscribe-route.json, code and tests in one pull request). Krish starts it by setting the bio link.",
+      "owner": "Krish",
+      "minimum_observations": 6,
+      "sampling_note": "Read daily: at least six comparable days in each weekly arm. A directional read, not statistical power; extend to four weeks if the gap is under a fifth.",
+      "ruling": "Ruling (Krish, 2026-12-01): \"Yes to all\" to the site vs Substack sign-up test.",
+      "start": null,
+      "end": null
     }
   ]
 }

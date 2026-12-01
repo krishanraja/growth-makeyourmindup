@@ -104,6 +104,10 @@ positioning and pins still need his approval).
 | facebook | `https://home.makeyourmindup.ai/subscribe?utm_source=facebook&utm_medium=social&utm_content=bio` |
 | youtube | `https://home.makeyourmindup.ai/subscribe?utm_source=youtube&utm_medium=social&utm_content=bio` |
 
+The approved bio for every account above (Ruling, Krish, 2026-12-01: "Yes to all") is "Brain Food for visionaries and
+creatives. Free every Saturday." The audit never sets it: Krish pastes it, and the audit only reports a profile whose bio
+differs.
+
 The resumed exact-link instruction uses `social/bio` for the six accounts above. Threads always targets @makeyourmind.up; use its verified branded Buffer connection (13 November 2026).
 
 LinkedIn is Krish's alone (`KRISH_ONLY`): the engine never saves it, and it keeps the profile as it is. Krish, 13 November

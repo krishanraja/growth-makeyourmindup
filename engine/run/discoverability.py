@@ -61,7 +61,11 @@ SEARCH_LABELS = {'google', 'google search', 'bing', 'duckduckgo', 'search', 'yah
                  'yandex', 'baidu', 'naver', 'qwant'}
 AI_WORDS = ('chatgpt', 'openai', 'perplexity', 'claude', 'anthropic', 'gemini', 'copilot', 'meta.ai', 'grok',
             'mistral', 'deepseek', 'you.com', 'phind', 'kagi')
-SITE_LABELS = set(SITE_HOSTS)
+# cover_site: the site's one-step Brain Food sign-up (makeyourmindup apps/cover/app/api/subscribe), organic by
+# Krish's ruling of 2026-12-01 (invariants/sources.json).
+SITE_LABELS = set(SITE_HOSTS) | {'cover_site'}
+STALE_DAYS = 2
+EDITION_DAY = re.compile(r'^/edition/(\d{4}-\d{2}-\d{2})$')
 NOT_SERVED = ('Control Center does not serve search_signals to this engine yet '
               '(docs/briefs/2026-11-26-search-signals-for-growth.md)')
 NOT_MEASURED = 'The discoverability job reads sources by label, not the North Star; the numbers job measures it'
@@ -105,8 +109,9 @@ def group_of(url):
     return 'other'
 
 
-def sitemap_part(fetch):
-    """The pages the site submits, read live, or the reason they could not be read."""
+def sitemap_part(fetch, now=None):
+    """The pages the site submits, read live, or the reason they could not be read. With now, it also says how old
+    the newest edition is: the Edition stalled from 27 Nov to 1 Dec 2026 and nothing here noticed."""
     pages, editions, errors = set(), 0, []
     for path in SITEMAPS:
         try:
@@ -121,7 +126,13 @@ def sitemap_part(fetch):
     editions = sum(1 for p in pages if p.startswith('/edition/'))
     if errors and not pages:
         return {'measured': False, 'reason': 'the sitemaps could not be read: ' + ', '.join(errors)}
-    return {'measured': True, 'pages': sorted(pages), 'count': len(pages), 'editions': editions, 'errors': errors}
+    days = sorted(m.group(1) for m in (EDITION_DAY.match(p) for p in pages) if m)
+    latest = days[-1] if days else None
+    stale = None
+    if now is not None:
+        stale = latest is None or (now.date() - dt.date.fromisoformat(latest)).days > STALE_DAYS
+    return {'measured': True, 'pages': sorted(pages), 'count': len(pages), 'editions': editions, 'errors': errors,
+            'latest_edition': latest, 'stale': stale}
 
 
 def search_block(directive):
@@ -255,8 +266,8 @@ def visits_part(directive):
     return {'measured': True, 'by_source': by_source, 'through': block.get('through')}
 
 
-def reading(directive, fetch):
-    sitemap = sitemap_part(fetch)
+def reading(directive, fetch, now=None):
+    sitemap = sitemap_part(fetch, now)
     return {'sitemap': sitemap, 'search': search_part(search_block(directive), sitemap),
             'answers': answers_part(directive), 'subscribers': subscribers_part(directive),
             'visits': visits_part(directive)}
@@ -309,6 +320,9 @@ def activity(read):
     lines.append('Sitemaps: ' + (str(s['count']) + ' pages submitted, ' + str(s['editions']) + ' edition days'
                                  + ('; unread: ' + ', '.join(s['errors']) if s['errors'] else '')
                                  if s['measured'] else 'unknown, ' + s['reason']))
+    if s['measured'] and s.get('stale'):
+        lines.append('The Edition is stale: the newest edition in the sitemap is ' + str(s.get('latest_edition') or 'none')
+                     + ', more than ' + str(STALE_DAYS) + ' days old. Brain Food and the site need a fresh edition.')
     g = read['search']
     if g['measured']:
         lines.append('Google, last ' + str(WINDOW_DAYS) + ' days through ' + str(g['through']) + ', impressions/clicks: '
@@ -349,7 +363,7 @@ def log_lines(read):
 
 
 def build(directive, fetch, now, root, mode):
-    read = reading(directive, fetch)
+    read = reading(directive, fetch, now)
     lines = activity(read)
     measured = [k for k, part in read.items() if part['measured']]
     error = None if read['sitemap']['measured'] else 'sitemap_unread'

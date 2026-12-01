@@ -60,6 +60,21 @@ day carries a repurposed carousel. A piece or idea runs at most once per
 channel in a week, and never in a format already made on that channel. A slot
 with nothing approvable is a shortfall, never filled with unapproved creative.
 
+## Proposed lanes, not active (Ruling, Krish, 2026-12-01: "Yes to all")
+
+Two lanes Krish approved in principle on 1 Dec 2026. Neither is in `mix.json` yet, because every lane there takes
+slots (`engine/mix.py` has no inactive lane): each goes in, with its weight, only once Krish approves its card mock.
+
+- **question_card**: daily. The day's strongest "question to sit with" from the Edition (content-engine's curation
+  judge picks the three; the writer writes the question), as a still card content-engine makes from the v5 Library:
+  the story's picture, the question, and "Brain Food, free every Saturday". Questions invite replies, and replies are
+  the organic reach the North Star counts. Growth posts it; to keep Krish inside his time budget he approves the
+  week's cards in one batch on Sunday.
+- **brain_food_carousel**: Saturday morning, beside the email. The week's three best questions as a carousel from the
+  v5 Library, last slide "Brain Food, free every Saturday".
+
+Next: content-engine draws the question card from the Library and Krish sees the mock (the one-press rule below).
+
 ## One press: the idea and the mock
 
 Since 30 October (Ruling, Krish, 2026-10-30: "approve the week's mix once,

@@ -61,6 +61,7 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(route.line_errors(line('threads', 'TEST FIXTURE ONLY. ' + url), 5), [])
         self.assertEqual(route.line_errors(line('threads', 'TEST FIXTURE ONLY.', first_comment=url), 5), [])
         self.assertEqual(route.line_errors(line('instagram', 'TEST FIXTURE ONLY. Subscribe: link in bio.'), 5), [])
+        self.assertEqual(route.line_errors(line('instagram', 'TEST FIXTURE ONLY. Brain Food, free every Saturday: link in bio.'), 5), [])
 
     def test_another_ventures_channel_is_never_this_engines(self):
         other = dict(line('threads', 'TEST FIXTURE ONLY.'), buffer_channel_id='f' * 24)

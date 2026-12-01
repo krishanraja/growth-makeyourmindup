@@ -27,7 +27,7 @@ Read on 19 Nov 2026: items 1 and 3 hold in workspace `makeyourmindup.ai` (Instag
 | Keyword | Comment contains `BRIEF` (any case). No other keyword |
 | Public comment reply | **Off** |
 | Message 1 (DM, from @makeyourmind.up) | `Here are the three things to do tomorrow, from this week's piece: {ARTICLE_LINK}` |
-| Message 2 (same DM) | `Want the next one in your inbox? {SUBSCRIBE_LINK}` |
+| Message 2 (same DM) | `Want Brain Food on Saturday? Reply with your email. {SUBSCRIBE_LINK}` (Ruling, Krish, 2026-12-01: "Yes to all") |
 | Follow-ups, sequences, delays, buttons asking for email, tags that start other flows | **None** |
 | Status | Draft until the Reel's go-live; then Active |
 

@@ -1,6 +1,7 @@
 # Job: edition (the weekly edition's Substack step)
 
-Ruling (Krish, 2026-11-25): the publication sends one email a week, "makeyourmindup weekly", every Saturday at
+Ruling (Krish, 2026-11-25): the publication sends one email a week, Brain Food (named by Ruling, Krish, 2026-12-01:
+"Agreed with Brain Food"; content-engine's folder label stays "makeyourmindup weekly"), every Saturday at
 08:00 New York, and nothing is sent until he presses Approve for send on the edition. His words, taking every
 recommendation of the weekly edition design: "Yes take all recommendations - but Claude now in charge of Buffer
 scheduling not Codex". On the follow-up the same day he chose "Codex, Substack step only": Buffer's Substack
@@ -108,7 +109,8 @@ message of three lines: the edition date, the outcome with its reason, and the d
    subsector heads (at least four to send, `IMPLEMENTATION.md` C3), at most two under any one subsector, plus a
    Good news group of up to three; every link in it carries all four edition tags with utm_content
    `edition-<edition_date>-<place>` (`specs/subscribe-route.json`, `edition`; `engine/route.py` `edition_tags`
-   reads one); no em dash and no exclamation mark.
+   reads one); the subject starts "Brain Food: " and never contains "AI Brain" (Ruling, Krish, 2026-12-01); no em
+   dash and no exclamation mark.
 4. **Open Substack** in the worker's Chromium (`https://home.makeyourmindup.ai/publish/home`). Signed out:
    record `signed_out` and stop. If a draft for this `edition_date` already exists, open it instead of starting a
    second one; otherwise start a new post (a text post, never a Video post). Edition one already exists as draft

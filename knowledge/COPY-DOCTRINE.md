@@ -39,7 +39,7 @@ Find the weakest link and fix only that ([The persuasion chain]).
 | Desire | Do I want it? | Seeing the shift before peers do, while it still counts |
 | Difference | Why this one? | No verdict handed down: five whys from one story to how the money moves |
 | Belief | Will it be right? | Facts from the published piece, each with its source |
-| Value | Worth my inbox? | Free, plain words, one email a week, on Saturday |
+| Value | Worth my inbox? | Free, plain words, one email a week, Brain Food, on Saturday |
 | Safety | What if it isn't? | Free and easy to leave; say only what is true |
 | Timing | Why now? | The story is live now |
 | Action | What do I do? | One next step from `journeys.json` |

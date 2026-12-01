@@ -314,10 +314,10 @@ class MakerTests(unittest.TestCase):
             text = by_service[service]['text']
             self.assertEqual(text, WORDS + '\nSubscribe: ' + route.subscribe_url(channel, slot_of[channel]))
         for service in ('instagram', 'tiktok'):
-            self.assertEqual(by_service[service]['text'], WORDS + '\nSubscribe: link in bio.')
+            self.assertEqual(by_service[service]['text'], WORDS + '\n' + maker.PROFILE_ROUTE)
         for post in by_service.values():
             self.assertTrue(concepts.carries(CLAIM, post['text']), 'the claim, word for word')
-            self.assertEqual(post['text'].count('Subscribe:'), 1)
+            self.assertEqual(post['text'].count('Subscribe:') + post['text'].count(maker.PROFILE_ROUTE), 1)
         self.assertNotIn('utm_', json.dumps(summary), 'the summary carries codes, never words or URLs')
         with mock.patch.object(intensity, 'state', lambda *a, **k: dict(state(*a, **k), urgency=5)):
             summary, code = self.release()
@@ -351,7 +351,7 @@ class MakerTests(unittest.TestCase):
         self.assertEqual(x, words + '\nSubscribe: ' + route.subscribe_url('x', 'x-2026-11-10-0830'))
         self.assertEqual(maker.with_route({'channel': 'x', 'slot_id': 'x-1'}, x), x, 'never twice')
         self.assertEqual(maker.with_route({'channel': 'tiktok', 'slot_id': 't-1'}, words),
-                         words + '\nSubscribe: link in bio.')
+                         words + '\n' + maker.PROFILE_ROUTE)
         self.assertEqual(maker.with_route({'channel': 'linkedin', 'slot_id': 'li-1'}, words), words, 'his click')
         # A link for another channel is no route here: X gets its own.
         other = words + ' ' + route.subscribe_url('youtube', 'yt-1')
@@ -1060,7 +1060,7 @@ class MakerTests(unittest.TestCase):
             self.assertIn('Already on the picture or video, exactly: ' + json.dumps("WHEN YOUR AI MEETS\nYOUR CUSTOMER'S AI"), brief)
         # The words are content-engine's caption; the maker adds only the subscribe route.
         for post in self.buf.posts.values():
-            self.assertEqual(post['text'].split('\nSubscribe: ')[0], WORDS)
+            self.assertEqual(maker.without_route(post['text']), WORDS)
 
     def test_a_quote_that_reads_as_what_not_to_say_holds_for_him(self):
         self.noted('don\'t say "game changer"')
