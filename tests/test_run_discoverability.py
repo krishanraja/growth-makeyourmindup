@@ -169,10 +169,22 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(objectives(report)['sitemap_pages'], (None, 'missing'))
         self.assertTrue(any('way out' in a['line'] for a in report['activity']))
 
+    def test_a_stale_edition_is_flagged_and_a_fresh_one_is_not(self):
+        import datetime as dt
+        stale = d.sitemap_part(fetch, dt.datetime(2026, 11, 30, 7, 30, tzinfo=dt.timezone.utc))
+        self.assertEqual(stale['latest_edition'], '2026-11-27')
+        self.assertTrue(stale['stale'])
+        fresh = d.sitemap_part(fetch, dt.datetime(2026, 11, 28, 7, 30, tzinfo=dt.timezone.utc))
+        self.assertFalse(fresh['stale'])
+        self.assertIsNone(d.sitemap_part(fetch)['stale'])
+        lines = d.activity({**self.build(directive())[2], 'sitemap': stale})
+        self.assertTrue(any('The Edition is stale' in row['line'] for row in lines))
+
     def test_source_labels_are_bucketed_by_label_not_guessed(self):
         self.assertEqual(d.bucket('Google'), 'search')
         self.assertEqual(d.bucket('chatgpt.com'), 'ai')
         self.assertEqual(d.bucket('makeyourmindup.ai'), 'site')
+        self.assertEqual(d.bucket('cover_site'), 'site')
         self.assertIsNone(d.bucket('Substack Notes'))
         self.assertIsNone(d.bucket('Direct'))
 

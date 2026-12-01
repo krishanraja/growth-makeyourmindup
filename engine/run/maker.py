@@ -52,7 +52,7 @@ plan. For each week, in order:
    to content-engine. Then the maker adds the subscribe route itself, never the model, only
    when the caption carries none (with_route; Ruling, Krish, 2026-11-11: at U4 and U5 every
    post carries one): "Subscribe: " and the tagged subscribe page (route.subscribe_url,
-   utm_content the slot id) on X and YouTube, "Subscribe: link in bio." on Instagram and
+   utm_content the slot id) on X and YouTube, "Brain Food, free every Saturday: link in bio." on Instagram and
    TikTok. Never twice, never on LinkedIn, and never past the channel's own limit
    (CHANNEL_LIMIT): a route that does not fit holds the slot as subscribe_route_too_long.
    These are the final words: the review, Buffer and release all see exactly them.
@@ -136,7 +136,10 @@ WORDS_MAX = {'x': 270, 'instagram': 600, 'tiktok': 600, 'youtube': 600}
 # weighted characters, a link as 23 (engine/packs.py x_weight); an Instagram or TikTok caption takes 2,200 and a
 # YouTube description 5,000 characters.
 CHANNEL_LIMIT = {'x': 280, 'instagram': 2200, 'tiktok': 2200, 'youtube': 5000}
-PROFILE_ROUTE = 'Subscribe: link in bio.'  # Instagram and TikTok: the profile link is the tagged subscribe page
+# Instagram and TikTok: the profile link is the subscribe page. The words name Brain Food (Ruling, Krish, 2026-12-01:
+# "Yes to all"); the old line stays recognised so drafts saved before the change still read back cleanly.
+PROFILE_ROUTE = 'Brain Food, free every Saturday: link in bio.'
+OLD_PROFILE_ROUTES = ('Subscribe: link in bio.',)
 TITLE_MAX = 90
 YOUTUBE_CATEGORY = '28'  # Science and Technology
 NAMES = {'x': 'X', 'instagram': 'Instagram', 'tiktok': 'TikTok', 'youtube': 'YouTube Shorts'}
@@ -431,7 +434,7 @@ def without_route(words):
     """The words without the route line with_route adds, so a saved draft's own words are measured as content-engine
     wrote them (Maker.adopt reads back words that already end with the route)."""
     head, sep, last = (words or '').rpartition('\n')
-    if sep and (last == PROFILE_ROUTE or (last.startswith('Subscribe: ') and '/subscribe?' in last)):
+    if sep and (last == PROFILE_ROUTE or last in OLD_PROFILE_ROUTES or (last.startswith('Subscribe: ') and '/subscribe?' in last)):
         return head
     return words
 
@@ -440,7 +443,7 @@ def with_route(slot, words, root=ROOT):
     """The draft's final words: words with the channel's subscribe route as a last line when they carry none
     (Ruling, Krish, 2026-11-11: at U4 and U5 every post carries a subscribe route). Written here, deterministically,
     never by asking the model: "Subscribe: " and the tagged subscribe page (route.subscribe_url, utm_content the slot
-    id) on a channel whose posts carry a link, "Subscribe: link in bio." on Instagram and TikTok (intensity.json
+    id) on a channel whose posts carry a link, PROFILE_ROUTE on Instagram and TikTok (intensity.json
     conversion profile_link_channels). Words the Buffer hook already passes are returned as they are, so a route is
     never added twice; LinkedIn, his own click, is never touched. Held (subscribe_route_too_long) when the route would
     take the post past its channel's limit (CHANNEL_LIMIT): the words are never cut."""

@@ -215,6 +215,7 @@ class RoundThreeTests(unittest.TestCase):
         url = route.subscribe_url('x', 'slot-9')
         self.assertEqual(maker.without_route('Words.\nSubscribe: ' + url), 'Words.')
         self.assertEqual(maker.without_route('Words.\n' + maker.PROFILE_ROUTE), 'Words.')
+        self.assertEqual(maker.without_route('Words.\nSubscribe: link in bio.'), 'Words.')
         self.assertEqual(maker.without_route('Words with no route.'), 'Words with no route.')
 
     def test_an_edit_with_an_empty_channel_id_is_resolved_like_none(self):

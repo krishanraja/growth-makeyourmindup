@@ -40,7 +40,10 @@ Lessons `instagram-paid-carries-funnel`, `instagram-profile-exit` and `instagram
   boosted carousel held 173 of 251 profile visits while 14 unboosted posts earned no follow.
 - Keep three pins that prove the follow reason (today: "Ten jobs you can hand to AI this week", "The UK number two",
   "Claude Duet messages you first"). A pin change is Krish's yes.
-- The bio says what arrives and when, and its link stays the tagged `/subscribe` URL (`utm_content=bio`).
+- The bio says what arrives and when, and its link stays the tagged `/subscribe` URL (`utm_content=bio`) until the
+  site vs Substack sign-up test (experiments.json) picks the route. The approved bio (Ruling, Krish, 2026-12-01:
+  "Yes to all"): "Brain Food for visionaries and creatives. Free every Saturday." Krish sets it on the profile; Growth
+  never changes a profile setting.
 - A caption that carries the piece's take names the newsletter as the payoff in its last line, in words approved
   through the week's go-live. Never a bare "Follow for more" with the link in a comment.
 - Default organic format: the one-take Reel (experiment `ig-one-take-reel`). Carousels stay for saves, not reach.

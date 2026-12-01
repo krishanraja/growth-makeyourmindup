@@ -71,6 +71,7 @@ Retired, though the files are still in the folder: `v10.svg`, `v6.svg` and every
 ## 3. Names (unchanged, with one exception)
 
 - makeyourmindup never names Krish, mind/make, Mindmake or CTRL, and never says "AI Brain".
+- **The Saturday email is Brain Food** (Ruling, Krish, 2026-12-01: "Agreed with Brain Food"). "Brain Food" is allowed; "AI Brain Food" never is. Its subject line opens "Brain Food: ".
 - **The only exception (Krish, 26 Nov):** the Saturday email's signed footnote and his own handwritten opener. It is signed "Krish" with his signature, headshot and krishraja.com, and one line that links mindmake.co.
 - His headshot and signature files are private. Never commit them or copy them into a shared folder.
 
@@ -83,7 +84,7 @@ Retired, though the files are still in the folder: `v10.svg`, `v6.svg` and every
 - **Growth grows the channel:** posting, Buffer scheduling, distribution, the subscribe route, the Substack editor step for the edition, measurement, experiments, channel strategy, discoverability (`docs/DISCOVERABILITY.md`) and the social profiles.
 - **Canva is retired:** "Canva is crap so we don't use that anymore".
 
-## 5. The Saturday edition (Substack)
+## 5. The Saturday edition, Brain Food (Substack)
 
 - **The email:** Substack-native, with real text and real links. The only images are the photos and the sign-off, each with alt text, so a reader who blocks images still gets every word.
   - Content-engine's Library template (`newsletter-weekly-edition`, local branch `library/weekly-edition-content`, status "proposed") renders the same content as an image for review.
@@ -95,10 +96,13 @@ Retired, though the files are still in the folder: `v10.svg`, `v6.svg` and every
 
 ## 6. The site (makeyourmindup.ai)
 
-All live since 26 Nov:
-- The Edition, with dated edition pages, the six desks, `/creative-24`, `/editions`, sitemaps and a news sitemap, the Edition RSS feed, `llms-full.txt`, JSON-LD and IndexNow after each edition (makeyourmindup #57, content-engine #987).
-- A moving ticker of all 24 constituents.
-- Scroll motion with a reduced-motion fallback.
+Live since 1 Dec 2026 (makeyourmindup #73 to #77, content-engine #1064; Ruling, Krish, 2026-12-01: "Love it all"):
+- **The splash:** on a reader's first visit of the day the square mark fills with ink and "Brain Food for visionaries and creatives" soaks in beneath it.
+- **Desktop:** "Today, in three": three stories, each with its why-line and a question to sit with, picked by content-engine's permanent curation judge for an idea, another angle and a question. One "For" control chooses the industry.
+- **Phones (up to 760px):** the card edition: picture cards for today's three, a thumbnail on every other story (a story with no picture shows its source as type), a card per story with Next story, an industries menu with pictures and counts, and a Brain Food button.
+- **Subscribe:** one step from every screen. The site's `/api/subscribe` sends the email to Substack's free sign-up with the landing page and its tracking tags (label `cover_site`, organic by Ruling, Krish, 2026-12-01); if Substack refuses, it falls back to `home.makeyourmindup.ai/subscribe` with the email and tags.
+- No italics anywhere (Ruling, Krish, 2026-12-01).
+- Still live from 26 Nov: dated edition pages, the six desks, `/creative-24`, `/editions`, sitemaps and a news sitemap, the Edition RSS feed, `llms-full.txt`, JSON-LD and IndexNow after each edition (makeyourmindup #57, content-engine #987). The ticker left the front page on 1 Dec.
 - Generated v5 share cards on every page (makeyourmindup #59).
 
 The site's discoverability is this engine's job (`docs/DISCOVERABILITY.md`).

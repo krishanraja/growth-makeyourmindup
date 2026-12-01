@@ -4,7 +4,9 @@ Krish, 26 November 2026: "make sure that this page is the most discoverable page
 
 Growth owns this from 26 November 2026. The site itself lives in the `makeyourmindup` repository and its daily news in content-engine's hub; Growth measures, asks and proposes, and changes a page only through a pull request in the repository that owns it. It moves the North Star through discovery: a reader who finds a desk, an edition or the Creative 24 from a search or an assistant answer, and subscribes.
 
-## What is live (26 November 2026)
+## What is live (1 December 2026)
+
+- **The front door.** The homepage leads with "Today, in three", each story with a question to sit with picked by content-engine's curation judge; on phones it is the card edition; a first-visit splash reads "Brain Food for visionaries and creatives"; Brain Food sign-up is one step from every screen (makeyourmindup #73 to #77). The daily Edition stalled from 27 Nov to 1 Dec 2026; the weekly reading now flags an edition more than two days old (`engine/run/discoverability.py`, `STALE_DAYS`).
 
 - **Pages.** Dated editions at `/edition/YYYY-MM-DD` (the first automatic one is 27 November, 06:00 UTC), six desks (`/music`, `/film-tv`, `/gaming`, `/sport`, `/publishing-media`, `/art-design`), `/creative-24` (a schema.org Dataset), `/editions`. makeyourmindup #57.
 - **Discovery files.** `sitemap.xml` (every edition date), `news-sitemap.xml`, `/edition/feed.xml`, `llms.txt` and `llms-full.txt`, and a `robots.txt` that names and allows every AI crawler.
@@ -35,7 +37,7 @@ Each is a proposal to Krish or a pull request in the repository that owns the pa
 1. **Desk titles and descriptions from real queries.** Once Search Console rows flow, take each desk's top queries by impressions over 28 days. Where a desk is shown for a query its title does not say, propose one new title or description for that desk, one change at a time, and read it again four weeks later.
 2. **Internal links from the pieces to the desks.** Each Substack piece on `home.makeyourmindup.ai` that covers a sector links to that desk. A link from a high-traffic piece is the cheapest way to get a desk crawled and ranked.
 3. **Earned links to `/creative-24`.** The index is the site's one citable data asset. Offer it, with its method, to writers who cover creative-industry stocks; a draft goes to Krish and nothing is sent without his yes.
-4. **`llms.txt` current.** It carries the day's stories from the hub, so it stays current as long as the edition runs. Check it each Monday reads a date in the last two days.
+4. **`llms.txt` current.** It carries the day's stories from the hub, so it stays current as long as the edition runs. The weekly reading flags the sitemap's newest edition when it is more than two days old; check `llms.txt` against it.
 5. **AEO-Engine.** Its research runs fortnightly. Each run audits the publication's hosts and asks the questions Krish approved (`config/ai-answer-questions.json`). Its site fixes are acted on here or in the site repository; a win kit is a strategy ask and needs Krish's yes before a page ships for it.
 
 ## Rules

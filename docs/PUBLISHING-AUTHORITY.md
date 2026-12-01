@@ -7,7 +7,7 @@ this day's earlier personal-drafts-only instruction for those two accounts.
 one wins where it says so. In short:
 
 - The publication emails its whole list once a week: the weekly edition,
-  Saturday 08:00 New York, scheduled only on Krish's Approve for send bound
+  Brain Food (Ruling, Krish, 2026-12-01), Saturday 08:00 New York, scheduled only on Krish's Approve for send bound
   to the edition's sha256. A series piece goes to the web and the app and
   never emails the whole list (25 November, below).
 - Claude, not Codex, schedules in Buffer. Codex keeps only the weekly
@@ -372,7 +372,7 @@ Buffer scheduling not Codex". They add to the rulings above; everything above
 stands unless a line here says otherwise.
 
 - **One email a week.** The publication emails its whole list once a week:
-  the weekly edition, "makeyourmindup weekly", every Saturday at 08:00 New
+  the weekly edition, Brain Food (named 1 Dec 2026; "makeyourmindup weekly" until then), every Saturday at 08:00 New
   York. The Monday, Wednesday and Friday pieces keep their days and go live on
   the web and in the Substack app. The Substack step of a series piece never
   emails the whole list; only the weekly edition emails everyone. A reader who

@@ -563,7 +563,7 @@ Each piece is a Substack article plus a "VIDEO:" post, a 5-minute YouTube
 video and a 90-second vertical cut (Shorts, Reels, TikTok, X).
 
 **One email a week (Ruling, Krish, 2026-11-25).** Subscribers get one email a
-week: the weekly edition, "makeyourmindup weekly", every Saturday at 08:00 New
+week: the weekly edition, Brain Food (Ruling, Krish, 2026-12-01: "Agreed with Brain Food"; content-engine's internal label and Drive folder stay `makeyourmindup weekly`), every Saturday at 08:00 New
 York (13:00 London), with the week's pieces and the news from the creative
 industries that matters, sent only on his Approve for send. The Monday,
 Wednesday and Friday pieces keep their days and go live on the web and in the

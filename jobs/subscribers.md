@@ -73,8 +73,8 @@ Run each command on its own line in PowerShell (`python`, or `py` if that is mis
    `cohorts` empty and set `reason` to what the page showed (for example "no renewals view"), with
    `source_url` the page you checked or null. Counts only: never open a paid subscriber's row or export the
    list.
-6b. **The weekly edition** (Krish, 2026-11-25: one email a week, "makeyourmindup weekly", Saturday 08:00 New
-   York). Find the edition post that went out on the Saturday of last week, the date the file already holds in
+6b. **The weekly edition, Brain Food** (Krish, 2026-11-25: one email a week, Saturday 08:00 New York; named Brain
+   Food on 2026-12-01). Find the edition post that went out on the Saturday of last week, by its "Brain Food:" title, the date the file already holds in
    `edition.edition_date`. If none went out, set `edition.reason` to "no weekly edition went out that week" and
    leave every number null. Otherwise open that post's own stats page and fill `edition`: `url` the post's own
    address, `source_url` the stats page's address, `reason` null, then each number exactly as the page shows
