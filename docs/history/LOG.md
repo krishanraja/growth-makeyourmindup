@@ -4,6 +4,18 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-02
+
+Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
+
+From "What changed recently":
+
+- 2026-11-17 engine/humour.py, engine/control_center.py (Client.humour), growth.py, tests/test_humour.py, requirements-humour*.txt, AGENTS.md, docs/ENGAGEMENT-LOOP.md, CHANGES.md.
+
+From "Where it is right now":
+
+- docs/V5-REBRAND.md section 7 now says the v5 profile set is final, in Drive 1 Brand kit (permanent) > Channel art and in the makeyourmindup brand kit zip under Channel art/, and that content-engine scripts/channel-kit/ is retired. (2026-11-26)
+
 ## 2026-11-29
 
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
