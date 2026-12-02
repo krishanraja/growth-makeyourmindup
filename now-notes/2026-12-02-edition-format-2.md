@@ -1,0 +1,3 @@
+Status: the weekly edition's Substack step (jobs/edition.md) reads content-engine's format 2 package (content-engine-edition/2): the week's question with its sources, the pieces as post cards, the week in numbers as text, the news clusters under question headings; the format's figures are left out and recorded as figures_left_out until Krish decides whether they join the photos and sign-off v5 allows. The job stays off until Krish turns it on, and nothing sends until the Substack branding is v5.
+Next: Krish's v5 branding line and his word on turning the edition job on for Saturday 5 Dec.
+North Star check (2026-12-02): holds.

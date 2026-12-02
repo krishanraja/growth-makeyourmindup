@@ -95,7 +95,9 @@ message of three lines: the edition date, the outcome with its reason, and the d
 
 1. Get the latest: `git pull --ff-only`.
 2. **Find the package.** The week's board shows the edition as a Saturday item with its preview and its draft:
-   content-engine's `edition.draft.json` (schema `content-engine-edition/1`), filed in the library at
+   content-engine's `edition.draft.json` (schema `content-engine-edition/2`, format 2 from the edition of 5 Dec 2026:
+   Ruling, Krish, 2026-12-02, "Go but switch over now"; content-engine `docs/GROWTH-HANDOFF.md` section 1), filed in
+   the library at
    `3 Posts/<edition_date> Sat edition - makeyourmindup weekly/0 Publish/`, and served on Growth's key by the engine
    API as `GET /api/board/<Monday>/edition/draft` (content-engine PR 980). Save its exact bytes to
    `.scratch/edition/<edition_date>/edition.draft.json` and take its sha256 over those bytes:
@@ -103,36 +105,54 @@ message of three lines: the edition date, the outcome with its reason, and the d
    No package by 19:00: record `no_package` and stop. content-engine's second run may still write it; part A can
    be run again once it has.
 3. **Check it before typing a word.** Refuse it, record `package_refused` with the check that failed, and stop,
-   unless all of these hold: `schema` is `content-engine-edition/1`; `edition_date` is this coming Saturday;
-   every value in `checks` that is not `words` is `pass`; one to three `piece` sections, in day order; the news as the
-   design sets it (`docs/plans/2026-11-25-weekly-edition/DESIGN.md`, section 2): six to ten hub items under the hub's
-   subsector heads (at least four to send, `IMPLEMENTATION.md` C3), at most two under any one subsector, plus a
-   Good news group of up to three; every link in it carries all four edition tags with utm_content
-   `edition-<edition_date>-<place>` (`specs/subscribe-route.json`, `edition`; `engine/route.py` `edition_tags`
-   reads one); the subject starts "Brain Food: " and never contains "AI Brain" (Ruling, Krish, 2026-12-01); no em
-   dash and no exclamation mark.
+   unless all of these hold: `schema` is `content-engine-edition/2`; `edition_date` is this coming Saturday;
+   every value in `checks` that is not `words` is `pass`, and `words` is at most 1,100; the sections are, in this
+   order, `opener`, `contents`, `thread`, one to three `piece` sections in day order, `numbers`, at most one `news`,
+   `pass_it_on`, `close`; the `thread`'s `question` ends in a question mark; every `news` group is headed by a question
+   or is "Good news", which comes last; every claim (`thread.evidence`, `numbers.items` and every news item) carries
+   `source_name`, an https `source_url` and its `quote`; every link of the edition's own carries all four edition tags
+   with utm_content `edition-<edition_date>-<place>` (`specs/subscribe-route.json`, `edition`; `engine/route.py`
+   `edition_tags` reads one); the subject starts "Brain Food: " and never contains "AI Brain" (Ruling, Krish,
+   2026-12-01); no em dash and no exclamation mark.
 4. **Open Substack** in the worker's Chromium (`https://home.makeyourmindup.ai/publish/home`). Signed out:
    record `signed_out` and stop. If a draft for this `edition_date` already exists, open it instead of starting a
    second one; otherwise start a new post (a text post, never a Video post). Edition one already exists as draft
    226648035 (one test went to Krish's own address): part A opens that draft and never starts a second.
 5. **Build it, section by section, in the package's order:**
    - Title: `subject`. Subtitle: `preview_text`.
-   - `opener`: its `text` as one paragraph. Krish's handwritten opener, when the package carries it, is a picture
-     slot: leave it for him (the walls, "No upload").
-   - `contents`: each line as its own line.
-   - `piece`: `label` as a small heading, then `title` and `summary` as text, then the tagged `url` pasted on a
-     line of its own so Substack makes its post card, which shows the cover. If it stays a plain link, keep it as
-     a link whose text is `title`; never upload the cover. If `video_url` is not null, one line "Watch the video"
-     linked to it.
-   - `news`: each group's `topic` as a small heading, then each item's `text`, with `source_name` linked to its
-     `source_url`. `quote` and `checked_at` are for the check and are never typed.
-   - `pass_it_on`: its `text`, linked to its `url` (the tagged subscribe link, place `forward`).
+   The section heads are content-engine's own words, `config/weekly-edition.json` `section_heads`, typed exactly:
+   "In this edition", "This week's pieces", "The week in numbers", "Also worth knowing" and "Pass it on". No other
+   words are typed but the package's.
+   - `opener`: its `text` as one paragraph. When `signed` is true the words are Krish's own: type them as given, and
+     his signature block (signature, headshot, krishraja.com, the mindmake.co line) is a picture slot after them:
+     leave it for him (the walls, "No upload").
+   - `contents`: "In this edition" as a small heading, then each line as its own line.
+   - `thread`: its `question` as a heading, then each of its `paragraphs` as a paragraph. Under the last, one line of
+     its sources: each `evidence` item's `source_name` linked to its `source_url`, separated by " · ". `quote` and
+     `checked_at` are for the check and are never typed.
+   - "This week's pieces" as a heading, then each `piece`: `label` as a small heading, then `title` and `summary` as
+     text, then the tagged `url` pasted on a line of its own so Substack makes its post card, which shows the cover.
+     If it stays a plain link, keep it as a link whose text is `title`; never upload the cover. If `video_url` is not
+     null, one line "Watch the video" linked to it.
+   - `numbers`: "The week in numbers" as a heading, then each item as one line: its `figure` in bold, then its `text`,
+     then its `source_name` linked to its `source_url`. Then one line from `counts`, exactly as content-engine's
+     preview writes it: "The daily editions carried <stories> stories this week: <industry> <stories>, ..." listing
+     only the industries above zero, in the package's order, ending in a full stop.
+   - `news` (only when the package has it): "Also worth knowing" as a heading, then each group's `topic` as a small
+     heading, then each item's `text`, with `source_name` linked to its `source_url`.
+   - **Figures are left out, for now.** `thread.figure`, each piece's `figure` and `numbers.card` are not placed and are
+     not picture slots: `docs/V5-REBRAND.md` section 5 says the email's only images are the photos and the sign-off,
+     and the format 2 figures wait on Krish's call (content-engine PR 1080). Record each one left out, with its alt
+     text, as `figures_left_out` in part A's record, so the Claude session can put the choice to him. They never hold
+     part B.
+   - `pass_it_on`: "Pass it on" as a heading, then its `text`, linked to its `url` (the tagged subscribe link, place
+     `forward`).
    - `close`: its `text`. Substack's own footer stays as it is.
    - **The signed footnote**, when the package carries one (`docs/V5-REBRAND.md`, section 3): its words and links
      exactly as the package gives them, as text, signed "Krish". His signature and headshot are picture slots:
      leave them for him.
-   - **Picture slots.** Every photo and the sign-off picture the package names is a slot you leave empty, at its
-     place in the package's order. Note each one with the alt text the package gives it.
+   - **Picture slots.** His signature block, when `opener.signed` is true, is the only slot you leave empty, at its
+     place. Note it for him. The figures are not slots (above).
    - **Audience:** Post settings (the gear at the foot of the editor), Audience: **Everyone**, then Done.
 6. **Read it back** from the saved draft: every heading, sentence and link address equals the package's, in
    order, nothing else is there except the pictures in the slots left for Krish, and the audience reads Everyone.
