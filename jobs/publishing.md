@@ -67,8 +67,8 @@ Commit a caption, a post URL or a raw receipt.
   post ID: scheduled and public everywhere,
   plus the designed cover on every video (R128: content-engine bakes it into the cut and names its frame;
   a null thumbnailOffset holds, `engine/run/cover_gate.py`), the continuation link on a YouTube Short,
-  and playable video and not emailed on a Substack series article (R133: only Brain Food emails; the
-  published post's own stats show it went to no one by email). `publishing.applicable_checks` is the list.
+  and playable video and not emailed on a Substack article, always a series piece here (R133: Brain Food is
+  `jobs/edition.md`'s, never recorded here). `publishing.applicable_checks` is the list.
 - Only a readback of the public reader view closes a check
   (`publishing.readback`, source `live_readback`). A correct grid cover
   closes the grid check and nothing else.

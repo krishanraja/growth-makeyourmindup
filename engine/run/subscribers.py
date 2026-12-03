@@ -34,10 +34,10 @@ no email). Two optional blocks, so a capture made before them still reads:
 `edition`, the week's edition post as its stats page shows it (recipients,
 unique clicks, click rate, open rate, unsubscribes from that email and the
 subscriptions Substack credits to the post), and `series_posts`, each series
-post's recipients beside the size of the opt-in section for readers who want
-every piece. series_email_check names each series post that emailed more
-readers than that section holds: a failure the Sunday report shows
-(jobs/report.md). Counts only; a number the page does not show is null with
+post's recipients, with the opt-in section's size read for context. A series
+post is never emailed (Ruling, Krish, 2026-12-03), so series_email_check names
+each series post that went to any reader by email: a failure the Sunday report
+shows (jobs/report.md). Counts only; a number the page does not show is null with
 its reason, never zero.
 """
 import argparse
@@ -78,7 +78,7 @@ ITEM_HOSTS = ('home.makeyourmindup.ai', 'substack.com')
 EDITION_COUNTS = ('recipients', 'unique_clicks', 'unsubscribes', 'new_subscriptions')
 EDITION_RATES = ('click_rate', 'open_rate')
 EDITION_KEYS = {'edition_date', 'url', 'source_url', 'not_shown', 'reason'} | set(EDITION_COUNTS) | set(EDITION_RATES)
-# Each series post's recipients beside the opt-in section's size: a series post emails only that section.
+# Each series post's recipients, with the opt-in section's size for context: a series post is never emailed (R133).
 SERIES_KEYS = {'section', 'posts', 'reason'}
 SECTION_KEYS = {'name', 'subscribers', 'source_url', 'reason'}
 SERIES_POST_KEYS = {'day', 'url', 'recipients', 'reason'}

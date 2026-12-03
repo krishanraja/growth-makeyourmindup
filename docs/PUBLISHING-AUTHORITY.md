@@ -425,8 +425,13 @@ that?", his words were: "yes to all, go".
   email. New subscribers are no longer added to any section (his settings, changed that morning), but readers
   already on a section's list stay on it, so a section post left ticked would still reach them.
 - **The step.** Whoever publishes a Monday, Wednesday or Friday piece on Substack unticks "Send via email and the
-  Substack app" in its publish step before pressing publish. Today that is Krish, from the saved draft and its
-  deep link; the hand-off that gives him the link says so.
+  Substack app" in its publish step before pressing publish (the label the live publish step showed on 3 December;
+  Substack's help calls it "Send via email and Substack app inbox"). Today that is Krish, from the saved draft and
+  its deep link; the hand-off that gives him the link says so.
+- **V1 is read at the same time.** Every series piece is a Video post, and whether a Video post's publish screen
+  has the box at all is check V1, not settled (`jobs/edition.md`). The first series piece published after this
+  ruling settles it: the publisher records whether the box is there. If it is not, the publish step stays as it
+  is and the `not_emailed` readback alone decides whether the piece was emailed.
 - **The check.** A Substack series article closes against `not_emailed`, read back from the published post's own
   stats after it goes live (no recipients, or the post says it was not sent by email), never from the publish
   setting. The Monday read names any series post that went to any reader by email as a failure for the Sunday
