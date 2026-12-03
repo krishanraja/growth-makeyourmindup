@@ -38,11 +38,13 @@ Krish locked full look v5 on 25 Nov 2026 ("s3h is great, lock v5") and asked tha
 | File | What it is |
 |---|---|
 | `d-face-off.svg` | The icon. Favicons, the Substack logo. |
-| `v4.svg` | The wordmark, on ink only. |
-| `v9.svg` | The horizontal lockup, on ink only (mastheads, email banner). |
+| `v4.svg` | The wordmark. Small spots, such as the email signature. |
+| `oneline.svg` | The one-line mark: MAKE YOUR MIND/UP on one line with the icon as the O (mastheads, the email banner, the Substack header). |
 | `s3h.svg` | The square lockup with the icon as the O. Every profile picture, and the one wordmark on every video outro. |
 
-Retired, though the files are still in the folder: `v10.svg`, `v6.svg` and every `-ink` variant (the on-light versions).
+Every mark has a light drawing beside it, named `-ink` (`d-face-off-ink.svg`, `v4-ink.svg`, `oneline-ink.svg`, `s3h-ink.svg`): ink letters with UP in deep mint `#0F7A53`, for cream or paper (Krish, 3 Dec 2026: "Yes, light versions too").
+
+Retired: `v9.svg` (the horizontal lockup, the icon beside the wordmark), replaced by the one-line mark on 3 Dec 2026 (Krish: "yes, add it everywhere and swap the Substack header"), and the stacked lockups `v6.svg` and `v10.svg`. Their files are gone, except `v10.svg`, kept until content-engine #1025 retires its last use.
 
 **Retired, never to be used again:**
 - every id in content-engine `config/retired-styles.json`;
