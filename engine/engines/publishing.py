@@ -2,7 +2,7 @@
 
 Review sections 6 and 7 (docs/reviews/2026-11-05-growth-engine-review.md). Each destination closes against
 what a reader can see and do: scheduled, public, grid cover, player cover, playable video, continuation link
-and email delivery are separate checks on the same post ID, and an edition is done only when every check
+and, on a Substack series article, not emailed are separate checks on the same post ID, and an edition is done only when every check
 that applies to its channel and format is closed. Saved settings never close a check; only a readback of the
 public reader view does. A failed route is held with its failure, a date and an explicit recheck condition.
 Krish's personal LinkedIn is growth-mindmake's since 13 November 2026 (Ruling, Krish, 2026-11-13;
@@ -25,7 +25,7 @@ ALLOWED = {'edition': STATES['edition'] + ('done',), 'route_hold': STATES['route
 # a hold by release.
 NO_PLAIN_CLOSE = KINDS
 CHECKS = ('scheduled', 'public', 'grid_cover', 'player_cover', 'playable_video', 'continuation_link',
-          'email_delivery')
+          'not_emailed')
 # Checks beyond scheduled and public that a destination carries (review section 6).
 # Every video closes against its designed cover on every route (Ruling, Krish, 2026-11-15; F133: a Buffer reel went
 # out with a null thumbnailOffset and showed an AI frame): the grid tile and the player poster are read back.
@@ -36,7 +36,10 @@ EXTRA_CHECKS = {('facebook', 'short-video'): ('grid_cover', 'player_cover'),
                 ('youtube', 'long-video'): ('grid_cover', 'player_cover'),
                 ('threads', 'short-video'): ('player_cover',),
                 ('x', 'short-video'): ('player_cover',),
-                ('substack', 'article'): ('playable_video', 'email_delivery')}
+                # A Substack article here is a Monday, Wednesday or Friday piece; Brain Food goes through jobs/edition.md.
+                # The piece is never emailed (R133; Ruling, Krish, 2026-12-03): the check closes only on the published
+                # post's own stats read back showing it went to no one by email, never on the publish setting.
+                ('substack', 'article'): ('playable_video', 'not_emailed')}
 ROUTES = ('buffer', 'native', 'krish_click')
 SHA256 = re.compile(r'^[0-9a-f]{64}$')
 DATE = re.compile(r'\b(\d{4}-\d{2}-\d{2})\b')

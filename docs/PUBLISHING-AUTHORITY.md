@@ -411,3 +411,30 @@ rulings. The edition's three runs on the worker are written and switched off
 until Krish turns them on (`lanes.json`). The opt-in section and the new
 promise in Substack's description and welcome email are his settings, at the
 time.
+
+## 3 December 2026: a series piece is never emailed
+
+Ruling: Krish, 3 December 2026. Substack has no setting that stops a section's emails or makes a new post skip
+email by default (the Substack hygiene run of that morning found neither), so the only way to keep a Monday,
+Wednesday or Friday piece out of inboxes is to untick "Send via email and the Substack app" at publish. Asked
+"I can add the untick as a required step in Growth's posting checklist so it isn't left to memory. Do you want
+that?", his words were: "yes to all, go".
+
+- **A series piece is never emailed.** Not to the whole list and not to an opt-in section: the 25 November line
+  that a reader who opted in to every piece may get it by email is replaced. Brain Food, on Saturday, is the one
+  email. New subscribers are no longer added to any section (his settings, changed that morning), but readers
+  already on a section's list stay on it, so a section post left ticked would still reach them.
+- **The step.** Whoever publishes a Monday, Wednesday or Friday piece on Substack unticks "Send via email and the
+  Substack app" in its publish step before pressing publish (the label the live publish step showed on 3 December;
+  Substack's help calls it "Send via email and Substack app inbox"). Today that is Krish, from the saved draft and
+  its deep link; the hand-off that gives him the link says so.
+- **V1 is read at the same time.** Every series piece is a Video post, and whether a Video post's publish screen
+  has the box at all is check V1, not settled (`jobs/edition.md`). The first series piece published after this
+  ruling settles it: the publisher records whether the box is there. If it is not, the publish step stays as it
+  is and the `not_emailed` readback alone decides whether the piece was emailed.
+- **The check.** A Substack series article closes against `not_emailed`, read back from the published post's own
+  stats after it goes live (no recipients, or the post says it was not sent by email), never from the publish
+  setting. The Monday read names any series post that went to any reader by email as a failure for the Sunday
+  report (R133).
+
+No setting, send, post or spend follows from this ruling.

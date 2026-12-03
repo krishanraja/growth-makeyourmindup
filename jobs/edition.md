@@ -217,4 +217,6 @@ it leaves the screen without publishing, scheduling or saving anything.
 **Not settled yet.** A Video post's publish screen opens only with a video attached, and the worker browser
 cannot upload a file, so Codex cannot attach one itself. V1 is read the first time a Video post's publish screen
 is open with a video attached, and recorded in the weekly edition plan's folder (pull request 143). Until then the
-series pieces keep their current publish step, and content-engine's web-only step (its C1) stays held.
+series pieces keep their current publish step, and content-engine's web-only step (its C1) stays held. From 3
+December 2026 that step includes unticking the email box (R133; `docs/PUBLISHING-AUTHORITY.md`, 3 December 2026),
+so V1 is read at the same moment: the person publishing the next series piece records whether the box is there.

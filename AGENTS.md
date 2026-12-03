@@ -567,8 +567,9 @@ week: the weekly edition, Brain Food (Ruling, Krish, 2026-12-01: "Agreed with Br
 York (13:00 London), with the week's pieces and the news from the creative
 industries that matters, sent only on his Approve for send. The Monday,
 Wednesday and Friday pieces keep their days and go live on the web and in the
-Substack app with no email; a reader who wants every piece by email opts in to
-its section. Only the weekly edition emails the whole list (R133). The
+Substack app and are never emailed, not even to an opt-in section (Ruling,
+Krish, 2026-12-03): whoever publishes one unticks the publish step's "Send via
+email" box. Only the weekly edition emails (R133). The
 edition's own links carry `utm_source=newsletter` (`specs/subscribe-route.json`,
 `edition`), and the Monday read takes its numbers (`jobs/subscribers.md`). The
 line quoted above was the publication's promise before this ruling; the

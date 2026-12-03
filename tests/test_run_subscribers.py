@@ -274,8 +274,8 @@ def with_edition(**changes):
 
 
 class EditionReadTests(unittest.TestCase):
-    """The weekly edition's numbers and each series post's recipients (Krish, 2026-11-25: one email a week; the
-    pieces go to the web and the app, by email only to the readers who opted in). Synthetic fixture only."""
+    """The weekly edition's numbers and each series post's recipients (Krish, 2026-11-25: one email a week; Ruling,
+    Krish, 2026-12-03: the pieces go to the web and the app and are never emailed). Synthetic fixture only."""
 
     def test_an_older_capture_without_the_blocks_still_ingests_unchanged(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -301,14 +301,16 @@ class EditionReadTests(unittest.TestCase):
                          {'read': False, 'edition_date': '2026-11-14', 'reason': 'no weekly edition went out that week'})
         self.assertEqual(subscribers.edition_reading(missed())['reason'], 'the weekly read was not taken')
 
-    def test_a_series_post_above_the_opt_in_section_is_a_failure(self):
+    def test_any_series_post_sent_by_email_is_a_failure(self):
+        # Ruling, Krish, 2026-12-03: a series piece is never emailed, not even to the opt-in section.
         check = subscribers.series_email_check(subscribers.validate(with_edition(), NOW))
-        self.assertEqual((check['checked'], check['passed'], check['allowed'], check['reason']), (3, 2, 12, None))
-        self.assertEqual(check['failures'], [{'day': 'fri', 'url': 'https://home.makeyourmindup.ai/p/synthetic-friday-piece',
-                                              'recipients': 478, 'allowed': 12}])
+        self.assertEqual((check['checked'], check['passed'], check['allowed'], check['reason']), (3, 1, 0, None))
+        self.assertEqual([(f['day'], f['allowed']) for f in check['failures']], [('wed', 0), ('fri', 0)])
+        self.assertEqual(check['failures'][-1], {'day': 'fri', 'url': 'https://home.makeyourmindup.ai/p/synthetic-friday-piece',
+                                                 'recipients': 478, 'allowed': 0})
         self.assertEqual(check['unknown'], [])
 
-    def test_with_no_opt_in_section_any_email_is_a_failure_and_unknown_is_never_a_pass(self):
+    def test_a_section_never_allows_an_email_and_unknown_is_never_a_pass(self):
         series = copy.deepcopy(EDITION_WEEK['series_posts'])
         series['section'] = {'name': None, 'subscribers': None, 'source_url': None,
                              'reason': 'the publication has no opt-in section yet'}
@@ -318,18 +320,17 @@ class EditionReadTests(unittest.TestCase):
                              'reason': 'the sections page showed no subscriber count'}
         series['posts'][0]['recipients'], series['posts'][0]['reason'] = None, 'the post showed no recipients'
         check = subscribers.series_email_check(subscribers.validate(with_edition(series_posts=series), NOW))
-        self.assertEqual(check['failures'], [])
+        self.assertEqual([f['day'] for f in check['failures']], ['wed', 'fri'])
         self.assertEqual(check['passed'], 0)
-        self.assertEqual([u['day'] for u in check['unknown']], ['mon', 'wed', 'fri'])
+        self.assertEqual([u['day'] for u in check['unknown']], ['mon'])
         self.assertIn('no recipients', check['unknown'][0]['reason'])
-        self.assertIn('no subscriber count', check['unknown'][1]['reason'])
 
     def test_the_sunday_report_reads_the_failure_from_the_private_record(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = root(tmp)
             subscribers.ingest(with_edition(), base, True, NOW, APPROVED)
             kept = [json.loads(x) for x in (base / '.scratch/substack/weekly.jsonl').read_text().splitlines()]
-            self.assertEqual(len(kept[-1]['series_emails']['failures']), 1)
+            self.assertEqual(len(kept[-1]['series_emails']['failures']), 2)
             self.assertEqual(kept[-1]['edition']['recipients'], 480)
             # Counts stay in the ignored .scratch, never in the committed ledger.
             self.assertNotIn('480', (base / 'lists' / 'northstar-history.jsonl').read_text())
@@ -339,7 +340,7 @@ class EditionReadTests(unittest.TestCase):
             self.assertEqual(code, 0, text)
             self.assertIn('Weekly edition of 2026-11-14: recipients 480, unique clicks 30, unsubscribes 2, '
                           'new subscriptions 3.', text)
-            self.assertIn('1 emailed more readers than the opt-in section holds (a failure for the Sunday report)',
+            self.assertIn('2 were sent by email (a failure for the Sunday report)',
                           text)
             self.assertNotIn('%', text)
 

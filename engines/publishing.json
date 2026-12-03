@@ -15,7 +15,7 @@
   "permitted_actions": [
     "read every engine record and contract, social/ and the release ledgers",
     "look up a route with python growth.py social route CHANNEL FORMAT",
-    "read back the public reader view of a post: grid, player, continuation link, playable video and email delivery",
+    "read back the public reader view of a post: grid, player, continuation link, playable video and, on a Substack series article, not emailed",
     "record each reader-facing check separately on the same post ID with publishing.readback",
     "close an edition with publishing.close_edition once every applicable check is passed on its post ID",
     "hold a failed route with its failure, date, recheck condition and alternative",

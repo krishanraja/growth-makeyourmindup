@@ -49,13 +49,13 @@ Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
    - Anything only his browser shows (the ads managers, Substack's subscriber sources, YouTube Studio's traffic
      sources) is read by Codex in a session he watches, and named unread until it is.
 4c. **The weekly edition and the series emails** (Ruling, Krish, 2026-11-25: one email a week, the weekly
-   edition on Saturday; the Monday, Wednesday and Friday pieces go to the web and the app with no email, except
-   to the readers who opted in to every piece). Read the newest line of `.scratch/substack/weekly.jsonl`, the
+   edition on Saturday; Ruling, Krish, 2026-12-03: the Monday, Wednesday and Friday pieces go to the web and the
+   app and are never emailed, not even to readers who opted in to a section). Read the newest line of `.scratch/substack/weekly.jsonl`, the
    weekly Substack read (`jobs/subscribers.md`, steps 6b and 6c):
-   - **A series post that emailed too many readers is a failure.** Each entry in `series_emails.failures` heads
-     "what did not work", in this form: "Failure: the Friday piece emailed 478 readers; the opt-in section holds
-     12. Only the weekly edition emails everyone." It goes into the check-in's `exact_payload` as the fix to make
-     before the next piece. An entry in `series_emails.unknown` is named unread with its reason, never a pass;
+   - **A series post that was emailed is a failure.** Each entry in `series_emails.failures` heads "what did not
+     work", in this form: "Failure: the Friday piece was emailed to 478 readers. Only Brain Food emails; untick
+     Send via email and the Substack app when publishing a series piece." It goes into the check-in's
+     `exact_payload` as the fix to make before the next piece. An entry in `series_emails.unknown` is named unread with its reason, never a pass;
      a `series_emails.reason` is reported as "series emails not judged" with that reason.
    - **The edition's numbers, as counts.** Recipients; unique clicks, read first and written as "30 of 480
      recipients clicked" (Control Center refuses a percentage); unsubscribes from that email; the subscriptions

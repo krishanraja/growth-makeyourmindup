@@ -10,7 +10,7 @@
     "substack"
   ],
   "status": "observed",
-  "finding": "A cover could appear saved while the public grid or player still showed an old or black frame, and Facebook's Reels grid and direct player returned different posters. Close a cover against the public grid and the public player, not the saved setting. A correct grid cover closes only the grid check; a player discrepancy stays open on the same post ID with a dated recheck. A YouTube Short's continuation and Substack's publication, playable video and email delivery are separate checks too.",
+  "finding": "A cover could appear saved while the public grid or player still showed an old or black frame, and Facebook's Reels grid and direct player returned different posters. Close a cover against the public grid and the public player, not the saved setting. A correct grid cover closes only the grid check; a player discrepancy stays open on the same post ID with a dated recheck. A YouTube Short's continuation and Substack's publication, playable video and not emailed (a series article; only Brain Food emails, R133) are separate checks too.",
   "evidence": {
     "kind": "private_file",
     "ref": "docs/reviews/2026-11-05-growth-engine-review.md",
