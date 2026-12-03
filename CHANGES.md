@@ -1,5 +1,11 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-03: A series piece is never emailed. Substack has no setting that stops section emails or makes a new post
+  skip email, so the Monday, Wednesday and Friday pieces are kept out of inboxes by unticking "Send via email and the
+  Substack app" at publish. Asked whether to add that as a required step, his words were: "yes to all, go". R133 now
+  fails any series post sent to any reader by email (the opt-in section no longer allows one), a Substack series
+  article closes against `not_emailed` instead of `email_delivery`, and the Substack crew card and the dated section in
+  `docs/PUBLISHING-AUTHORITY.md` carry the step. Nothing was sent, posted, scheduled or spent.
 - 2026-11-26: The weekly edition's Substack step follows v5. His words: "send nothing until all this is done".
   `jobs/edition.md` now schedules nothing until `docs/V5-REBRAND.md` section 5 records that the Substack branding
   is v5 (`branding_not_v5`). His handwritten opener and signed footnote (signed Krish, with his signature, headshot,

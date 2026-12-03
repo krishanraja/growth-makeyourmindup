@@ -104,6 +104,27 @@ class AcceptanceReplay(unittest.TestCase):
         core.append('publishing', done, self.root)
         self.assertEqual(core.check(self.root), [])
 
+    def test_a_series_article_closes_only_when_it_was_not_emailed(self):
+        # R133; Ruling, Krish, 2026-12-03: a Monday, Wednesday or Friday piece is never emailed, so its Substack
+        # article closes against not_emailed, read back from the post's own stats, and never against email delivery.
+        self.assertEqual(pub.applicable_checks('substack', 'article'), ('scheduled', 'public', 'playable_video', 'not_emailed'))
+        self.assertNotIn('email_delivery', pub.CHECKS)
+        core.append('publishing', edition('ed-ss', 'substack', 'article'), self.root)
+        for name in pub.applicable_checks('substack', 'article'):
+            core.append('publishing', check('ck-ss-' + name.replace('_', '-'), 'ed-ss', name, 'substack', 'article'),
+                        self.root)
+        records = core.load('publishing', self.root, private=False)
+        for name in ('scheduled', 'public', 'playable_video'):
+            core.append('publishing', pub.readback(records['ck-ss-' + name.replace('_', '-')], True, '2026-12-05',
+                                                   'public post'), self.root)
+        emailed = pub.readback(records['ck-ss-not-emailed'], False, '2026-12-05', 'post stats: sent by email',
+                               recheck_on='2026-12-08')
+        core.append('publishing', emailed, self.root)
+        records = core.load('publishing', self.root, private=False)
+        self.assertEqual(pub.edition_status(records['ed-ss'], records)['remaining'], ['not_emailed'])
+        with self.assertRaisesRegex(ValueError, 'open checks: not_emailed'):
+            pub.close_edition(records['ed-ss'], records, '2026-12-05')
+
     def test_saved_settings_never_close_a_check(self):
         core.append('publishing', edition('ed-fb', 'facebook', 'short-video'), self.root)
         saved = check('ck-grid', 'ed-fb', 'grid_cover', 'facebook', 'short-video', state='passed', source=SAVED,

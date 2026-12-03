@@ -1879,15 +1879,17 @@
     },
     {
       "id": "R133",
-      "statement": "Only the weekly edition emails the whole list (Ruling, Krish, 2026-11-25). A series piece's (Monday, Wednesday, Friday) Substack step never emails everyone: the piece goes to the web and the app, and a reader who opted in to every piece may get it through that section or a send to that segment only. The Monday read names any series post that emailed more readers than the opt-in section holds, a count it could not read is unknown and never a pass, and the Sunday report shows each one as a failure.",
+      "statement": "Only the weekly edition emails (Ruling, Krish, 2026-11-25), and a series piece (Monday, Wednesday, Friday) is never emailed at all, not even to an opt-in section (Ruling, Krish, 2026-12-03): whoever publishes it unticks \"Send via email and the Substack app\". A Substack series article closes against not_emailed, read back from the published post's own stats; the Monday read names any series post that went to any reader by email, a count it could not read is unknown and never a pass, and the Sunday report shows each one as a failure.",
       "source_file": "docs/PUBLISHING-AUTHORITY.md",
       "quote": "The Substack step of a series piece never emails the whole list; only the weekly edition emails everyone.",
       "enforced_by": [
-        "engine/run/subscribers.py:series_email_check"
+        "engine/run/subscribers.py:series_email_check",
+        "engine/engines/publishing.py:applicable_checks"
       ],
       "tests": [
-        "test_a_series_post_above_the_opt_in_section_is_a_failure",
-        "test_with_no_opt_in_section_any_email_is_a_failure_and_unknown_is_never_a_pass",
+        "test_any_series_post_sent_by_email_is_a_failure",
+        "test_a_section_never_allows_an_email_and_unknown_is_never_a_pass",
+        "test_a_series_article_closes_only_when_it_was_not_emailed",
         "test_the_weekly_edition_rule_is_quoted_and_guarded"
       ]
     }

@@ -308,11 +308,13 @@ def edition_reading(capture):
 
 
 def series_email_check(capture):
-    """Did any series post email more readers than the opt-in section holds? (Krish, 2026-11-25: only the weekly
-    edition emails everyone; a Monday, Wednesday or Friday piece goes to the web and the app, and by email only to
-    the readers who opted in.) A post above the section's size is a failure for the Sunday report; a count the
-    page did not show is unknown with its reason, never a pass."""
-    empty = {'checked': 0, 'passed': 0, 'failures': [], 'unknown': [], 'allowed': None}
+    """Was any series post emailed? (Krish, 2026-11-25: only the weekly edition emails everyone; Ruling, Krish,
+    2026-12-03, "yes to all, go": a Monday, Wednesday or Friday piece is never emailed at all, not even to an opt-in
+    section, because Substack has no setting that stops section emails and the only way is to untick "Send via email
+    and the Substack app" at publish.) A series post that went to any reader by email is a failure for the Sunday
+    report; a count the page did not show is unknown with its reason, never a pass. The section is still read, so the
+    report can say how many readers a section send would reach, but it no longer allows any email."""
+    empty = {'checked': 0, 'passed': 0, 'failures': [], 'unknown': [], 'allowed': 0}
     block = capture.get('series_posts')
     if capture.get('read') != 'taken':
         return dict(empty, reason='the weekly read was not taken')
@@ -320,21 +322,16 @@ def series_email_check(capture):
         return dict(empty, reason='this capture predates the series email read (jobs/subscribers.md step 6c)')
     if block['reason'] is not None:
         return dict(empty, reason=block['reason'])
-    section = block['section']
-    allowed = 0 if section['name'] is None else section['subscribers']
-    out = dict(empty, allowed=allowed, reason=None)
+    out = dict(empty, reason=None)
     for post in block['posts']:
         out['checked'] += 1
         sent = post['recipients']
         if sent is None:
             out['unknown'].append({'day': post['day'], 'url': post['url'], 'reason': post['reason']})
-        elif sent == 0 or (allowed is not None and sent <= allowed):
+        elif sent == 0:
             out['passed'] += 1
-        elif allowed is None:
-            out['unknown'].append({'day': post['day'], 'url': post['url'],
-                                   'reason': 'the opt-in section\'s size was not shown: ' + section['reason']})
         else:
-            out['failures'].append({'day': post['day'], 'url': post['url'], 'recipients': sent, 'allowed': allowed})
+            out['failures'].append({'day': post['day'], 'url': post['url'], 'recipients': sent, 'allowed': 0})
     return out
 
 
@@ -570,7 +567,7 @@ def main(argv=None, out=print, root=ROOT):
         out('Series emails: not judged, ' + series['reason'] + '.')
     else:
         out('Series emails: ' + str(series['checked']) + ' series posts read, ' + str(len(series['failures']))
-            + ' emailed more readers than the opt-in section holds'
+            + ' were sent by email'
             + (' (a failure for the Sunday report)' if series['failures'] else '') + ', '
             + str(len(series['unknown'])) + ' unknown.')
     if not args.write:

@@ -84,8 +84,8 @@ Run each command on its own line in PowerShell (`python`, or `py` if that is mis
    name (for example `"open_rate": "the stats page showed no open rate"`); `not_shown` names every null number
    and only those. If the stats page cannot be read, set `reason` to what happened and leave every number null
    and `not_shown` empty.
-6c. **Each series post's recipients.** Only the weekly edition emails everyone: a Monday, Wednesday or Friday
-   piece goes to the web and the app, and by email only to the readers in the opt-in section for every piece.
+6c. **Each series post's recipients.** Only the weekly edition emails: a Monday, Wednesday or Friday piece goes
+   to the web and the app and is never emailed, not even to an opt-in section (R133; Ruling, Krish, 2026-12-03).
    Until the first weekly edition has gone out, leave `series_posts.section` null and `posts` empty, set
    `series_posts.reason` to "before the first weekly edition", and go to step 7. From then on:
    - Open Settings, Sections, and fill `series_posts.section`: `name` the opt-in section's name as shown,
@@ -96,8 +96,8 @@ Run each command on its own line in PowerShell (`python`, or `py` if that is mis
    - For each series post published last week, add one `posts` row: `day` (`mon`, `wed` or `fri`), `url` the
      post's own address, `recipients` as its stats page shows it (0 when the page says it was not sent by
      email) and `reason` null; or `recipients` null and `reason` what the page showed.
-   - Set `series_posts.reason` null. `ingest` names any series post that emailed more readers than the
-     section holds (none, when there is no section): a failure the Sunday report shows.
+   - Set `series_posts.reason` null. `ingest` names any series post that went to any reader by email: a failure
+     the Sunday report shows. The section's count is read only so the report can say who a section send reaches.
 7. Set `"captured_at"` (now, with its offset), `"read": "taken"` and `"not_taken": null`, and save.
 8. Check it without writing:
    `python growth.py run subscribers ingest .scratch/substack/week-<Monday>.json`

@@ -169,7 +169,8 @@ class RuleTests(unittest.TestCase):
 
     def test_the_weekly_edition_rule_is_quoted_and_guarded(self):
         # Ruling, Krish, 2026-11-25: one email a week. Only the weekly edition emails the whole list; a series piece's
-        # Substack step never does, and the Monday read names any series post that did.
+        # Substack step never does, and the Monday read names any series post that did. Ruling, Krish, 2026-12-03:
+        # a series piece is never emailed at all, and its Substack article closes against not_emailed.
         rule = {r['id']: r for r in load_rules()}['R133']
         self.assertEqual(rule['source_file'], 'docs/PUBLISHING-AUTHORITY.md')
         self.assertEqual(collapse(rule['quote']), 'The Substack step of a series piece never emails the whole list; '
@@ -180,11 +181,17 @@ class RuleTests(unittest.TestCase):
         self.assertIn(collapse(rule['quote']), collapse(section[1]))
         self.assertIn('Yes take all recommendations - but Claude now in charge of Buffer scheduling not Codex',
                       collapse(section[1]))
-        self.assertEqual(rule['enforced_by'], ['engine/run/subscribers.py:series_email_check'])
-        for name in ('test_a_series_post_above_the_opt_in_section_is_a_failure',
-                     'test_with_no_opt_in_section_any_email_is_a_failure_and_unknown_is_never_a_pass'):
+        self.assertEqual(rule['enforced_by'], ['engine/run/subscribers.py:series_email_check',
+                                               'engine/engines/publishing.py:applicable_checks'])
+        for name in ('test_any_series_post_sent_by_email_is_a_failure',
+                     'test_a_section_never_allows_an_email_and_unknown_is_never_a_pass',
+                     'test_a_series_article_closes_only_when_it_was_not_emailed'):
             self.assertIn(name, rule['tests'])
-        for word in ('Monday', 'Wednesday', 'Friday', 'opted in', 'failure'):
+        later = (ROOT / 'docs' / 'PUBLISHING-AUTHORITY.md').read_text(encoding='utf-8').split(
+            '## 3 December 2026: a series piece is never emailed')
+        self.assertEqual(len(later), 2, 'the dated section is there once')
+        self.assertIn('yes to all, go', later[1])
+        for word in ('Monday', 'Wednesday', 'Friday', 'never emailed', 'Send via email and the Substack app', 'failure'):
             self.assertIn(word, rule['statement'])
         self.assertEqual(check_rule_links([rule]), [])
 
