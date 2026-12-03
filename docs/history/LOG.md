@@ -4,6 +4,17 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-03
+
+Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
+- The closeout fold now also runs every hour and on demand, so notes merged by the auto-merge token fold without waiting for a hand push; COPY-DOCTRINE.md describes v5 (the Edition, the Saturday email, the narrowed reader, no series names). (2026-11-28)
+- The v5 docs now lead a cold session to the rebrand: RUN.md, AGENTS.md, PLAYBOOK.md, CHANNEL_PLAYBOOK.md and COPY-DOCTRINE.md point at docs/V5-REBRAND.md and the promise, and V5-REBRAND.md carries the right marks, fonts, covers script, ManyChat state and Krish's approved positioning lines (27 Nov 2026). (2026-11-27)
+- docs/V5-REBRAND.md now names Archivo as a v5 face (structure and video captions) beside Anton, Fraunces and DM Mono; only IBM Plex Mono is retired. (2026-11-26)
+- This engine now carries the makeyourmindup v5 rebrand in docs/V5-REBRAND.md, read first from AGENTS.md: the locked look and what is retired, the daily Edition and its promise, no series names on new surfaces, the Saturday edition to all subscribers (Krish, 26 Nov), nothing sent until Substack's branding is v5, content-engine making every asset, and the social profiles and ManyChat work in flight. (2026-11-26)
+
 ## 2026-12-02
 
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
