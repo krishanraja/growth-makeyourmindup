@@ -47,7 +47,7 @@ class LocalLayout(unittest.TestCase):
 
     def test_every_root_resolves_from_config(self):
         self.assertTrue(studio.local_root('repos', 'growth-makeyourmindup').endswith('\\growth-makeyourmindup'))
-        self.assertIn('\\.worktrees\\growth-makeyourmindup\\claude\\x',
+        self.assertIn('\\growth-makeyourmindup\\.wt\\claude\\x',
                       studio.local_root('worktrees', 'growth-makeyourmindup', 'claude/x'))
         self.assertIn('LOCALAPPDATA', studio.local_root('runtime'))
         with self.assertRaises(ValueError):
