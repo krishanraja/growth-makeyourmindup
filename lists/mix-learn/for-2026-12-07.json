@@ -1,0 +1,31 @@
+{
+  "schema": "growth-mix-learn/1",
+  "basis": "subscribers",
+  "for_week_of": "2026-12-07",
+  "judged_week_of": "2026-11-23",
+  "lanes": {},
+  "channels": {},
+  "counts": {
+    "posts_in_week": 1,
+    "from_the_mix": 0,
+    "not_from_the_mix": 1,
+    "board": "absent",
+    "kinds": {
+      "mix_post": 0,
+      "piece_post": 0,
+      "offday_post": 0,
+      "unjoined": 1
+    },
+    "verdicts_by_channel": {
+      "tiktok": {
+        "works": 0,
+        "neutral": 0,
+        "fails": 0,
+        "insufficient": 1
+      }
+    },
+    "joined_to_a_lane": 0,
+    "no_lane": 0,
+    "insufficient_because": {}
+  }
+}
