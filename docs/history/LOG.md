@@ -4,6 +4,14 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-06
+
+Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
+- Documentation brought in line with the code. The README now says this engine's place in Krish's second brain (an engine that carries approved posts everywhere and measures each by the sign-ups it brought; it serves organising the mundane) and names all thirteen GitHub Actions workflows, discoverability and the three housekeeping ones included. divergent-thinker is called divergence-engine where this repository describes it (AGENTS.md, docs/MIX.md, the growth.py help), keeping the `divergent-thinker spark` label Control Center counts. docs/OPERATING_MODEL.md says the ledger files are a run artifact, never committed. The trailing dash rules on section comments in 34 Python files are gone, the words kept; no behaviour changed. Every remaining unresolved path in the Markdown is a gitignored `.scratch/` file, a file in another fleet repository, history, or a file the docs say was deleted. (2026-11-29)
+
 ## 2026-12-03
 
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).

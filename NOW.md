@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/growth-makeyourmindup
 product: makeyourmindup growth engine
-as_of: 2026-12-03
-head: 22562a4
+as_of: 2026-12-06
+head: 0e5a6a2
 lifecycle: live
 production_url: none
 state_doc: README.md
@@ -25,7 +25,7 @@ The makeyourmindup growth engine: it plans, schedules, posts and measures the wo
 
 People who make the calls or make the work in the creative, arts, music, entertainment, media and sports industries (`docs/NORTH_STAR.md`, narrowed 26 Nov 2026). Start with `docs/V5-REBRAND.md`.
 
-## Where it is right now (as of 2026-12-03)
+## Where it is right now (as of 2026-12-06)
 
 <!-- north-star-state {"week_of":"2026-11-09","week_target":162,"current":0,"current_as_of":"2026-11-15","current_source":"Substack new-subscriber emails to Krish's inbox, New York week of 2026-11-09: 0 new, 0 organic; counted by Control Center","urgency":5,"urgency_reason":"under 40% of the week's target two weeks running (0% now)"} --> **North Star number: U5, stalled.** New publication subscribers a week from organic posts and shares, zero paid: 0, against 162 in the week of 9 November 2026, on the way to 2,500 by 28 December 2026. Everything else pauses unless it moves the number.
 
@@ -33,6 +33,7 @@ The last reading is the whole week of 2 November: 1 new subscriber of 86, all so
 
 Lifecycle: live. The detail is in `README.md`.
 
+- C:\Users\krish\dev was flattened to dev\<repo> (mirrors GitHub; worktrees in <repo>\.wt, non-repo material in dev\_workspace, tools in dev\_vendor); this repo's live paths, config roots and the tests that pin them now point there. (2026-12-06)
 - docs/briefs/2026-12-03-cowork-substack-covers.md is the Cowork brief that puts content-engine's 18 approved no-mark covers on the live series posts in Substack, one post at a time on Krish's yes, saving without sending. (2026-12-03)
 - A Monday, Wednesday or Friday piece is never emailed (Ruling, Krish, 2026-12-03, "yes to all, go"): R133 now fails a series post sent to any reader by email, the opt-in section no longer allows one, a Substack series article closes against not_emailed read back from its own stats, and the Substack crew card and docs/PUBLISHING-AUTHORITY.md carry the publish step: untick "Send via email and the Substack app". (2026-12-03)
 - docs/V5-REBRAND.md names the one-line mark (the icon as the O) as the masthead and email banner mark in place of the retired horizontal lockup, and lists the light drawing of every mark. (2026-12-03)
@@ -40,7 +41,6 @@ Lifecycle: live. The detail is in `README.md`.
 - Site sign-ups (cover_site, makeyourmindup.ai) count as organic and in subscribers_from_site; the Saturday email is Brain Food across Growth's docs and edition checks; the Instagram and TikTok route line, the approved bio and the ManyChat message name Brain Food; the weekly reading flags an edition more than two days old; the site vs Substack sign-up test and the question card lanes are planned. (2026-12-01)
 - the North Star now names what it serves above it (the Serves line Krish approved on 2026-11-29), so the auditor's vision check can trace its number to the Ikigai or the priority ladder. (2026-11-29)
 - The Sunday learn now counts every sent post by kind (mix post, piece post, off-day post, unjoined) and tallies every post's subscriber verdict by channel; the mix still moves only on lane verdicts. The board read stays absent until learn.yml carries GROWTH_WRITEBACK_TOKEN, so the kinds are not working yet. The README says what this engine gives Krish, and ENGINE-BOUNDARY.md names lists/mix-learn and the dated what-works review as the performance hand-back (F91 is partial: content-engine's cycle.json row s0-growth-reviews still reads the name-sorted latest file in docs/reviews). The AGENTS.md go-live wording (F20, F41) is held for Krish, because AGENTS.md is this repository's house rules; the proposed wording keeps the exact words for sends: "gather everything up to go-live: the finished assets and captions content-engine handed over (posted word for word), the exact words of any send, and the amount". (2026-11-29)
-- Documentation brought in line with the code. The README now says this engine's place in Krish's second brain (an engine that carries approved posts everywhere and measures each by the sign-ups it brought; it serves organising the mundane) and names all thirteen GitHub Actions workflows, discoverability and the three housekeeping ones included. divergent-thinker is called divergence-engine where this repository describes it (AGENTS.md, docs/MIX.md, the growth.py help), keeping the `divergent-thinker spark` label Control Center counts. docs/OPERATING_MODEL.md says the ledger files are a run artifact, never committed. The trailing dash rules on section comments in 34 Python files are gone, the words kept; no behaviour changed. Every remaining unresolved path in the Markdown is a gitignored `.scratch/` file, a file in another fleet repository, history, or a file the docs say was deleted. (2026-11-29)
 
 ## What changed recently
 
@@ -57,7 +57,7 @@ Lifecycle: live. The detail is in `README.md`.
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-12-03): once the 18 files are in each post's 3 Posts folder, Krish pastes the brief into Cowork and gives its hand-back file to a growth session to check against the sha256 list.
+- Next (2026-12-06): none for this repo; KrishRepoHygiene (every 2h) keeps the clone current and registered in Codex and Claude.
 - Waiting on Krish (11 November): run Tasks 2 and 4 of the Cowork subscriber-push brief, the subscribe surfaces and the ranked swap list for Acquisition (`docs/briefs/2026-11-11-cowork-substack-subscriber-push.md`). Its Task 1 reading is now the weekly subscriber job (`jobs/subscribers.md`, first run 12 November) and its Task 3 profile links are the browser audit's (`jobs/channel-audit.md`, approved 12 November).
 - Waiting on Krish (10 November): his yes or no on one outreach draft at his gate, a recommendation ask to Nate's Newsletter. Its author, Nate B. Jones, wrote the post it cites, read in full; it passed `growth.py check` and the voice check. He sends it from his own Codex session, on the exact draft he approves. Three more are held, not at his gate, until their source is read in full: pitches to Claire Vo (How I AI) and Dan Turchin (AI and the Future of Work), and an ask to Gennaro Cuofano (The Business Engineer). Rows are in `lists/swaps.md` and `lists/pitches.md`; exact words stay in the ignored `.scratch/`.
 - Waiting on Krish (10 November): two rulings, nothing built until he gives them. At U5, may the swaps and pitches jobs research more than three a run (`intensity.json` raises only posts and engagement taps)? Is one honest follow-up, seven or more days after no reply, allowed under "no follow chasing" (rule 5)? The third question, whether Substack shows subscribers per Note, was answered by the 12 November read: it found per-item subscriber metrics for posts and for Notes (two items inspected, not the whole week).
@@ -65,7 +65,7 @@ Lifecycle: live. The detail is in `README.md`.
 - Waiting on Krish (29 October, not re-checked since): six set-up answers. The Canva Cowork prompt (retired with the Canva lane on 26 November); the Substack handle (@mindmake belongs to another profile named Mindmake); the Buffer plan purchase, his click; whether the blind send-test reader gets the North Star persona (`send_test.reader` in `social/share.json`) and whether share asks are refused beyond snackable posts (`share_cta_scope`); and his own handles and address that spell his name, which public copy can no longer carry.
 - Waiting on Krish (11 November, optional): one instruction from Control Centre's Engine drawer, to prove protocol 1.20.0 live end to end. The runner acks it received, then a workspace job or an engine session acks started, done or blocked.
 - Open elsewhere: the GA4 paid event name (`invariants/ga4.json`; `sign_up` is verified, 12 November), and the Wave 2 fields Control Center was asked to name on 29 October, not re-checked since (`docs/briefs/2026-10-29-wave2-content-engine-and-control-center.md`).
-- North Star check (2026-12-03): holds.
+- North Star check (2026-12-06): holds.
 
 ## Read next
 
