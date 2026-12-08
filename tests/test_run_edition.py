@@ -134,6 +134,11 @@ class Readiness(unittest.TestCase):
                                 'branding_line'), ('not_ready', 'branding_line_future'))
         self.assertEqual(status(report(rebrand_text=REBRAND.format(line=LINE.replace('2026-12-10', '2026-12-12'))),
                                 'branding_line'), ('not_ready', 'branding_line_future'))
+        # The line shown as an example inside a fenced code block is not the line itself.
+        fenced = REBRAND.format(line='```\n' + LINE + '\n```')
+        self.assertEqual(status(report(rebrand_text=fenced), 'branding_line'), ('not_ready', 'no_branding_line'))
+        after_fence = REBRAND.format(line='```\n- an example\n```\n' + LINE)
+        self.assertEqual(status(report(rebrand_text=after_fence), 'branding_line'), ('ready', None))
 
     def test_the_real_rebrand_doc_has_a_section_5_and_the_line_form_is_documented(self):
         text = (ROOT / e.REBRAND).read_text(encoding='utf-8')
@@ -157,14 +162,16 @@ class Readiness(unittest.TestCase):
                          ('not_ready', 'no_edition_lane'))
 
     def test_the_lanes_check_reads_the_repository_as_it_stands(self):
+        # This change leaves the edition switched off: the three automations come only in the pull request
+        # labelled keep, which Krish merges. A file that switches it on here fails this test.
         lanes, automations = read(ROOT / 'lanes.json'), read(ROOT / 'automations.json')
         entry = next(a for a in lanes['automations'] if e.EDITION_JOB in a['jobs'])
+        self.assertEqual(entry['status'], 'off-until-krish')
         result = e.lanes_check(lanes, automations)
-        if entry['status'] == 'off-until-krish':
-            self.assertEqual((result['status'], result['code']), ('not_ready', 'off_until_krish'))
-        else:
-            self.assertEqual((result['status'], result['code']), ('ready', None))
-            self.assertEqual(check_lanes(load_lanes(), read(ROOT / 'invariants' / 'authority.json')), [])
+        self.assertEqual((result['status'], result['code']), ('not_ready', 'off_until_krish'))
+        names = {a['name'] for a in automations['automations']}
+        self.assertFalse(names & set(e.EDITION_AUTOMATIONS))
+        self.assertEqual(check_lanes(load_lanes(), read(ROOT / 'invariants' / 'authority.json')), [])
 
     def test_the_card_must_show_the_saved_package(self):
         other = 'f' * 64
@@ -185,6 +192,10 @@ class Readiness(unittest.TestCase):
         self.assertEqual(status(report(record={'package_sha256': other}), 'card'),
                          ('not_ready', 'draft_from_another_package'))
         self.assertEqual(status(report(record={'package_sha256': SHA}), 'card'), ('ready', None))
+        # A record that is there but cannot be read, or names no package, is unknown, never a pass.
+        for record in ('unreadable', 'garbage', ['list'], {}, {'package_sha256': None}, {'package_sha256': 123},
+                       {'package_sha256': 'not-a-hash'}, {'outcome': 'draft_built'}):
+            self.assertEqual(status(report(record=record), 'card'), ('unknown', 'record_unreadable'), record)
         # The board view's own shape, days.sat.edition, and an {edition: ...} wrapper read the same.
         self.assertEqual(status(report(item={'days': {'sat': {'edition': card()}}}), 'card'), ('ready', None))
         self.assertEqual(status(report(item={'edition': card()}), 'card'), ('ready', None))
@@ -315,6 +326,19 @@ class Command(unittest.TestCase):
         code, out = self.run_main('--item', str(self.root / 'missing.json'), '--json')
         self.assertEqual(status(json.loads(out), 'card'), ('unknown', 'card_unread'))
 
+    def test_an_unreadable_or_empty_record_is_unknown(self):
+        record = self.root / '.scratch' / 'edition' / '2026-12-12' / 'record.json'
+        record.write_text('{not json', encoding='utf-8')
+        code, out = self.run_main('--item', self.card, '--json')
+        self.assertEqual(code, 1)
+        self.assertEqual(status(json.loads(out), 'card'), ('unknown', 'record_unreadable'))
+        record.write_text(json.dumps({'outcome': 'draft_built'}), encoding='utf-8')
+        code, out = self.run_main('--item', self.card, '--json')
+        self.assertEqual((code, status(json.loads(out), 'card')), (1, ('unknown', 'record_unreadable')))
+        record.write_text(json.dumps({'outcome': 'draft_built', 'package_sha256': SHA}), encoding='utf-8')
+        code, out = self.run_main('--item', self.card, '--json')
+        self.assertEqual((code, status(json.loads(out), 'card')), (0, ('ready', None)))
+
     def test_an_unreadable_banner_record_is_unknown(self):
         (self.root / '.scratch' / 'edition' / 'banner-read.json').write_text('nope', encoding='utf-8')
         code, out = self.run_main('--item', self.card, '--json')
@@ -323,6 +347,9 @@ class Command(unittest.TestCase):
     def test_the_date_must_be_a_saturday_and_defaults_to_this_one(self):
         code, out = self.run_main('--date', '2026-12-11')
         self.assertEqual(code, 2)
+        code, out = self.run_main('--date', '2026-13-12')
+        self.assertEqual(code, 2)
+        self.assertIn('not a date', out)
         code, out = self.run_main('--item', self.card)
         self.assertIn('2026-12-12', out)
 

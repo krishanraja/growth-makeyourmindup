@@ -94,6 +94,8 @@ FIX = {
                                   'the card shows, and build the draft from it (part A again).',
     'draft_from_another_package': 'The draft was built from another package (record.json); run part A again '
                                   'from the saved package.',
+    'record_unreadable': "Part A's record.json cannot be read or does not name the package its draft was built "
+                         'from (package_sha256); run part A again from the saved package.',
     'board_not_configured': 'GROWTH_WRITEBACK_TOKEN is not set here; use --item with a saved read.',
 }
 
@@ -165,13 +167,23 @@ def send_instant(edition):
 
 
 def section_5(text):
-    """The lines of section 5, or None when the document has no section 5."""
+    """The lines of section 5 outside fenced code blocks, or None when the document has no section 5.
+
+    A line inside a ``` fence is an example (the form documented for a session), never the line itself.
+    """
     lines = text.splitlines()
     start = next((i for i, line in enumerate(lines) if SECTION_5.match(line)), None)
     if start is None:
         return None
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith('## ')), len(lines))
-    return lines[start + 1:end]
+    kept, fenced = [], False
+    for line in lines[start + 1:end]:
+        if line.lstrip().startswith('```'):
+            fenced = not fenced
+            continue
+        if not fenced:
+            kept.append(line)
+    return kept
 
 
 def branding_line_check(text, edition, now):
@@ -208,7 +220,9 @@ def lanes_check(lanes, automations):
     listed = {a.get('name') for a in lanes.get('automations') or [] if isinstance(a, dict)}
     if not all(n in names and n in listed for n in EDITION_AUTOMATIONS):
         return _result('lanes', 'not_ready', 'automations_incomplete')
-    return _result('lanes', 'ready', None, 'the three edition automations are listed')
+    # The files say the job is on; whether the worker has created the three tasks is not read here.
+    return _result('lanes', 'ready', None, 'the three edition automations are listed in the files, '
+                   'not read from the worker')
 
 
 def press_line(item, sha):
@@ -259,8 +273,12 @@ def card_check(package_bytes, item, edition, record=None, item_error=None):
     if item['sha256'] != sha:
         return _result('card', 'not_ready', 'card_shows_another_package',
                        'package ' + sha + ', card ' + item['sha256']), sha
+    if record is None:  # no record: no draft has been built yet, so none was built from another package
+        return _result('card', 'ready', None, 'package ' + sha), sha
     built = record.get('package_sha256') if isinstance(record, dict) else None
-    if isinstance(built, str) and built != sha:
+    if not isinstance(built, str) or not HEX64.match(built):
+        return _result('card', 'unknown', 'record_unreadable', 'package ' + sha), sha
+    if built != sha:
         return _result('card', 'not_ready', 'draft_from_another_package', 'package ' + sha + ', draft ' + built), sha
     return _result('card', 'ready', None, 'package ' + sha), sha
 
@@ -329,7 +347,11 @@ def main(argv=None):
         parser.print_usage()
         return 2
     now = args.now or instant().isoformat()
-    edition = dt.date.fromisoformat(args.date) if args.date else coming_saturday(now)
+    try:
+        edition = dt.date.fromisoformat(args.date) if args.date else coming_saturday(now)
+    except ValueError:
+        print('the edition date is YYYY-MM-DD; ' + str(args.date) + ' is not a date')
+        return 2
     if edition.weekday() != 5:
         print('the edition date is a Saturday; ' + edition.isoformat() + ' is not')
         return 2
@@ -344,7 +366,9 @@ def main(argv=None):
         banner = 'unreadable'
     package_path = Path(args.package) if args.package else folder / 'edition.draft.json'
     package_bytes = package_path.read_bytes() if package_path.is_file() else None
-    record, _ = _read_json(args.record or folder / 'record.json')
+    record, record_error = _read_json(args.record or folder / 'record.json')
+    if record_error == 'unreadable':
+        record = 'unreadable'
     item, item_error = None, None
     if args.live:
         item, item_error = live_item(edition)

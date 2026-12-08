@@ -129,7 +129,8 @@ part A, and again at the start of part B. Nothing is scheduled below 4 of 4.
    week's edition item, `GET /api/board/<Monday>/edition` on Growth's key, to
    `.scratch/edition/<edition_date>/card.json`. Ready only when the package is `content-engine-edition/2` for this
    Saturday, the card's `sha256` equals the sha256 of the saved bytes, and any draft already built (`record.json`)
-   was built from that same package.
+   was built from that same package. A `record.json` that cannot be read, or that names no `package_sha256`, is
+   unknown, so not ready.
 
 Krish's Approve for send is printed on its own line beside the four and is not one of them: it is his press, read
 in part B step 2.
@@ -215,8 +216,8 @@ holds.
 
 1. Get the latest and read the record. No `draft_built` or `images_pending`: stop, recording the reason part A gave.
    Then run the readiness check ("Readiness" above) with this week's card read. Below 4 of 4, schedule nothing:
-   record `branding_not_v5` when check 1 or 2 is not ready (the walls), otherwise `not_ready` with each failing
-   check's code, and stop.
+   record `branding_not_v5` when check 1 or 2 is not ready or unknown (the walls), otherwise `not_ready` with each
+   failing check's code, and stop.
 2. **Read the press.** Read the week's edition through the engine API, `GET /api/board/<Monday>/edition` on
    Growth's key (content-engine contract 1.35.0, PR 980; the same item the board's view carries as
    `days[sat].edition`). Go on only if its `state` is `approved` and its `approved_sha256` and `sha256` both equal
