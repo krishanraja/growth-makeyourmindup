@@ -438,3 +438,17 @@ that?", his words were: "yes to all, go".
   report (R133).
 
 No setting, send, post or spend follows from this ruling.
+
+## 8 December 2026: Brain Food readiness
+
+Krish approved the four-week plan on 8 December 2026. Its Build 2 turns the edition's send preconditions into one
+list. This adds to the rulings above and changes none of them.
+
+- **Four preconditions, one list.** Brain Food is scheduled only when all four send preconditions hold at once: the
+  v5 Substack banner, the dated section 5 line in `docs/V5-REBRAND.md`, the edition job switched on in `lanes.json`,
+  and the Saturday card showing the saved package's sha256. `python3 growth.py run edition readiness` lists them
+  (`jobs/edition.md`, "Readiness"). A record that cannot be read is unknown, and unknown is never a pass.
+- **The press is not a precondition.** Krish's Approve for send is printed beside the four and never counted as one
+  of them; it still binds to the package's sha256, and part B schedules only on it.
+
+No setting, send, post or spend follows from this.
