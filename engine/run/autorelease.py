@@ -107,7 +107,7 @@ import re
 import sys
 import tempfile
 
-from engine import concepts as concept_rules, intensity, mix as mix_rules, route, voice as voice_check
+from engine import concepts as concept_rules, intensity, mix as mix_rules, subscribe_gate, voice as voice_check
 from engine.cc_loop import (GOLIVE_LEDGER, claim_golives, decisions_paged, decisions_since, golive_ledger,
                             record_stops, revision, state_path)
 from engine.control_center import (APPROVED_ORIGIN, RUN_ID, TIMEZONE, Client, ProtocolError, _decided_at, _latest,
@@ -279,6 +279,24 @@ def draft_line(post, fields, fetch):
             'buffer_channel_id': channel_id if isinstance(channel_id, str) and BUFFER_ID.match(channel_id) else None}
     line['payload_sha256'] = line_digest(line)
     return line
+
+
+def gate_errors(channel_id, words, metadata, urgency, root):
+    """subscribe_gate.errors called directly, as a createPost on channel_id carrying words and metadata
+    (PostInputMetaData): the gate is code on this path, not only a session hook (the plan Krish approved on 8 Dec
+    2026, B2). The release checks the signed line with it before anything else, then the exact editPost it is about
+    to send, so a payload that differs from its line never goes out without a route."""
+    call = {'channelId': channel_id, 'text': words if isinstance(words, str) else '',
+            'metadata': metadata if isinstance(metadata, dict) else {}}
+    return subscribe_gate.errors('create_post', call, urgency, root)
+
+
+def line_gate_errors(line, urgency, root):
+    """gate_errors on a go-live line: its Buffer channel, its words and the metadata it signed (LINE_KEYS meta)."""
+    if not isinstance(line, dict):
+        return [subscribe_gate.HOLD + ': the go-live line is unreadable']
+    meta = line.get('meta') if isinstance(line.get('meta'), dict) else {}
+    return gate_errors(line.get('buffer_channel_id'), line.get('words') or '', meta.get('metadata'), urgency, root)
 
 
 def due_instant(value):
@@ -620,10 +638,10 @@ class Run:
                               'needs_approval': 'needs_approval'}.get(status, 'unknown_status'))
         if acted:
             return self.hold('acted_once_now_a_draft')  # a go-live acts once: never scheduled a second time
-        if route.line_errors(signed, self.urgency, self.root or ROOT):
+        if line_gate_errors(signed, self.urgency, self.root or ROOT):
             # Ruling (Krish, 2026-11-11): at U4 and U5 every post carries a subscribe route. Checked only on the
-            # draft about to be scheduled, as the Buffer hook checks a hand-made call (engine/route.py): a post
-            # already scheduled or sent is never re-judged here, so older go-lives never alarm on every run.
+            # draft about to be scheduled, by the gate itself (engine/subscribe_gate.py errors): a post already
+            # scheduled or sent is never re-judged here, so older go-lives never alarm on every run.
             return self.hold('subscribe_route_missing', loud=True)
         if due - self.clock() <= DUE_MARGIN:
             return self.hold('due_time_passed', loud=True)
@@ -631,13 +649,15 @@ class Run:
             rebuilt = self._rebuilt_digest(post, engine_line)
             if rebuilt['payload_sha256'] != engine_line['payload_sha256']:
                 return self.hold('draft_differs_from_signed')
-            buffer_api.edit_input(post, signed['due_at'], signed['words'])
+            payload = buffer_api.edit_input(post, signed['due_at'], signed['words'])
         except CarryHold as hold:
             return self.hold(hold.code)
         except BufferAuthError:
             raise
         except BufferError as error:
             return self.hold(error.code if error.code.startswith('asset_') else 'asset_download_failed')
+        if gate_errors(post.get('channelId'), payload['text'], payload.get('metadata'), self.urgency, self.root or ROOT):
+            return self.hold('subscribe_route_missing', loud=True)  # the exact edit about to be sent
         if due - self.clock() <= DUE_MARGIN:
             return self.hold('due_time_passed', loud=True)
         if not self.deliver:
@@ -797,7 +817,7 @@ class Run:
             return self.count('already_' + ('scheduled' if status in ('scheduled', 'sending') else 'sent'))
         if why:
             return self.hold(why.split(':')[0])
-        if route.line_errors(line, self.urgency, self.root or ROOT):
+        if line_gate_errors(line, self.urgency, self.root or ROOT):
             # Ruling (Krish, 2026-11-11): at U4 and U5 every post carries a subscribe route, a post made from an
             # approved concept too. Checked only on the draft about to be scheduled, as Run.slot checks it: a
             # post already scheduled or sent returned above and is never re-judged.
@@ -815,9 +835,11 @@ class Run:
         if spec_digest(line) != fields['payload_sha256']:
             return self.hold('draft_differs_from_signed')
         try:
-            buffer_api.edit_input(post, fields['due_at'], line['words'])
+            payload = buffer_api.edit_input(post, fields['due_at'], line['words'])
         except CarryHold as hold:
             return self.hold(hold.code)
+        if gate_errors(post.get('channelId'), payload['text'], payload.get('metadata'), self.urgency, self.root or ROOT):
+            return self.hold('subscribe_route_missing', loud=True)  # the exact edit about to be sent
         if due - self.clock() <= DUE_MARGIN:
             return self.hold('due_time_passed', loud=True)
         if not self.deliver:

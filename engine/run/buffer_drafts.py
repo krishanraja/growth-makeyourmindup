@@ -25,11 +25,19 @@ list_posts filter takes it), so finding what is already made never reads a
 channel's whole history.
 
 Errors carry a lower_snake code only, never words, URLs or the key.
+
+The subscribe gate is code here, not only a session hook (the plan Krish approved on 8 Dec 2026, B2): create_draft
+calls engine/subscribe_gate.py errors() on the exact createPost it is about to send, at the run's urgency, and a
+draft with no subscribe route is refused as subscribe_route_missing before any request. A link given as link
+(engine/route.py link_field) is written in its channel's field by buffer_api.with_link, never into the words, and
+only while intensity.json conversion link_field_rules_live is on (else link_field_rules_off).
 """
 import re
 
+from engine import intensity, subscribe_gate
 from engine.buffer_channels import channel_id_errors
-from engine.run.buffer_api import LOOPBACK, MAX_PAGES, PAGE, POST_FIELDS, POSTS_QUERY, Buffer, BufferError, _offset_ok
+from engine.run.buffer_api import (LOOPBACK, MAX_PAGES, PAGE, POST_FIELDS, POSTS_QUERY, Buffer, BufferError, CarryHold,
+                                   _offset_ok, with_link)
 
 CREATE_MUTATION = ('mutation CreateDraft($input: CreatePostInput!) { createPost(input: $input) { __typename '
                    '... on PostActionSuccess { post { ' + POST_FIELDS + ' } } ... on MutationError { message } } }')
@@ -59,14 +67,19 @@ class DraftBuffer(Buffer):
             variables['after'] = page['endCursor']
         raise BufferError('too_many_posts')
 
-    def create_draft(self, channel, channel_id, text, assets, metadata=None):
+    def create_draft(self, channel, channel_id, text, assets, metadata=None, link=None, line=None, urgency=None,
+                     root=intensity.ROOT):
         """Save one new draft on this engine's pinned channel: saveToDraft true, no dueAt.
 
         channel is the engine's channel id (x, instagram, youtube, tiktok); assets a list of
         AssetInput ({image: {url}} or {video: {url, metadata: {thumbnailOffset}}}, https only); metadata at most the one key of
         its service. Sent once, never retried (a failure may have landed, so the caller reads
         Buffer before it tries again). Returns the post the mutation returned; the caller reads
-        it back."""
+        it back.
+
+        link and line: the post's one subscribe link (engine/route.py link_field) and, for a first comment, its
+        words, written by buffer_api.with_link while the gate's per-channel rules are on. urgency (None reads it) and
+        root are the subscribe gate's: the whole call is gated by subscribe_gate.errors before it is sent."""
         if channel not in DRAFT_CHANNELS or channel_id_errors(channel, channel_id):
             raise BufferError('draft_channel_refused')
         if not isinstance(text, str) or not text.strip():
@@ -90,10 +103,22 @@ class DraftBuffer(Buffer):
         service = DRAFT_CHANNELS[channel]
         if metadata is not None and (not isinstance(metadata, dict) or set(metadata) != {service}):
             raise BufferError('draft_metadata_refused')
+        if link is not None:
+            if not subscribe_gate.rules_live(root):
+                raise BufferError('link_field_rules_off')
+            try:
+                metadata = with_link(channel, metadata, link, line)
+            except CarryHold as hold:
+                raise BufferError(hold.code) from None
+            if metadata is not None and set(metadata) != {service}:
+                raise BufferError('draft_metadata_refused')
         payload = {'channelId': channel_id, 'text': text, 'schedulingType': 'automatic', 'mode': DRAFT_MODE,
                    'saveToDraft': True, 'assets': list(assets or [])}
         if metadata:
             payload['metadata'] = metadata
+        # The subscribe gate, in code: the exact call about to be sent, as the Buffer hook checks a session's.
+        if subscribe_gate.errors('create_post', payload, urgency, root):
+            raise BufferError(subscribe_gate.HOLD)
         self.mutations += 1
         result = self._graphql('CreateDraft', CREATE_MUTATION, {'input': payload}, retry=False).get('createPost')
         if not isinstance(result, dict):

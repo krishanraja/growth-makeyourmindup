@@ -23,6 +23,8 @@
     "legacy_subscribe_url": "https://home.makeyourmindup.ai/subscribe",
     "counted_route_live": false,
     "counted_route_why": "subscribe_url is the counted exit (specs/subscribe-route.json, schema 2). Until counted_route_live is true every link is built on legacy_subscribe_url, as before; turn it on, with the spec's live, once makeyourmindup's /go/subscribe carries utm_content through and is deployed and read back. The gate and GA4 credit both routes either way.",
+    "link_field_rules_live": false,
+    "link_field_rules_why": "The subscribe gate's per-channel rules (engine/subscribe_gate.py FIELD_RULES; specs/subscribe-route.json link_field; the plan Krish approved on 8 Dec 2026, B2): Instagram carries no URL in its words and ends on a profile line or an armed keyword line (specs/keywords.json), Facebook carries its link in firstComment, Substack Notes in its linkAttachment card and YouTube in its description. Off, the gate holds exactly what it held before. Turning it on changes which posts can go out, so it waits on Krish's decision 20 (which channels stay) and his yes on the link lines, and on content-engine's captions going link-free.",
     "placements": {
       "in_post": "the tagged subscribe URL is in the words",
       "first_reply": "the tagged subscribe URL goes in the first reply; the slot or package link_placement is first_reply",

@@ -752,7 +752,8 @@ class Maker:
                 if release.MEDIA['.' + ext] == 'video' else {release.MEDIA['.' + ext]: {'url': drive_url(manifest[sha])}}
                 for sha, ext in files]
         try:
-            created = self.buffer.create_draft(channel, pinned, words, body, draft_metadata(channel, files, title))
+            created = self.buffer.create_draft(channel, pinned, words, body, draft_metadata(channel, files, title),
+                                               root=self.root)
         except BufferAuthError:
             raise
         except BufferError:

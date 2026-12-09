@@ -37,7 +37,25 @@ with either passes, so the counted route going live holds nothing already drafte
 A link from the weekly edition (utm_source=newsletter, specs/subscribe-route.json edition; Krish, 2026-11-25) is
 credited to newsletter (credited_source). It is the edition's own link, so it never stands in for a channel's:
 a post that carries only an edition link is held as before, now with the reason that names it.
+
+The per-channel rule table (FIELD_RULES; specs/subscribe-route.json link_field; the plan Krish approved on 8 Dec
+2026, B2). Captions stay link-free and each channel's one link sits in the field that clicks:
+
+- instagram: the words carry no URL at all, and the caption's last line is a profile line (status in_use or
+  approved) or the line of an armed keyword (specs/keywords.json); the profile carries the link;
+- facebook: the tagged link is in firstComment, and the words carry no subscribe link;
+- substack-notes: the tagged link is the linkAttachment card, and the words carry no subscribe link;
+- youtube: the tagged link is in the description (Buffer's text for a YouTube post), not a first comment.
+
+The table is code, not only a session hook: engine/run/autorelease.py and engine/run/buffer_drafts.py call errors()
+on the exact call they are about to send. It is behind a switch, intensity.json conversion link_field_rules_live,
+off: while it is off every channel is gated exactly as before, because turning it on changes which posts can go out
+(Krish's decision 20 and his yes on the link lines come first). Other channels (tiktok, threads, x) keep the rule
+above either way.
 """
+import json
+from pathlib import Path
+import re
 from urllib.parse import parse_qs, urlsplit
 
 from . import intensity, owners, post_channels
@@ -53,6 +71,22 @@ SERVICE = {'substack-notes': 'substack', 'x': 'twitter'}
 # The channel each of Buffer's metadata keys belongs to, the inverse of SERVICE (an edit names no channel).
 CHANNEL_BY_SERVICE = {SERVICE.get(channel, channel): channel for channel in BUFFER_CHANNEL_ID}
 TOOLS = ('create_post', 'edit_post')
+# The per-channel rule table (specs/subscribe-route.json link_field, engine/route.py LINK_FIELD): where each channel's
+# one link must sit while intensity.json conversion link_field_rules_live is true. words_may_link is whether the
+# post's own words may carry a link at all (on Instagram no URL; on Facebook and Notes no subscribe link; a YouTube
+# description is where its link goes).
+FIELD_RULES = {
+    'instagram': {'field': 'profile_or_keyword', 'words_may_link': False},
+    'facebook': {'field': 'firstComment', 'words_may_link': False},
+    'substack-notes': {'field': 'linkAttachment', 'words_may_link': False},
+    'youtube': {'field': 'description', 'words_may_link': True},
+}
+KEYWORDS = Path('specs') / 'keywords.json'
+KEYWORDS_SCHEMA = 'mymu-keywords/1'
+LINE_STATUSES = ('in_use', 'approved', 'proposed')
+# Any link in an Instagram caption, a bare www. address included: none of them can be clicked there.
+ANY_URL = re.compile(r'(?:https?://|\bwww\.)[^\s<>"]+', re.I)
+QUOTES = str.maketrans({'\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"'})
 
 
 def _texts(tool_input, channel):
@@ -147,6 +181,102 @@ def _handed_off(tool_input, channel_id=None):
     return ''
 
 
+def rules_live(root=intensity.ROOT):
+    """True when the per-channel rule table is on (intensity.json conversion link_field_rules_live)."""
+    return intensity.bounds(root)['conversion']['link_field_rules_live'] is True
+
+
+def keywords(root=intensity.ROOT):
+    """specs/keywords.json under root (else this repository's), checked: its schema, each profile line's channel,
+    words and status, and each keyword's channel, line and armed flag. ValueError when it is malformed."""
+    path = Path(root) / KEYWORDS
+    with open(path if path.is_file() else intensity.ROOT / KEYWORDS, encoding='utf-8') as handle:
+        value = json.load(handle)
+    if not isinstance(value, dict) or value.get('schema') != KEYWORDS_SCHEMA:
+        raise ValueError('specs/keywords.json needs schema ' + KEYWORDS_SCHEMA)
+    for entry in value.get('profile_lines') or []:
+        if (not isinstance(entry, dict) or entry.get('channel') not in BUFFER_CHANNEL_ID
+                or not isinstance(entry.get('line'), str) or not entry['line'].strip()
+                or entry.get('status') not in LINE_STATUSES):
+            raise ValueError('a profile line needs a pinned channel, its words and a status (' + ', '.join(LINE_STATUSES)
+                             + ')')
+    for entry in value.get('keywords') or []:
+        if (not isinstance(entry, dict) or entry.get('channel') not in BUFFER_CHANNEL_ID
+                or not isinstance(entry.get('keyword'), str) or not re.match(r'^[A-Z][A-Z0-9]{1,23}$', entry['keyword'])
+                or not isinstance(entry.get('line'), str) or entry['keyword'] not in entry['line']
+                or entry.get('line_status') not in LINE_STATUSES or not isinstance(entry.get('armed'), bool)):
+            raise ValueError('a keyword needs a pinned channel, an upper-case keyword, a line that names it, a '
+                             'line_status and armed true or false')
+        if entry['armed'] and entry['line_status'] == 'proposed':
+            raise ValueError('keyword ' + entry['keyword'] + ' is armed on a line Krish has not approved')
+    return value
+
+
+def _fold(line):
+    """A line as the gate compares it: curly quotes made straight, runs of space made one, trimmed."""
+    return ' '.join(str(line).translate(QUOTES).split())
+
+
+def ending_lines(channel, root=intensity.ROOT):
+    """{'profile': [...], 'keyword': [...]}: the lines a caption on channel may end on under the rule table, folded.
+    A profile line counts when its status is in_use or approved; a keyword line only when the keyword is armed."""
+    value = keywords(root)
+    return {'profile': [_fold(e['line']) for e in value.get('profile_lines') or []
+                        if e['channel'] == channel and e['status'] in ('in_use', 'approved')],
+            'keyword': [_fold(e['line']) for e in value.get('keywords') or []
+                        if e['channel'] == channel and e['armed'] and e['line_status'] != 'proposed']}
+
+
+def _subscribe_links(text, root):
+    """Every subscribe-page link (counted or legacy, tagged or not) in text."""
+    return [u.rstrip('.,;:!?)') for u in intensity.URL_IN_TEXT.findall(text or '')
+            if intensity.page_of(u.rstrip('.,;:!?)'), root) is not None]
+
+
+def field_errors(tool_input, channel, urgency, root=intensity.ROOT):
+    """Why this post on channel breaks the per-channel rule table (FIELD_RULES), or []. The caller has checked the
+    channel is this engine's, the urgency requires a route and the table is on."""
+    rule = FIELD_RULES[channel]
+    meta = tool_input.get('metadata') if isinstance(tool_input.get('metadata'), dict) else {}
+    service = meta.get(SERVICE.get(channel, channel)) if isinstance(meta.get(SERVICE.get(channel, channel)), dict) else {}
+    words, first, _ = _texts(tool_input, channel)
+    caption = tool_input.get('text') or ''
+    lead = HOLD + ': this ' + channel + ' post at U' + str(urgency) + ' '
+    why = []
+    if channel == 'instagram':
+        found = ANY_URL.findall(words) + ([service['link']] if service.get('link') else [])
+        if found:
+            why.append(lead + 'carries a URL in its words, which Instagram never makes clickable (' + found[0].rstrip(
+                '.,;:!?)') + '); the link is the profile\'s, and the caption ends on the profile line or an armed '
+                'keyword line (specs/keywords.json)')
+        lines = [line for line in caption.splitlines() if line.strip()]
+        last = _fold(lines[-1]) if lines else ''
+        allowed = ending_lines(channel, root)
+        if last not in allowed['profile'] + allowed['keyword']:
+            why.append(lead + 'must end on the profile line (' + ' | '.join(allowed['profile'] or ['none in use'])
+                       + ') or an armed keyword line (' + (' | '.join(allowed['keyword']) or 'none armed') + '); its '
+                       'last line is: ' + (last or '(none)') + ' (specs/keywords.json; FIELD_RULES)')
+        return why
+    if not rule['words_may_link']:
+        stray = _subscribe_links(words, root)
+        if stray:
+            why.append(lead + 'carries a subscribe link in its words (' + stray[0] + '); its one link goes in '
+                       + rule['field'] + ', never in the text (FIELD_RULES; specs/subscribe-route.json link_field)')
+    if rule['field'] == 'firstComment':
+        place, text = 'firstComment', first
+    elif rule['field'] == 'linkAttachment':
+        card = service.get('linkAttachment') if isinstance(service.get('linkAttachment'), dict) else {}
+        place, text = 'linkAttachment', card.get('url') or ''
+    else:
+        place, text = 'the description', caption
+    url, problems = _tagged(text, channel, root)
+    if not url:
+        why.append(lead + 'carries no tagged subscribe link in ' + place + ' (FIELD_RULES; engine/route.py '
+                   'link_field)')
+        why += problems
+    return why
+
+
 def errors(tool_name, tool_input, urgency=None, root=intensity.ROOT, posts=None):
     """Why this Buffer call would send a post with no subscribe route, or on a channel another engine owns, or [].
 
@@ -188,6 +318,8 @@ def errors(tool_name, tool_input, urgency=None, root=intensity.ROOT, posts=None)
         return []
     if unnamed:
         return unnamed
+    if channel in FIELD_RULES and rules_live(root):
+        return field_errors(tool_input, channel, urgency, root)
     words, first, links = _texts(tool_input, channel)
     url, why = _tagged(words + '\n' + '\n'.join(links), channel, root)
     if url:

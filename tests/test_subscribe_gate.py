@@ -286,5 +286,300 @@ class Edits(unittest.TestCase):
         self.assertEqual(done.returncode, 2)
 
 
+# The per-channel rule table (the plan Krish approved on 8 Dec 2026, B2), behind intensity.json conversion
+# link_field_rules_live. Synthetic data only; no Buffer request is ever made.
+KEYWORDS = json.loads((ROOT / 'specs' / 'keywords.json').read_text(encoding='utf-8'))
+BRIEF_LINE = "Want the three things to do about this tomorrow? Comment BRIEF and we'll send them to you."
+
+
+def rules_root(tmp, live=True, armed=None, statuses=None):
+    """A root whose intensity.json has the per-channel rules on (or off), and whose specs/keywords.json arms BRIEF
+    (armed) or sets each profile line's status (statuses, in order); everything else as it stands."""
+    value = json.loads((ROOT / 'intensity.json').read_text(encoding='utf-8'))
+    value['conversion']['link_field_rules_live'] = live
+    (Path(tmp) / 'intensity.json').write_text(json.dumps(value), encoding='utf-8')
+    words = json.loads(json.dumps(KEYWORDS))
+    if armed is not None:
+        words['keywords'][0]['armed'] = armed
+    for entry, status in zip(words['profile_lines'], statuses or []):
+        entry['status'] = status
+    (Path(tmp) / 'specs').mkdir(exist_ok=True)
+    (Path(tmp) / 'specs' / 'keywords.json').write_text(json.dumps(words), encoding='utf-8')
+    return Path(tmp)
+
+
+def gate(call, root, urgency=5):
+    return subscribe_gate.errors('mcp__Buffer__create_post', call, urgency, root)
+
+
+class RuleTable(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.root = rules_root(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_the_table_equals_the_spec_and_is_off_here(self):
+        from engine import intensity, route
+        spec = json.loads((ROOT / 'specs' / 'subscribe-route.json').read_text(encoding='utf-8'))
+        self.assertEqual(set(subscribe_gate.FIELD_RULES), {'instagram', 'facebook', 'substack-notes', 'youtube'})
+        for channel, rule in subscribe_gate.FIELD_RULES.items():
+            self.assertEqual(rule['field'], spec['link_field'][channel])
+            self.assertEqual(rule['field'], route.LINK_FIELD[channel])
+            self.assertEqual(rule['words_may_link'], rule['field'] in route.IN_WORDS)
+        # Off until Krish's decision 20 and his yes on the link lines: turning it on changes what can go out.
+        self.assertIs(intensity.bounds()['conversion']['link_field_rules_live'], False)
+        self.assertFalse(subscribe_gate.rules_live())
+        self.assertTrue(subscribe_gate.rules_live(self.root))
+
+    def test_the_keyword_file_names_the_lines_in_use_and_arms_nothing(self):
+        from engine.run import maker
+        value = subscribe_gate.keywords()
+        in_use = [e['line'] for e in value['profile_lines'] if e['status'] == 'in_use']
+        self.assertEqual(in_use, [maker.PROFILE_ROUTE])  # the line the maker writes passes once the table is on
+        [brief] = value['keywords']
+        self.assertEqual((brief['keyword'], brief['channel'], brief['line'], brief['line_status'], brief['armed']),
+                         ('BRIEF', 'instagram', BRIEF_LINE, 'approved', False))
+        plan = (ROOT / 'docs' / 'plans' / '2026-11-13-keyword-dm-test.md').read_text(encoding='utf-8')
+        self.assertIn(BRIEF_LINE, plan)
+        self.assertEqual(subscribe_gate.ending_lines('instagram'), {'profile': [maker.PROFILE_ROUTE], 'keyword': []})
+
+    def test_a_malformed_keyword_file_is_refused(self):
+        for change in (lambda v: v.update(schema='mymu-keywords/0'),
+                       lambda v: v['keywords'][0].update(armed='yes'),
+                       lambda v: v['keywords'][0].update(line='Comment below.'),
+                       lambda v: v['keywords'][0].update(line_status='proposed', armed=True),
+                       lambda v: v['profile_lines'][0].update(status='maybe'),
+                       lambda v: v['profile_lines'][0].update(channel='linkedin')):
+            value = json.loads(json.dumps(KEYWORDS))
+            change(value)
+            with tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / 'specs').mkdir()
+                (Path(tmp) / 'specs' / 'keywords.json').write_text(json.dumps(value), encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    subscribe_gate.keywords(tmp)
+
+    def test_while_off_every_channel_is_gated_as_before(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            off = rules_root(tmp, live=False)
+            # A link in Facebook's words, and an Instagram first comment, still pass as they always have.
+            self.assertEqual(gate(post('facebook', 'Read it: ' + tagged('facebook')), off), [])
+            call = post('instagram', 'TEST FIXTURE ONLY.', instagram={'type': 'reel', 'shouldShareToFeed': True,
+                                                                      'firstComment': 'Free: ' + tagged('instagram')})
+            self.assertEqual(gate(call, off), [])
+            self.assertEqual(gate(post('instagram', 'TEST FIXTURE ONLY. Subscribe free: link in bio.'), off), [])
+            self.assertEqual(gate(post('youtube', 'TEST FIXTURE ONLY.\nSubscribe: ' + tagged('youtube')), off), [])
+
+    def test_instagram_takes_no_url_and_ends_on_the_profile_line(self):
+        from engine.run import maker
+        self.assertEqual(gate(post('instagram', 'TEST FIXTURE ONLY.\n' + maker.PROFILE_ROUTE), self.root), [])
+        # Curly quotes and spacing fold; the line itself does not.
+        self.assertEqual(gate(post('instagram', 'TEST FIXTURE ONLY.\n  ' + maker.PROFILE_ROUTE + '  \n'), self.root), [])
+        for words in ('TEST FIXTURE ONLY. Subscribe free: link in bio.',  # the old pointer is not a listed line
+                      'TEST FIXTURE ONLY.\nBrain Food, our free Saturday email, is on the link in our profile.',  # proposed
+                      'TEST FIXTURE ONLY.\n' + BRIEF_LINE,  # BRIEF is not armed
+                      'TEST FIXTURE ONLY.'):
+            problems = gate(post('instagram', words), self.root)
+            self.assertTrue(problems and problems[0].startswith('subscribe_route_missing: this instagram post'), problems)
+        for words in ('Read it: ' + tagged('instagram') + '\n' + maker.PROFILE_ROUTE,
+                      'See www.example.org\n' + maker.PROFILE_ROUTE):
+            problems = gate(post('instagram', words), self.root)
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn('carries a URL in its words', problems[0])
+        # A first comment no longer stands in: Instagram's comments are not clickable either.
+        call = post('instagram', 'TEST FIXTURE ONLY.', instagram={'type': 'reel', 'shouldShareToFeed': True,
+                                                                  'firstComment': 'Free: ' + tagged('instagram')})
+        self.assertTrue(gate(call, self.root))
+        # A story's link sticker is a URL too.
+        call = post('instagram', 'TEST FIXTURE ONLY.\n' + maker.PROFILE_ROUTE,
+                    instagram={'type': 'story', 'link': tagged('instagram')})
+        self.assertTrue(gate(call, self.root))
+
+    def test_an_armed_keyword_line_or_an_approved_profile_line_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            armed = rules_root(tmp, armed=True)
+            self.assertEqual(gate(post('instagram', 'TEST FIXTURE ONLY.\n' + BRIEF_LINE.replace("'", '\u2019')), armed), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            approved = rules_root(tmp, statuses=['in_use', 'approved'])
+            words = 'TEST FIXTURE ONLY.\nBrain Food, our free Saturday email, is on the link in our profile.'
+            self.assertEqual(gate(post('instagram', words), approved), [])
+
+    def test_facebook_carries_its_link_in_the_first_comment_only(self):
+        first = 'Free every Saturday: ' + tagged('facebook')
+        self.assertEqual(gate(post('facebook', 'TEST FIXTURE ONLY.', facebook={'type': 'reel', 'firstComment': first}),
+                               self.root), [])
+        for call in (post('facebook', 'Read it: ' + tagged('facebook')),
+                     post('facebook', 'Read it: ' + tagged('facebook'), facebook={'type': 'reel', 'firstComment': first}),
+                     post('facebook', 'TEST FIXTURE ONLY.', facebook={'type': 'reel', 'firstComment': tagged('instagram')}),
+                     post('facebook', 'TEST FIXTURE ONLY.', facebook={'type': 'post', 'linkAttachment': {'url': tagged('facebook')}})):
+            problems = gate(call, self.root)
+            self.assertTrue(problems and problems[0].startswith('subscribe_route_missing: this facebook post'), problems)
+
+    def test_notes_carry_their_link_in_the_card_only(self):
+        card = {'linkAttachment': {'url': tagged('substack')}}
+        self.assertEqual(gate(post('substack-notes', 'TEST FIXTURE ONLY.', substack=card), self.root), [])
+        for call in (post('substack-notes', 'Read it: ' + tagged('substack')),
+                     post('substack-notes', 'Read it: ' + tagged('substack'), substack=card),
+                     post('substack-notes', 'TEST FIXTURE ONLY.', substack={'linkAttachment': {'url': tagged('threads')}})):
+            problems = gate(call, self.root)
+            self.assertTrue(problems and problems[0].startswith('subscribe_route_missing: this substack-notes post'),
+                            problems)
+
+    def test_youtube_carries_its_link_in_the_description(self):
+        self.assertEqual(gate(post('youtube', 'TEST FIXTURE ONLY.\nSubscribe: ' + tagged('youtube')), self.root), [])
+        problems = gate(post('youtube', 'TEST FIXTURE ONLY.'), self.root)
+        self.assertTrue(problems and 'in the description' in problems[0], problems)
+
+    def test_the_counted_link_passes_in_its_field_too(self):
+        from engine import route
+        counted = 'https://makeyourmindup.ai/go/subscribe?from=fb&src=engine-2026-12-14-x&utm_content=' \
+                  'engine-2026-12-14-x-facebook'
+        self.assertEqual(route.FROM['facebook'], 'fb')
+        self.assertEqual(gate(post('facebook', 'TEST FIXTURE ONLY.', facebook={'type': 'reel', 'firstComment': counted}),
+                              self.root), [])
+
+    def test_other_channels_urgency_and_ownership_are_unchanged(self):
+        self.assertEqual(gate(post('threads', 'Read it: ' + tagged('threads')), self.root), [])
+        self.assertTrue(gate(post('x', 'TEST FIXTURE ONLY.'), self.root))
+        self.assertEqual(gate(post('tiktok', 'TEST FIXTURE ONLY. Subscribe free: link in bio.'), self.root), [])
+        self.assertEqual(gate(post('facebook', 'Read it: ' + tagged('facebook')), self.root, urgency=1), [])
+        call = {'channelId': LINKEDIN, 'schedulingType': 'automatic', 'text': 'TEST FIXTURE ONLY.'}
+        [problem] = gate(call, self.root)
+        self.assertTrue(problem.startswith(owners.HOLD + ': '), problem)
+
+
+class LinkFieldWrite(unittest.TestCase):
+    """buffer_api writes the one link in its field, never into the words."""
+
+    def link(self, channel, url=None):
+        return {'channel': channel, 'field': subscribe_gate.FIELD_RULES.get(channel, {'field': 'text'})['field'],
+                'url': url or tagged(subscribe_gate.SERVICE.get(channel, channel)), 'in_words': False}
+
+    def test_facebook_and_notes_are_written_in_their_field(self):
+        from engine.run import buffer_api
+        line = 'Free every Saturday: ' + tagged('facebook')
+        meta = {'facebook': {'type': 'reel'}}
+        out = buffer_api.with_link('facebook', meta, self.link('facebook'), line)
+        self.assertEqual(out, {'facebook': {'type': 'reel', 'firstComment': line}})
+        self.assertEqual(meta, {'facebook': {'type': 'reel'}})  # the caller's dict is never changed
+        self.assertEqual(buffer_api.with_link('substack-notes', None, self.link('substack-notes')),
+                         {'substack': {'linkAttachment': {'url': tagged('substack')}}})
+        # Written again with the same link, nothing changes; a field holding something else is never overwritten.
+        self.assertEqual(buffer_api.with_link('facebook', out, self.link('facebook'), line), out)
+        for channel, held, code in (('facebook', {'facebook': {'firstComment': 'Other words.'}}, 'first_comment_set'),
+                                    ('substack-notes', {'substack': {'linkAttachment': {'url': 'https://example.org'}}},
+                                     'link_card_set')):
+            with self.assertRaises(buffer_api.CarryHold) as caught:
+                buffer_api.with_link(channel, held, self.link(channel))
+            self.assertEqual(caught.exception.code, code)
+
+    def test_the_words_and_the_profile_are_never_written(self):
+        from engine.run import buffer_api
+        for channel in ('youtube', 'instagram', 'threads'):
+            link = dict(self.link(channel), field={'youtube': 'description', 'instagram': 'profile_or_keyword',
+                                                   'threads': 'text'}[channel])
+            self.assertIsNone(buffer_api.with_link(channel, None, link))
+        for bad, code in ((dict(self.link('facebook'), channel='instagram'), 'link_refused'),
+                          (dict(self.link('facebook'), url='http://home.makeyourmindup.ai/subscribe'), 'link_refused'),
+                          (dict(self.link('facebook'), field='linkAttachment'), 'link_refused')):
+            with self.assertRaises(buffer_api.CarryHold) as caught:
+                buffer_api.with_link('facebook', None, bad)
+            self.assertEqual(caught.exception.code, code)
+        with self.assertRaises(buffer_api.CarryHold) as caught:
+            buffer_api.with_link('facebook', None, self.link('facebook'), 'Free every Saturday, no link.')
+        self.assertEqual(caught.exception.code, 'link_line_without_link')
+
+    def test_the_edit_writes_the_field_and_keeps_the_signed_words(self):
+        from engine.run import buffer_api
+        words = 'TEST FIXTURE ONLY. A Note.'
+        note = {'id': 'b' * 24, 'text': words, 'channelService': 'substack', 'assets': [],
+                'metadata': {'__typename': 'SubstackPostMetadata', 'type': 'post', 'linkAttachment': None}}
+        self.assertNotIn('metadata', buffer_api.edit_input(note, '2026-12-14T09:00:00-05:00'))
+        payload = buffer_api.edit_input(note, '2026-12-14T09:00:00-05:00', link=self.link('substack-notes'))
+        self.assertEqual(payload['text'], words)
+        self.assertEqual(payload['metadata'], {'substack': {'linkAttachment': {'url': tagged('substack')}}})
+        # A card already on the draft is carried only when it is this post's link; otherwise held, as before (F03).
+        carded = dict(note, metadata=dict(note['metadata'], linkAttachment={'url': tagged('substack')}))
+        with self.assertRaises(buffer_api.CarryHold) as caught:
+            buffer_api.edit_input(carded, '2026-12-14T09:00:00-05:00')
+        self.assertEqual(caught.exception.code, 'link_preview_held')
+        again = buffer_api.edit_input(carded, '2026-12-14T09:00:00-05:00', link=self.link('substack-notes'))
+        self.assertEqual(again['metadata'], payload['metadata'])
+        self.assertEqual(again['text'], words)
+
+
+class GateInCode(unittest.TestCase):
+    """The gate runs in code on the maker's draft save and the release's edit, not only in a session hook."""
+
+    def drafts(self):
+        from engine.run import buffer_drafts
+
+        class Recorded(buffer_drafts.DraftBuffer):
+            def __init__(self):
+                super().__init__('synthetic-key')
+                self.sent = []
+
+            def _graphql(self, operation, query, variables=None, retry=True):
+                self.sent.append((operation, variables))
+                return {'createPost': {'__typename': 'PostActionSuccess', 'post': {'id': 'c' * 24, 'status': 'draft'}}}
+        return Recorded()
+
+    def test_the_draft_save_refuses_a_draft_with_no_route_before_any_request(self):
+        from engine.run.buffer_api import BufferError
+        buffer = self.drafts()
+        with self.assertRaises(BufferError) as caught:
+            buffer.create_draft('x', BUFFER_CHANNEL_ID['x'], 'TEST FIXTURE ONLY. No route.', [], urgency=5)
+        self.assertEqual(caught.exception.code, subscribe_gate.HOLD)
+        self.assertEqual(buffer.sent, [])
+        buffer.create_draft('x', BUFFER_CHANNEL_ID['x'], 'TEST FIXTURE ONLY. ' + tagged('x'), [], urgency=5)
+        self.assertEqual([op for op, _ in buffer.sent], ['CreateDraft'])
+        buffer.create_draft('x', BUFFER_CHANNEL_ID['x'], 'TEST FIXTURE ONLY. No route.', [], urgency=1)
+        self.assertEqual(len(buffer.sent), 2)  # below the conversion urgency nothing is required
+
+    def test_the_draft_save_writes_a_link_only_while_the_rules_are_on(self):
+        from engine.run import maker
+        from engine.run.buffer_api import BufferError
+        buffer = self.drafts()
+        link = {'channel': 'instagram', 'field': 'profile_or_keyword', 'url': 'https://makeyourmindup.ai/go/subscribe'
+                '?from=ig&src=bio', 'in_words': False}
+        with self.assertRaises(BufferError) as caught:
+            buffer.create_draft('instagram', BUFFER_CHANNEL_ID['instagram'], 'TEST FIXTURE ONLY.\n' + maker.PROFILE_ROUTE,
+                                [], link=link, urgency=5)
+        self.assertEqual(caught.exception.code, 'link_field_rules_off')
+        with tempfile.TemporaryDirectory() as tmp:
+            on = rules_root(tmp)
+            buffer.create_draft('instagram', BUFFER_CHANNEL_ID['instagram'], 'TEST FIXTURE ONLY.\n' + maker.PROFILE_ROUTE,
+                                [], link=link, urgency=5, root=on)
+            [(_, variables)] = buffer.sent
+            self.assertEqual(variables['input']['text'], 'TEST FIXTURE ONLY.\n' + maker.PROFILE_ROUTE)
+            self.assertNotIn('metadata', variables['input'])  # the profile carries Instagram's link
+            with self.assertRaises(BufferError) as caught:
+                buffer.create_draft('instagram', BUFFER_CHANNEL_ID['instagram'],
+                                    'TEST FIXTURE ONLY. ' + tagged('instagram') + '\n' + maker.PROFILE_ROUTE, [],
+                                    link=link, urgency=5, root=on)
+            self.assertEqual(caught.exception.code, subscribe_gate.HOLD)
+        self.assertEqual(len(buffer.sent), 1)
+
+    def test_the_release_calls_the_gate_on_its_line_and_on_the_exact_edit(self):
+        from engine.run import autorelease
+        calls = []
+        real = subscribe_gate.errors
+        try:
+            subscribe_gate.errors = lambda *a, **k: calls.append(a) or real(*a, **k)
+            line = {'buffer_channel_id': BUFFER_CHANNEL_ID['threads'], 'words': 'TEST FIXTURE ONLY.',
+                    'meta': {'metadata': {}}}
+            self.assertTrue(autorelease.line_gate_errors(line, 5, ROOT))
+            self.assertEqual(autorelease.gate_errors(BUFFER_CHANNEL_ID['threads'], 'Read it: ' + tagged('threads'),
+                                                     None, 5, ROOT), [])
+        finally:
+            subscribe_gate.errors = real
+        self.assertEqual([c[0] for c in calls], ['create_post', 'create_post'])
+        text = (ROOT / 'engine' / 'run' / 'autorelease.py').read_text(encoding='utf-8')
+        self.assertEqual(text.count("gate_errors(post.get('channelId'), payload['text'], payload.get('metadata')"), 2)
+        self.assertEqual(text.count('if line_gate_errors('), 2)
+        self.assertNotIn('route.line_errors', text)
+
+
 if __name__ == '__main__':
     unittest.main()

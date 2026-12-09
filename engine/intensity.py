@@ -53,9 +53,10 @@ def bounds(root=ROOT):
             or not isinstance(conversion.get('profile_link_channels'), list)
             or not isinstance(conversion.get('legacy_subscribe_url'), str)
             or not conversion['legacy_subscribe_url'].startswith('https://')
-            or not isinstance(conversion.get('counted_route_live'), bool)):
+            or not isinstance(conversion.get('counted_route_live'), bool)
+            or not isinstance(conversion.get('link_field_rules_live'), bool)):
         raise ValueError('intensity.json conversion needs applies_from_urgency 1 to 5, an https subscribe_url and '
-                         'legacy_subscribe_url, counted_route_live true or false, placements from '
+                         'legacy_subscribe_url, counted_route_live and link_field_rules_live true or false, placements from '
                          + ', '.join(PLACEMENTS) + ' and profile_link_channels')
     drafts = (value.get('outreach_drafts') or {}).get('by_urgency') if isinstance(value.get('outreach_drafts'), dict) else None
     if (not isinstance(drafts, dict) or sorted(drafts) != ['1', '2', '3', '4', '5']
