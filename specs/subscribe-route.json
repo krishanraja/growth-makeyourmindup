@@ -1,29 +1,46 @@
 {
-  "schema": "mymu-subscribe-route/1",
-  "note": "The one subscribe route for Make Your Mind Up (audit 2026-11-14, I-09). engine/route.py, engine/intensity.py, engine/subscribe_gate.py and engine/run/ga4.py must equal it (tests/test_subscribe_route_spec.py). Other repositories vendor this file with its sha256 and build every subscribe link from it; change it here first, then in the code, in one pull request.",
-  "page": "https://home.makeyourmindup.ai/subscribe",
-  "medium": "social",
-  "campaign": "growth",
+  "schema": "mymu-subscribe-route/2",
+  "note": "The one subscribe route for Make Your Mind Up (audit 2026-11-14, I-09; schema 2, the counted route of the plan Krish approved on 8 Dec 2026). engine/route.py, engine/intensity.py, engine/subscribe_gate.py and engine/run/ga4.py must equal it (tests/test_subscribe_route_spec.py). Other repositories vendor this file with its sha256 and build every subscribe link from it; change it here first, then in the code, in one pull request. Until live is true, build every link on legacy: the counted page is makeyourmindup's /go exit, and it goes live only once that exit carries utm_content through and is deployed and read back.",
+  "live": false,
+  "page": "https://makeyourmindup.ai/go/subscribe",
   "post_tags": [
-    "utm_source",
-    "utm_medium",
-    "utm_campaign",
+    "from",
+    "src",
     "utm_content"
   ],
   "profile_tags": [
-    "utm_source",
-    "utm_content"
+    "from",
+    "src"
   ],
   "profile_link": {
-    "utm_medium": "social",
-    "utm_content": "bio"
+    "src": "bio"
   },
   "profile_link_channels": [
     "instagram",
     "tiktok"
   ],
+  "from": {
+    "instagram": "ig",
+    "facebook": "fb",
+    "youtube": "yt",
+    "substack-notes": "sn",
+    "tiktok": "tt"
+  },
+  "from_rule": "Each key is a pinned channel and the from value the cover counter counts it by (makeyourmindup apps/cover/lib/utm.ts FROM). A pinned channel with no from value (threads, x) has no counted link: its links stay on legacy.",
+  "src_pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+  "src_rule": "The post key, as the cover counter takes it: lower case; each run of characters outside a-z and 0-9 becomes one -; no leading or trailing -; at most 32. A longer key keeps its first 23 characters and adds - and the first 8 hex characters of the sha256 of the whole key, so two posts never share one src (engine/route.py src_of). A post that is a publish-board item: src_of(<board item id>). A profile link: src=bio.",
   "utm_content_pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
   "utm_content_rule": "lower case, unique to the post and its channel. A post that is a publish-board item: content_of(<board item id> + '-' + <channel>), for example engine:2026-11-09:gitbroke on threads is engine-2026-11-09-gitbroke-threads (engine/route.py item_content; Control Center binds a sent post to its item by this, exact only, never a prefix). Any other post: its slot or post id through content_of.",
+  "link_field": {
+    "facebook": "firstComment",
+    "substack-notes": "linkAttachment",
+    "youtube": "description",
+    "instagram": "profile_or_keyword",
+    "tiktok": "profile",
+    "threads": "text",
+    "x": "text"
+  },
+  "link_field_rule": "Where each channel's one link goes (engine/route.py link_field). firstComment: Buffer's first comment. linkAttachment: the Notes link card. description: the last line of the YouTube description. profile_or_keyword and profile: the words carry no link; the caption's last line points to the profile link, or is an armed ManyChat keyword line, and the profile carries the counted profile link. text: the post's own words (channels still on legacy).",
   "sources": {
     "substack-notes": [
       "substack",
@@ -49,14 +66,44 @@
       "youtube"
     ]
   },
-  "sources_rule": "Each key is a pinned channel and the utm_source a new link is built with; its list is every utm_source the subscribe gate accepts for that channel (Buffer's own service name included).",
+  "sources_rule": "Each key is a pinned channel and the utm_source a new link is built with; its list is every utm_source the subscribe gate accepts for that channel (Buffer's own service name included). The utm_source of a legacy link; a counted link names its channel by from.",
   "content_of": "lower case; each run of characters outside a-z, 0-9, _ and - becomes one -; no leading - or _; at most 64 (engine/route.py content_of)",
+  "legacy": {
+    "page": "https://home.makeyourmindup.ai/subscribe",
+    "medium": "social",
+    "campaign": "growth",
+    "post_tags": [
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "utm_content"
+    ],
+    "profile_tags": [
+      "utm_source",
+      "utm_content"
+    ],
+    "profile_link": {
+      "utm_medium": "social",
+      "utm_content": "bio"
+    },
+    "rule": "The route before schema 2, on the publication's own host. Every link is built on it while live is false, and a channel with no from value stays on it. The subscribe gate and GA4 still credit a legacy link, so a post already drafted with one is never held for it. The approved profile links in jobs/channel-audit.md are legacy links. The weekly edition's links stay on it: the edition is read on Substack, its piece links are on this host, and it is credited by its four tags."
+  },
   "edition": {
     "utm_source": "newsletter",
     "utm_medium": "email",
     "utm_campaign": "weekly",
     "utm_content_pattern": "^edition-[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]{1,40}$",
-    "places": ["forward", "subscribe", "piece-mon", "piece-wed", "piece-fri", "video-mon", "video-wed", "video-fri", "note"],
+    "places": [
+      "forward",
+      "subscribe",
+      "piece-mon",
+      "piece-wed",
+      "piece-fri",
+      "video-mon",
+      "video-wed",
+      "video-fri",
+      "note"
+    ],
     "rule": "Every link in the weekly edition carries all four tags; utm_content is edition-<the Saturday, YYYY-MM-DD>-<place>. A subscribe link goes to the one page; a piece link goes to the piece's own address with the same four tags."
   }
 }

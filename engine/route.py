@@ -17,6 +17,15 @@ The route's shape is also written down once, for every repository that builds a 
 I-09). tests/test_subscribe_route_spec.py fails when this module, engine/intensity.py, the gate or GA4's reader
 stops equalling it, so change the spec and the code in one pull request.
 
+The counted route (schema 2 of the spec; the plan Krish approved on 8 Dec 2026, B2): every link becomes
+https://makeyourmindup.ai/go/subscribe?from=<ig|fb|yt|sn|tt>&src=<post key>&utm_content=<board item id>-<channel>.
+makeyourmindup's cover counter counts the arrival by from and src, and GA4 and Control Center join it to its post by
+utm_content. src_of makes a post key the counter takes (at most 32 characters); link_field says which field of a
+channel's post carries the one link and which link it is. Until intensity.json conversion counted_route_live (and the
+spec's live) is true, every builder here builds the legacy link below, exactly as before: the /go exit goes live in
+another repository first. A channel with no from value (threads, x) stays on the legacy route. The gate and GA4 credit
+both routes either way, so nothing already drafted is held by this change.
+
 The weekly edition (Krish, 2026-11-25: one email a week, Saturday 08:00 New York) has its own tags, the spec's
 `edition` block: utm_source=newsletter, utm_medium=email, utm_campaign=weekly and
 utm_content=edition-<the Saturday>-<place>. edition_url builds one of its links; edition_tags reads one back.
@@ -26,12 +35,25 @@ the social sources and the pinned Buffer channels stay exactly as they were.
 Offline only: no network, no credentials. Nothing here posts, sends, publishes or spends.
 """
 import datetime as dt
+import hashlib
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from . import intensity, subscribe_gate
 
-UTMS = ('utm_source', 'utm_medium', 'utm_campaign', 'utm_content')
+# The counted route (specs/subscribe-route.json: post_tags, from, src_pattern, link_field).
+TAGS = intensity.POST_TAGS
+FROM = {'instagram': 'ig', 'facebook': 'fb', 'youtube': 'yt', 'substack-notes': 'sn', 'tiktok': 'tt'}
+CHANNEL_BY_FROM = {code: channel for channel, code in FROM.items()}
+SRC = intensity.SRC
+SRC_MAX = 32
+PROFILE_SRC = 'bio'
+LINK_FIELD = {'facebook': 'firstComment', 'substack-notes': 'linkAttachment', 'youtube': 'description',
+              'instagram': 'profile_or_keyword', 'tiktok': 'profile', 'threads': 'text', 'x': 'text'}
+# The fields whose link sits in the post's own words (a YouTube description is the post's text in Buffer).
+IN_WORDS = ('description', 'text')
+# The legacy route (the spec's legacy block): the four tags GA4 credits a link by, on the publication's own host.
+UTMS = intensity.LEGACY_POST_TAGS
 MEDIUM = 'social'
 CAMPAIGN = 'growth'
 CONTENT = re.compile(r'^[a-z0-9][a-z0-9_-]{0,63}$')
@@ -47,18 +69,85 @@ EDITION_PAGE_PLACES = ('forward', 'subscribe')
 EDITION_TARGET_PLACES = ('piece-mon', 'piece-wed', 'piece-fri', 'video-mon', 'video-wed', 'video-fri')
 
 
-def subscribe_url(channel, content, campaign=CAMPAIGN, root=intensity.ROOT):
-    """The tagged subscribe page for one post on one channel: all four UTMs, utm_content unique to the post."""
+def counted(channel, root=intensity.ROOT):
+    """True when channel's links are built on the counted route: it is live (intensity.json conversion
+    counted_route_live) and the channel has a from value the cover counter counts."""
+    return channel in FROM and intensity.bounds(root)['conversion']['counted_route_live'] is True
+
+
+def src_of(key):
+    """A post key as the cover counter takes it in src: lower case, each run of characters outside a-z and 0-9 made
+    one -, no leading or trailing -, at most 32. A longer key keeps its first 23 characters and adds - and the first
+    8 hex characters of the sha256 of the whole key, so two posts never share one src. ValueError when nothing is
+    left."""
+    key = re.sub(r'[^a-z0-9]+', '-', str(key).strip().lower()).strip('-')
+    if not key:
+        raise ValueError('src needs a post key with a letter or digit')
+    if len(key) > SRC_MAX:
+        key = key[:SRC_MAX - 9].rstrip('-') + '-' + hashlib.sha256(key.encode('utf-8')).hexdigest()[:8]
+    if not SRC.match(key):
+        raise ValueError('not a src the cover counter takes: ' + key)
+    return key
+
+
+def _pinned(channel):
     if channel not in subscribe_gate.CHANNEL_BY_ID.values():
         raise ValueError('not one of this engine\'s pinned channels: ' + str(channel))
+
+
+def subscribe_url(channel, content, campaign=CAMPAIGN, root=intensity.ROOT, src=None):
+    """The tagged subscribe link for one post on one channel, utm_content unique to the post.
+
+    On the counted route: the /go exit with from (the channel's own), src (src, or the post key made from content)
+    and utm_content. Otherwise the legacy page with all four UTMs."""
+    _pinned(channel)
     content = str(content).strip().lower()
     if not CONTENT.match(content):
         raise ValueError('utm_content must be a post or slot id: lower case letters, digits, - and _, at most 64')
+    conversion = intensity.bounds(root)['conversion']
+    if counted(channel, root):
+        return conversion['subscribe_url'] + '?' + urlencode([('from', FROM[channel]),
+                                                              ('src', src_of(content if src is None else src)),
+                                                              ('utm_content', content)])
     if not CONTENT.match(campaign):
         raise ValueError('utm_campaign must be lower case letters, digits, - and _')
-    page = intensity.bounds(root)['conversion']['subscribe_url']
-    return page + '?' + urlencode([('utm_source', channel), ('utm_medium', MEDIUM), ('utm_campaign', campaign),
-                                   ('utm_content', content)])
+    return conversion['legacy_subscribe_url'] + '?' + urlencode([
+        ('utm_source', channel), ('utm_medium', MEDIUM), ('utm_campaign', campaign), ('utm_content', content)])
+
+
+def profile_url(channel, root=intensity.ROOT):
+    """The profile link for a channel: from and src=bio on the counted route, else the legacy approved shape
+    (utm_source, utm_medium=social, utm_content=bio; jobs/channel-audit.md)."""
+    _pinned(channel)
+    conversion = intensity.bounds(root)['conversion']
+    if counted(channel, root):
+        return conversion['subscribe_url'] + '?' + urlencode([('from', FROM[channel]), ('src', PROFILE_SRC)])
+    return conversion['legacy_subscribe_url'] + '?' + urlencode([('utm_source', channel), ('utm_medium', MEDIUM),
+                                                                 ('utm_content', PROFILE_SRC)])
+
+
+def item_url(item, channel, root=intensity.ROOT):
+    """The one link for a board item's post on one channel: utm_content item_content(item, channel), and on the
+    counted route src_of(item), the post key."""
+    return subscribe_url(channel, item_content(item, channel), root=root, src=src_of(item))
+
+
+def link_field(channel, item_id, root=intensity.ROOT):
+    """Where a board item's post on channel carries its one link, and which link (specs/subscribe-route.json
+    link_field): {channel, field, url, in_words}.
+
+    field is firstComment (Facebook), linkAttachment (the Notes link card), description (the last line of the
+    YouTube description), profile_or_keyword (Instagram) or profile (TikTok), whose words carry no link and point to
+    the profile link (url is that profile link), or text (a channel still on the legacy route). in_words is True when
+    the link sits in the post's own words. Read only: it builds a link and writes nothing."""
+    _pinned(channel)
+    field = LINK_FIELD[channel]
+    if field in ('profile_or_keyword', 'profile'):
+        item_content(item_id, channel)  # the item id is checked even when its link is the profile's
+        url = profile_url(channel, root)
+    else:
+        url = item_url(item_id, channel, root)
+    return {'channel': channel, 'field': field, 'url': url, 'in_words': field in IN_WORDS}
 
 
 def content_of(post_id):
@@ -75,8 +164,7 @@ def item_content(item, channel):
     Control Center (audit 2026-11-14, I-09; its buffer_sent sweep binds a post whose utm_content equals this, or the
     bare content_of(item), never a prefix). Unique per post, since one item goes out on several channels. ValueError
     for a channel that is not pinned or an id that leaves nothing."""
-    if channel not in subscribe_gate.CHANNEL_BY_ID.values():
-        raise ValueError('not one of this engine\'s pinned channels: ' + str(channel))
+    _pinned(channel)
     content = content_of(str(item) + '-' + channel)
     if not content.endswith('-' + channel):
         raise ValueError('a board item id that long would lose its channel: at most 64 characters in all')
@@ -113,7 +201,7 @@ def edition_url(edition_date, place, target=None, root=intensity.ROOT):
     query it already has. note goes to either. ValueError for a target on another host, one that already carries a
     utm_ tag, or a place sent to the wrong address."""
     content = edition_content(edition_date, place)
-    page = intensity.bounds(root)['conversion']['subscribe_url']
+    page = intensity.bounds(root)['conversion']['legacy_subscribe_url']
     tags = [('utm_source', EDITION_SOURCE), ('utm_medium', EDITION_MEDIUM), ('utm_campaign', EDITION_CAMPAIGN),
             ('utm_content', content)]
     if target is None:
@@ -149,7 +237,7 @@ def edition_tags(url, root=intensity.ROOT):
         host = (parts.hostname or '').lower()
     except ValueError:
         return None
-    if host != urlsplit(intensity.bounds(root)['conversion']['subscribe_url']).hostname:
+    if host != urlsplit(intensity.bounds(root)['conversion']['legacy_subscribe_url']).hostname:
         return None
     tags = {}
     for key, value in parse_qsl(parts.query, keep_blank_values=True):

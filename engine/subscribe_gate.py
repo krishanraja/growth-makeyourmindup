@@ -30,6 +30,10 @@ its channel, seed the same map (engine/post_channels.py). An edit of a post on a
 line; an edit of a post whose channel is not known is refused until the post is read with get_post. Once
 read, an edit on this engine's channels is checked as before, and one on another venture's channel passes.
 
+Two routes are credited (specs/subscribe-route.json, schema 2): the counted /go exit, which names its channel by
+from (ig, fb, yt, sn, tt; engine/route.py FROM), and the legacy page, which names it by utm_source. A post drafted
+with either passes, so the counted route going live holds nothing already drafted.
+
 A link from the weekly edition (utm_source=newsletter, specs/subscribe-route.json edition; Krish, 2026-11-25) is
 credited to newsletter (credited_source). It is the edition's own link, so it never stands in for a channel's:
 a post that carries only an edition link is held as before, now with the reason that names it.
@@ -83,13 +87,28 @@ def credited_source(url, root=intensity.ROOT):
     from . import route  # route imports this module, so it is read here, when first needed
     if route.edition_tags(url, root):
         return route.EDITION_SOURCE
-    tag = (parse_qs(urlsplit(url).query).get('utm_source') or [''])[0].strip().lower()
+    query = parse_qs(urlsplit(url).query)
+    if intensity.page_of(url, root) == 'counted':
+        code = (query.get('from') or [''])[0].strip().lower()
+        return route.CHANNEL_BY_FROM.get(code)
+    tag = (query.get('utm_source') or [''])[0].strip().lower()
     channel = CHANNEL_BY_SERVICE.get(tag, tag)
     return channel if channel in BUFFER_CHANNEL_ID else None
 
 
 def _source_errors(url, channel, root=intensity.ROOT):
-    tag = (parse_qs(urlsplit(url).query).get('utm_source') or [''])[0].strip().lower()
+    from . import route
+    query = parse_qs(urlsplit(url).query)
+    if intensity.page_of(url, root) == 'counted':
+        code = (query.get('from') or [''])[0].strip().lower()
+        if channel in route.FROM and code == route.FROM[channel]:
+            return []
+        if channel not in route.FROM:
+            return [url + ' is a counted link, but ' + channel + ' has no from value the cover counter counts; '
+                    'its link stays on the legacy route (specs/subscribe-route.json from)']
+        return ['from=' + (code or '(none)') + ' does not name the channel ' + channel + ' (from=' + route.FROM[channel]
+                + ')']
+    tag = (query.get('utm_source') or [''])[0].strip().lower()
     names = {channel, SERVICE.get(channel, channel)}
     if tag in names:
         return []
@@ -101,11 +120,10 @@ def _source_errors(url, channel, root=intensity.ROOT):
 
 def _tagged(text, channel, root):
     """The first tagged subscribe URL in text that names this channel, and why each other one fails."""
-    page = intensity.bounds(root)['conversion']['subscribe_url']
     why = []
     for url in intensity.URL_IN_TEXT.findall(text or ''):
         url = url.rstrip('.,;:!?)')
-        if urlsplit(url).path.rstrip('/') != urlsplit(page).path.rstrip('/'):
+        if intensity.page_of(url, root) is None:
             continue
         problems = intensity.subscribe_errors({'url': url, 'placement': 'in_post'}, channel, url, None, 5, root)
         problems = problems or _source_errors(url, channel, root)
@@ -177,16 +195,20 @@ def errors(tool_name, tool_input, urgency=None, root=intensity.ROOT, posts=None)
     url, why_first = _tagged(first, channel, root)
     if url:
         return []
+    from . import route
     conversion = intensity.bounds(root)['conversion']
     if channel in conversion['profile_link_channels']:
-        if not intensity.subscribe_errors({'url': conversion['subscribe_url'] + '?utm_source=' + channel
-                                           + '&utm_medium=social&utm_content=bio',
-                                           'placement': 'profile_link'},
+        if not intensity.subscribe_errors({'url': route.profile_url(channel, root), 'placement': 'profile_link'},
                                           channel, words, None, urgency, root):
             return []
-    page = conversion['subscribe_url']
+    if route.counted(channel, root):
+        shape = (conversion['subscribe_url'] + '?from=' + route.FROM[channel]
+                 + '&src=<post key>&utm_content=<post or slot id>')
+    else:
+        shape = (conversion['legacy_subscribe_url'] + '?utm_source=' + channel
+                 + '&utm_medium=social&utm_campaign=growth&utm_content=<post or slot id>')
     where = ('in the first comment, or words that point to the profile link'
              if channel in conversion['profile_link_channels'] else 'in the words or the first comment')
     return [HOLD + ': this ' + channel + ' post carries no subscribe route at U' + str(urgency) + '. Put '
-            + page + '?utm_source=' + channel + '&utm_medium=social&utm_campaign=growth&utm_content=<post or slot id> '
-            + where + ' (intensity.json conversion; Ruling, Krish, 2026-11-12)'] + why + why_first
+            + shape + ' ' + where + ' (engine/route.py subscribe_url; intensity.json conversion; Ruling, Krish, '
+            '2026-11-12)'] + why + why_first

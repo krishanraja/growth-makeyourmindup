@@ -19,7 +19,10 @@
   "unchanged": "Spend (zero), every approval, the creative bar, the share-ask rule and the ecosystem route stay as they are at every urgency. Krish's daily approval time grows by about ten minutes at U5 for the outreach drafts and the extra taps.",
   "conversion": {
     "applies_from_urgency": 4,
-    "subscribe_url": "https://home.makeyourmindup.ai/subscribe",
+    "subscribe_url": "https://makeyourmindup.ai/go/subscribe",
+    "legacy_subscribe_url": "https://home.makeyourmindup.ai/subscribe",
+    "counted_route_live": false,
+    "counted_route_why": "subscribe_url is the counted exit (specs/subscribe-route.json, schema 2). Until counted_route_live is true every link is built on legacy_subscribe_url, as before; turn it on, with the spec's live, once makeyourmindup's /go/subscribe carries utm_content through and is deployed and read back. The gate and GA4 credit both routes either way.",
     "placements": {
       "in_post": "the tagged subscribe URL is in the words",
       "first_reply": "the tagged subscribe URL goes in the first reply; the slot or package link_placement is first_reply",

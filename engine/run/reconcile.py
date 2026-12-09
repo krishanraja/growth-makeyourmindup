@@ -6,7 +6,8 @@ passes neither. From 2 to 11 November 58 posts went out with no subscribe ask, a
 The measure job now reads every sent post on the eight pinned channels, Buffer-made and native, and counts
 those with no subscribe route: a link to the subscribe page on this engine's own host, in its words, link card,
 story link sticker or first comment, or, on Instagram and TikTok, words that point to the profile link. A route
-is tracked when its link carries all four UTM tags GA4 credits a post by (engine/run/ga4.py own_links). A link
+is tracked when its link carries every tag its post is credited by (engine/run/ga4.py own_links: from, src and
+utm_content on the counted /go exit, all four UTM tags on the legacy page). A legacy link
 with only utm_source and utm_content (the test the gate made before 13 November) is untracked by GA4: on a post
 sent before UNTRACKED_FROM it still counts as a route, counted apart and never alarmed; on a post sent from then
 on GA4 can never credit it, so it raises the alarm as a missing route does.
@@ -42,7 +43,7 @@ from .. import intensity, subscribe_gate
 from ..buffer_channels import BUFFER_CHANNEL_ID
 from ..core import instant, ny_time
 from . import cover_gate
-from .ga4 import OWN_HOST, own_links
+from .ga4 import LEGACY_HOST, OWN_HOST, own_links
 
 # The go-live route check landed on 13 November 2026; earlier posts are history, counted but never alarmed.
 CHECKED_FROM = '2026-11-13T00:00:00+00:00'
@@ -54,22 +55,25 @@ PROFILE = re.compile(r'\b(?:link in (?:my |the )?(?:bio|profile)|profile link|su
 
 
 def route_of(post, root=intensity.ROOT):
-    """The post's subscribe route: 'tracked' (a link to the subscribe page with all four UTM tags GA4 credits it
-    by), 'untracked' (only utm_source and utm_content: a route, which GA4 cannot credit), 'profile_link' (words
-    pointing to the profile link, on a channel whose posts carry no clickable link), or None."""
-    page = urlsplit(intensity.bounds(root)['conversion']['subscribe_url']).path.rstrip('/')
+    """The post's subscribe route: 'tracked' (a link to a subscribe page with every tag it is credited by: from, src
+    and utm_content on the counted /go exit, all four UTMs on the legacy page), 'untracked' (only utm_source and
+    utm_content on the legacy page, or only from and src on the counted one: a route, which GA4 cannot join to its
+    post), 'profile_link' (words pointing to the profile link, on a channel whose posts carry no clickable link), or
+    None."""
     untracked = False
     for url in intensity.URL_IN_TEXT.findall(post.get('words') or ''):
         url = url.rstrip('.,;:!?)')
-        if urlsplit(url).path.rstrip('/') != page:
+        page = intensity.page_of(url, root)
+        if page is None:
             continue
-        for link in own_links(url):  # a link on this engine's own host only
+        for link in own_links(url):  # a link on this engine's own hosts only
             if link['tracked']:
                 return 'tracked'
             tags = {}
             for key, value in parse_qsl(urlsplit(url).query, keep_blank_values=True):
                 tags.setdefault(key.lower(), value.strip())
-            untracked = untracked or bool(tags.get('utm_source') and tags.get('utm_content'))
+            pair = ('from', 'src') if page == 'counted' else ('utm_source', 'utm_content')
+            untracked = untracked or all(tags.get(t) for t in pair)
     profile = intensity.bounds(root)['conversion']['profile_link_channels']
     if post.get('channel') in profile and PROFILE.search(post.get('words') or ''):
         return 'profile_link'  # the gate passes it on a profile-link channel, whatever else the words carry
@@ -125,7 +129,8 @@ def check(posts_read, now, root=intensity.ROOT):
             'verifiable ' + str(unverified) + ' (threads whose first item carries no route: a thread\'s later items '
             'are not read yet); approval not reconciled yet (go-live claim ledger)')
     return {'checked': checked, 'routeless': routeless, 'untracked': untracked, 'untracked_alarmed': untracked_alarmed,
-            'unverified': unverified, 'alarm': sum(alarm.values()), 'alarm_by': alarm, 'line': line, 'host': OWN_HOST}
+            'unverified': unverified, 'alarm': sum(alarm.values()), 'alarm_by': alarm, 'line': line, 'host': OWN_HOST,
+            'legacy_host': LEGACY_HOST}
 
 
 def presend(scheduled, urgency=None, root=intensity.ROOT):
