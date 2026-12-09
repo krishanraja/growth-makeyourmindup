@@ -23,7 +23,7 @@ try:
 except ImportError:  # run as tests.test_run_autorelease
     from tests.test_control_center import TOKEN, StandIn
 
-from engine import route
+from engine import buffer_channels, route
 from engine.control_center import amended_digest, build_report, objective, proposal
 from engine.run import autorelease, buffer_api
 from engine.run.autorelease import (line_digest, may_release, parse_manifest, show_before_post_until,
@@ -325,6 +325,16 @@ class AutoreleaseTests(unittest.TestCase):
         self.assertEqual(sent['text'], WORDS_THREADS)
         # The media download never carries a key.
         self.assertTrue(all(c['auth'] is None for c in self.buf.calls if c['op'] == 'media'))
+
+    def test_a_frozen_channel_holds_once_decision_20_is_signed(self):
+        # Built and off: the fixture's Threads and X lines schedule as before (the happy path above). Once
+        # Krish signs decision 20 both channels are frozen, so each signed line holds before any read or edit.
+        with mock.patch.object(buffer_channels, 'DECISION_20_SIGNED', '2026-11-01'):
+            summary, code = self.run_once()
+        self.assertEqual(code, 0, summary)
+        self.assertEqual(summary['holds'], {'channel_frozen': 2})
+        self.assertEqual(self.buf.mutations(), [])
+        self.assertEqual([c for c in self.buf.calls if c['op'] == 'GetPost'], [])
 
     def test_a_second_run_is_a_no_op(self):
         self.run_once()

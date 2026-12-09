@@ -112,7 +112,7 @@ from engine.cc_loop import (GOLIVE_LEDGER, claim_golives, decisions_paged, decis
                             record_stops, revision, state_path)
 from engine.control_center import (APPROVED_ORIGIN, RUN_ID, TIMEZONE, Client, ProtocolError, _decided_at, _latest,
                                    action_key, amendment_ok, golive_review, payload_digest, report_digest)
-from engine.buffer_channels import BUFFER_CHANNEL_ID
+from engine.buffer_channels import BUFFER_CHANNEL_ID, decision_20_errors
 from engine.core import locked, write_json
 from engine.core import calendar_date, instant, ny_time, read_json, today
 from engine.run import buffer_api
@@ -597,6 +597,8 @@ class Run:
             return self.hold('bad_due_at')
         if window is not None and not window[0] <= due < window[1]:
             return self.hold('due_outside_run_window')  # F108: the handoff's check, on his amended time too
+        if decision_20_errors(signed['channel'], today(due)):
+            return self.hold('channel_frozen')  # decision 20, once signed: frozen, or a trial past its last day
         self.signed[signed['buffer_draft_id']] = signed
         if due - self.clock() > SCHEDULE_WINDOW:
             # Further out it stays a draft with no read and no edit: a No, an
@@ -755,6 +757,8 @@ class Run:
             return self.count('not_yet_due')
         if fields['channel'] not in concept_rules.CONCEPT_CHANNELS or fields['publish_mode'] != 'engine':
             return self.hold(concept_rules.DEPARTS)
+        if decision_20_errors(fields['channel'], today(due)):
+            return self.hold('channel_frozen')  # decision 20, once signed: frozen, or a trial past its last day
         unverified, _, _ = route_holds(fields, instant(self.now).date().isoformat())
         if unverified:
             return self.hold('route_not_verified')
