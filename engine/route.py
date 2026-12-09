@@ -249,6 +249,88 @@ def edition_tags(url, root=intensity.ROOT):
     return {'source': EDITION_SOURCE, 'content': content, 'edition_date': content[8:18], 'place': content[19:]}
 
 
+# The keyword DM's two links (the plan Krish approved on 8 Dec 2026, M1 and M3): one private reply carries the piece's
+# own link and the Brain Food link, each counted at from=<the channel's> and src=<door>-<MMDD>, the Reel's New York
+# day. A DM link is always on the counted /go exit, never the legacy page: the cover counter is how the ledger reads
+# it (engine/run/measure.py keyword_ledger). Facebook's door runs only inside the Facebook trial (M3).
+DM_DOOR = {'instagram': 'dmb', 'facebook': 'dmf'}
+DM_SRC = re.compile(r'^(dmb|dmf)-[0-9]{4}$')
+DM_NOT_LIVE = ('not live: counted_route_live is off (intensity.json conversion), so makeyourmindup\'s /go exit is not '
+               'yet read back carrying utm_content; do not put these links in a ManyChat message until it is on')
+
+
+def dm_src(channel, day):
+    """src for a keyword DM on channel for the Reel published on day (a date or YYYY-MM-DD, New York): dmb-<MMDD> on
+    Instagram, dmf-<MMDD> on Facebook. ValueError for any other channel or a date that is not real."""
+    if channel not in DM_DOOR:
+        raise ValueError('a keyword DM runs on instagram or facebook only, not ' + str(channel))
+    text = day.isoformat()[:10] if isinstance(day, dt.date) else str(day)
+    try:
+        when = dt.date.fromisoformat(text)
+    except ValueError:
+        raise ValueError('the Reel\'s day is YYYY-MM-DD, not ' + text) from None
+    return DM_DOOR[channel] + '-' + when.strftime('%m%d')
+
+
+def dm_content(piece_id, src):
+    """utm_content for a keyword DM's links: content_of(<piece id>-<src>), so GA4 credits the DM apart from the
+    Reel's own post. ValueError when the piece id is so long the src would be cut off."""
+    if not DM_SRC.match(str(src)):
+        raise ValueError('not a keyword DM src (dmb-MMDD or dmf-MMDD): ' + str(src))
+    content = content_of(str(piece_id) + '-' + src)
+    if not content.endswith('-' + src):
+        raise ValueError('a piece id that long would lose its src: at most 64 characters in all')
+    return content
+
+
+def dm_subscribe_url(channel, src, content, root=intensity.ROOT):
+    """The keyword DM's Brain Food link: the counted /go/subscribe exit with from, src and utm_content."""
+    if channel not in DM_DOOR or not DM_SRC.match(str(src)) or not str(src).startswith(DM_DOOR[channel] + '-'):
+        raise ValueError('a keyword DM src for ' + str(channel) + ' is ' + DM_DOOR.get(channel, '?') + '-MMDD')
+    if not CONTENT.match(str(content)):
+        raise ValueError('utm_content must be lower case letters, digits, - and _, at most 64')
+    page = intensity.bounds(root)['conversion']['subscribe_url']
+    return page + '?' + urlencode([('from', FROM[channel]), ('src', src), ('utm_content', content)])
+
+
+def dm_article_url(article, channel, src, root=intensity.ROOT):
+    """The piece's own https address on the publication's counted host, with from and src added after any query it
+    has, so the cover counter counts the visit by the DM. ValueError for another host, credentials, a port, no path,
+    or an address that already carries from, src or a utm_ tag."""
+    host = urlsplit(intensity.bounds(root)['conversion']['subscribe_url']).hostname
+    try:
+        parts = urlsplit(str(article))
+        port = parts.port
+    except ValueError:
+        raise ValueError('the piece address is not a URL: ' + str(article)) from None
+    if (parts.scheme != 'https' or (parts.hostname or '').lower() != host or parts.username or parts.password
+            or port is not None or not parts.path.strip('/') or parts.path.startswith('/go/')):
+        raise ValueError('the article link is the piece\'s own https address on ' + host + ', not ' + str(article))
+    query = parse_qsl(parts.query, keep_blank_values=True)
+    if any(key.lower() in ('from', 'src') or key.lower().startswith('utm_') for key, _ in query):
+        raise ValueError('the piece address already carries from, src or a utm_ tag; pass it without them')
+    link = 'https://' + parts.netloc + parts.path + '?' + urlencode(query + [('from', FROM[channel]), ('src', src)])
+    return link + ('#' + parts.fragment if parts.fragment else '')
+
+
+def dm_links(piece_id, article, day, channel='instagram', root=intensity.ROOT):
+    """Both links of one keyword DM, read only: {piece_id, channel, from, src, utm_content, article_link,
+    subscribe_link, live, why}.
+
+    live is True only once the counted route is on (counted(channel)); until then the links are printed with why
+    they must not be used. Nothing here posts, sends, arms or calls anything."""
+    piece = str(piece_id).strip()
+    if not re.match(r'^[A-Za-z0-9][A-Za-z0-9:._-]{0,119}$', piece):
+        raise ValueError('not a piece id: ' + str(piece_id))
+    src = dm_src(channel, day)
+    content = dm_content(piece, src)
+    live = counted(channel, root)
+    return {'piece_id': piece, 'channel': channel, 'from': FROM[channel], 'src': src, 'utm_content': content,
+            'article_link': dm_article_url(article, channel, src, root),
+            'subscribe_link': dm_subscribe_url(channel, src, content, root),
+            'live': live, 'why': None if live else DM_NOT_LIVE}
+
+
 def line_errors(line, urgency=None, root=intensity.ROOT):
     """Why a go-live line (engine/run/autorelease.py LINE_KEYS) would send a post with no subscribe route, or [].
 

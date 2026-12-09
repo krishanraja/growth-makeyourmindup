@@ -20,32 +20,80 @@ Read on 19 Nov 2026: items 1 and 3 hold in workspace `makeyourmindup.ai` (Instag
 
 ## One automation per keyword-arm Reel
 
+Changed on 9 Dec 2026 to the plan Krish approved on 8 Dec 2026 (M1): **one private reply carrying both links**, the counted
+`/go` exit and no email ask. Meta reportedly lets a comment trigger send one private reply until the person replies or
+taps, so a second message would not reach most commenters; confirm this in the proof.
+
 | Field | Value |
 |---|---|
+| Workspace | `makeyourmindup.ai` only, never `Makeyourmind/up` (Krish, 19 Nov) |
 | Name | `BRIEF <piece id> <Reel date YYYY-MM-DD>` |
-| Trigger | Instagram: user comments on a post or Reel. **Specific post: this Reel only** (never "any post") |
+| Trigger | Instagram: user comments on a post or Reel. **Specific post: this Reel only**, attached after Buffer publishes it. "Next post" only when the keyword Reel is the next Instagram item in the Buffer queue; "any post" never |
 | Keyword | Comment contains `BRIEF` (any case). No other keyword |
 | Public comment reply | **Off** |
-| Message 1 (DM, from @makeyourmind.up) | `Here are the three things to do tomorrow, from this week's piece: {ARTICLE_LINK}` |
-| Message 2 (same DM) | `Want Brain Food on Saturday? Reply with your email. {SUBSCRIBE_LINK}` (Ruling, Krish, 2026-12-01: "Yes to all") |
-| Follow-ups, sequences, delays, buttons asking for email, tags that start other flows | **None** |
-| Status | Draft until the Reel's go-live; then Active |
+| The one message (DM, from @makeyourmind.up) | `Here are the three things to do tomorrow, from this week's piece: {ARTICLE_LINK}` then a blank line, then `Want Brain Food every Saturday? It's free: {SUBSCRIBE_LINK}` |
+| Actions | Add tag `door-read`; set custom field `piece_id`. Create the tag and the field once |
+| Follow-ups, sequences, delays, a second message, buttons asking for email, tags that start other flows | **None** |
+| Status | Draft until the proof below passes; then Active on that one Reel |
 
-`{ARTICLE_LINK}` is the Reel's own piece, built with `growth.py link` and tagged
-`utm_source=instagram&utm_medium=dm&utm_content=dm-brief-<piece id>`. `{SUBSCRIBE_LINK}` is
-`https://home.makeyourmindup.ai/subscribe?utm_source=instagram&utm_medium=dm&utm_content=dm-brief-<piece id>`.
-Never one shared link across Reels: an older Reel's commenters never get a newer piece.
+The first line is the one Krish approved on 1 Dec. The second line is the link-only version and **waits on his yes**. If
+the proof shows ManyChat will not send a link-only private reply on Instagram, the fallback opener (also his yes) is
+`Want this week's three things? Tap below and we'll send them.` with one quick-reply button, `Send them`, and the
+approved message follows the tap.
+
+## The links
+
+Both come from `growth.py link dm <piece id> --article <the piece's https address on makeyourmindup.ai> --day <the
+Reel's New York day>` (read only; `engine/route.py dm_links`). It prints:
+
+- `{SUBSCRIBE_LINK}`: `https://makeyourmindup.ai/go/subscribe?from=ig&src=dmb-<MMDD>&utm_content=<piece id>-dmb-<MMDD>`,
+  the counted `/go` exit, so the cover counter counts `go:subscribe` and the sign-up at `from=ig`, `src=dmb-<MMDD>`, and
+  GA4 credits the DM by its `utm_content`.
+- `{ARTICLE_LINK}`: the piece's own address on makeyourmindup.ai with `?from=ig&src=dmb-<MMDD>`.
+
+The src rule: `dmb-` and the Reel's New York month and day (`dmf-` for a Facebook Reel, only inside the Facebook
+trial, M3), at most 32 characters as the counter takes it. Never `home.makeyourmindup.ai/subscribe` and never an ad hoc
+UTM in a DM. Never one shared link across Reels: an older Reel's commenters never get a newer piece.
+
+**Not live yet.** Until `intensity.json` conversion `counted_route_live` is on, the verb prints the links with why they
+must not be used: makeyourmindup's `/go` exit does not yet carry `utm_content` through on its main. Nothing goes into a
+ManyChat message before then.
 
 The keyword-arm caption ends with the approved line "Want the three things to do about this tomorrow? Comment BRIEF and
-we'll send them to you." in place of "link in bio", set at go-live. Bio-arm Reels keep the newsletter line.
+we'll send them to you." in place of the profile line. Bio-arm Reels keep the profile line (`specs/keywords.json`).
+
+## The arming rule
+
+A Buffer-scheduled Reel has no Instagram post id until it publishes. When the release receipt shows a keyword Reel
+sent, the engine report carries the step "Arm BRIEF on Instagram post {id}, published {time}"
+(`engine/run/autorelease.py arm_step`). A session or Krish then attaches the automation to that post and switches it
+Active, and adds the post's row to `specs/keywords.json` `armed_posts` (its src, utm_content, the sha256 of the DM
+words, the automation's name, status, Buffer id and the day it was armed). `armed` on the keyword itself turns true
+only once the proof has passed. Nothing is armed before Brain Food has sent on 12 Dec and Buffer is posting keyword
+Reels again.
+
+## Parked: the email in the DM (M4)
+
+The 1 Dec line "Want Brain Food on Saturday? Reply with your email." is **not used**. Asking for an email in a DM opens
+only when all four hold: 20 or more BRIEF commenters in the ledger; the cover route answers ManyChat with HTTP 200 and
+`{ok:false, fallback}` on a refusal (or ManyChat's request-failure path sends the static counted link); the privacy page
+says truthfully that an email typed in a DM stays in the Instagram thread and ManyChat's history; and Krish rules that a
+reply typed in the same conversation is part of the one keyword reply. Never ManyChat's system Email field, its email or
+SMS lists, broadcasts or sequences: Substack is the one list.
 
 ## Proof before day one
 
-Comment `BRIEF` on the first keyword Reel from Krish's own account; read the DM back word for word, open both links and
-confirm they land with their UTMs. Record it in `.scratch/ig/` and tick Step 0.4 only then. The two-week clock starts
-the Monday after.
+Comment `BRIEF` on the first keyword Reel from Krish's own account; read the DM back word for word, open both links, and
+check that the cover counter's `go:subscribe` at `from=ig src=dmb-<MMDD>` rose by 1. Record it in `.scratch/ig/` and
+tick Step 0.4 only then. The two-week clock starts the Monday after.
 
-## The arms ledger (one row per Reel)
+## The arms ledger (one row per armed post)
 
-piece id, arm (keyword or bio), posted time, views (organic, Ad label excluded), comments with BRIEF, DMs sent (ManyChat's
-own count), link clicks, tagged subscribers (GA4 `sign_up` on its `utm_content`, and Substack's new-subscriber emails).
+Kept by the measure job (`engine/run/measure.py keyword_ledger`, in the ignored `.scratch/measure/keyword-ledger.json`),
+one row per row of `specs/keywords.json` `armed_posts`: views and comments from Buffer, `go:subscribe` (opened Brain
+Food), `signup` (joined) and article visits from the cover counter at `from` and `src`, read through Control Center,
+GA4 sessions and sign-ups on the DM's `utm_content`, and ManyChat's runs, sent and clicks, read by a person in
+ManyChat's own automation stats each Friday. Every cell is a dated reading or unknown with why, never zero for a reading
+nobody took. The report carries one counts-only line a post: "BRIEF on <piece>: <views> views, <comments> asked,
+<arrivals> opened Brain Food, <signups> joined. Unknown: <field> (<why>)." The cover counter reaches this engine only
+once Control Center serves it in the directive (`features.site_counts`); until then those cells say so.

@@ -9,6 +9,11 @@ name: measure
 # nothing: this repository is public, so its log carries only counts of
 # verdicts, codes, digests and the cost line. Without BUFFER_API_KEY it still
 # measures the GA4 part and says "Buffer not configured".
+# It also keeps the keyword ledger (engine/run/measure.py keyword_ledger; the plan Krish approved on 8 Dec 2026, M2):
+# the cover counter's go:subscribe and signup by from and src, served by Control Center behind features.site_counts,
+# joined to specs/keywords.json's armed posts, their Buffer views and comments, and GA4 by the DM's utm_content. The
+# rows stay in the runner's ignored .scratch/; the report gets a counts-only summary and the log only the ledger's
+# shape. A reading nobody took is unknown with why, never zero.
 # The capabilities job beside it rebuilds social/tools/buffer.json from Buffer's sent history, and is the
 # only job here that may write: it commits that one file, and only once Krish signs decision 20.
 on:

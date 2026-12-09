@@ -737,6 +737,305 @@ def judge_subscribers(sign_ups, sessions, elapsed_hours, covered=True, reason=No
     return out
 
 
+# The keyword ledger (the plan Krish approved on 8 Dec 2026, M2)
+#
+# The measure job reads the cover counter (makeyourmindup's mym_site_counts: one number per day, event, from and src,
+# no id, address or text) through Control Center, joins it to the armed posts in specs/keywords.json and to the sent
+# posts it read from Buffer (views and comments) and GA4 (by the DM's utm_content), and keeps one row per armed post
+# in the ignored .scratch/measure/keyword-ledger.json. The report gets a counts-only summary. A cell is a dated
+# reading or unknown with why, never a zero standing in for a reading nobody took.
+
+COUNTER_FEATURE = 'site_counts'
+COUNTER_FILE = 'site-counts.json'
+COUNTER_ROW = re.compile(r'^[a-z][a-z0-9:_-]{0,23}$')
+COUNTER_SRC = re.compile(r'^[a-z0-9][a-z0-9-]{0,31}$')
+DAY = re.compile(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+LEDGER_FILE = Path('.scratch') / 'measure' / 'keyword-ledger.json'
+LEDGER_SCHEMA = 'growth-keyword-ledger/1'
+ARMED_STATUSES = ('draft', 'proven', 'active', 'retired')
+ARMED_KEYS = frozenset({'keyword', 'channel', 'piece_id', 'src', 'utm_content', 'dm_sha256', 'automation', 'status',
+                        'buffer_post_id', 'armed_on'})
+# One ledger row's cells, in the order the weekly line names them.
+LEDGER_CELLS = ('views', 'comments', 'arrivals', 'signups', 'article_visits', 'ga4_sessions', 'ga4_sign_ups',
+                'manychat_runs', 'manychat_sent', 'manychat_clicks')
+CELL_WORDS = {'views': 'views', 'comments': 'comments', 'arrivals': 'opened Brain Food', 'signups': 'joined',
+              'article_visits': 'article visits', 'ga4_sessions': 'GA4 sessions', 'ga4_sign_ups': 'GA4 sign-ups',
+              'manychat_runs': 'ManyChat runs', 'manychat_sent': 'ManyChat sent', 'manychat_clicks': 'ManyChat clicks'}
+# The counter's events each cell reads (makeyourmindup apps/cover/lib/tally.ts EVENTS).
+COUNTER_CELLS = {'arrivals': 'go:subscribe', 'signups': 'signup', 'article_visits': 'visit'}
+COUNTER_OFF = ('Control Center does not serve the cover counter yet (its directive has no features.site_counts), '
+               'so no counter reading was taken')
+NO_DIRECTIVE = 'no directive was pulled (a dry run), and no kept counter reading was found'
+MANYCHAT_UNREAD = ('read in ManyChat\'s own automation stats each Friday by a person; no API this job may call returns '
+                   'them')
+VIEW_METRICS = ('views', 'impressions', 'reach')
+LEDGER_POST_LINES = 6
+
+
+def _whole(value):
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def counter_block(directive):
+    """(the cover counter as Control Center served it, None) or (None, why).
+
+    Read only behind features.site_counts, as `site_counts { from_day, to_day, read_on, complete, reason,
+    rows: [{day, event, from (or from_door), src, n}] }`. Read tolerantly: a malformed row is left out and counted in
+    dropped, never repaired. A block whose days or rows cannot be read is not a reading."""
+    if not isinstance(directive, dict):
+        return None, NO_DIRECTIVE
+    body = directive.get('directive') if isinstance(directive.get('directive'), dict) else directive
+    features = body.get('features') if isinstance(body.get('features'), dict) else {}
+    if features.get(COUNTER_FEATURE) is not True:
+        return None, COUNTER_OFF
+    raw = body.get('site_counts') if isinstance(body.get('site_counts'), dict) else directive.get('site_counts')
+    return counter_from(raw)
+
+
+def counter_from(raw):
+    """(block, None) or (None, why) for a site_counts block, as counter_block reads it (also a kept local copy)."""
+    if not isinstance(raw, dict):
+        return None, 'features.site_counts is on but no site_counts block came with the directive'
+    start, end = raw.get('from_day'), raw.get('to_day')
+    if not (isinstance(start, str) and isinstance(end, str) and DAY.match(start) and DAY.match(end)) or end < start:
+        return None, 'the site_counts block names no readable from_day and to_day'
+    try:
+        dt.date.fromisoformat(start), dt.date.fromisoformat(end)
+    except ValueError:
+        return None, 'the site_counts block names no readable from_day and to_day'
+    if not isinstance(raw.get('rows'), list):
+        return None, 'the site_counts block carries no rows list'
+    rows, dropped = [], 0
+    for row in raw['rows']:
+        door = row.get('from', row.get('from_door')) if isinstance(row, dict) else None
+        if (not isinstance(row, dict) or not isinstance(row.get('day'), str) or not start <= row['day'] <= end
+                or not isinstance(row.get('event'), str) or not COUNTER_ROW.match(row['event'])
+                or not isinstance(door, str) or not COUNTER_ROW.match(door)
+                or not isinstance(row.get('src'), str) or not COUNTER_SRC.match(row['src']) or _whole(row.get('n')) is None):
+            dropped += 1
+            continue
+        rows.append({'day': row['day'], 'event': row['event'], 'from': door, 'src': row['src'], 'n': row['n']})
+    read_on = raw.get('read_on') if isinstance(raw.get('read_on'), str) and len(raw['read_on']) <= 40 else None
+    reason = raw.get('reason') if isinstance(raw.get('reason'), str) else None
+    return {'from_day': start, 'to_day': end, 'read_on': read_on, 'complete': raw.get('complete') is True,
+            'reason': ' '.join(reason.split())[:200] if reason else None, 'rows': rows, 'dropped': dropped}, None
+
+
+def armed_posts(root=ROOT):
+    """specs/keywords.json armed_posts, each row checked (its rule is in the file's armed_posts_rule).
+    ValueError when a row is malformed, so a bad row stops the ledger rather than reading as nothing."""
+    from .. import route, subscribe_gate
+    value = subscribe_gate.keywords(root)
+    keywords = {(k['keyword'], k['channel']) for k in value.get('keywords') or []}
+    rows = value.get('armed_posts', [])
+    if not isinstance(rows, list):
+        raise ValueError('specs/keywords.json armed_posts must be a list')
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != ARMED_KEYS:
+            raise ValueError('an armed post needs exactly ' + ', '.join(sorted(ARMED_KEYS)))
+        channel = row['channel']
+        if (row['keyword'], channel) not in keywords and not (channel == 'facebook'
+                                                              and (row['keyword'], 'instagram') in keywords):
+            raise ValueError('armed post ' + str(row['src']) + ' names a keyword specs/keywords.json does not hold')
+        if channel not in route.DM_DOOR or not isinstance(row['src'], str) \
+                or not row['src'].startswith(route.DM_DOOR[channel] + '-') or not route.DM_SRC.match(row['src']):
+            raise ValueError('an armed post\'s src is ' + route.DM_DOOR.get(channel, 'dmb') + '-MMDD on its channel')
+        if not isinstance(row['piece_id'], str) or not re.match(r'^[A-Za-z0-9][A-Za-z0-9:._-]{0,119}$', row['piece_id']):
+            raise ValueError('an armed post needs its piece id')
+        if row['utm_content'] != route.dm_content(row['piece_id'], row['src']):
+            raise ValueError('an armed post\'s utm_content is ' + route.dm_content(row['piece_id'], row['src']))
+        if not isinstance(row['dm_sha256'], str) or not re.match(r'^[0-9a-f]{64}$', row['dm_sha256']):
+            raise ValueError('an armed post needs the sha256 of its approved DM words')
+        if row['status'] not in ARMED_STATUSES:
+            raise ValueError('an armed post\'s status is one of ' + ', '.join(ARMED_STATUSES))
+        if row['buffer_post_id'] is not None and (not isinstance(row['buffer_post_id'], str)
+                                                  or not re.match(r'^[A-Za-z0-9_-]{6,64}$', row['buffer_post_id'])):
+            raise ValueError('an armed post\'s buffer_post_id is a Buffer id or null')
+        if row['armed_on'] is not None:
+            as_date(row['armed_on'], 'armed_on')
+        elif row['status'] in ('proven', 'active'):
+            raise ValueError('a proven or active armed post names the day it was armed')
+        name = row['keyword'] + ' ' + row['piece_id'] + ' '
+        if not isinstance(row['automation'], str) or not row['automation'].startswith(name) \
+                or not DAY.match(row['automation'][len(name):]):
+            raise ValueError('an armed post\'s automation is named \'' + name + '<YYYY-MM-DD>\'')
+        key = (channel, row['src'], row['piece_id'])
+        if key in seen:
+            raise ValueError('armed post ' + row['src'] + ' appears twice')
+        seen.add(key)
+    return rows
+
+
+def _cell(value=None, reason=None, read_on=None, window=None):
+    return {'value': value, 'reason': None if value is not None else reason, 'read_on': read_on, 'window': window}
+
+
+def _post_cells(row, posts, buffer_why):
+    """views and comments for an armed post from the sent posts Buffer gave this run."""
+    if row['buffer_post_id'] is None:
+        why = 'the row names no Buffer post id yet (the Reel has not published)'
+        return _cell(reason=why), _cell(reason=why)
+    if buffer_why:
+        return _cell(reason=buffer_why), _cell(reason=buffer_why)
+    post = next((p for p in posts or [] if p.get('post_id') == row['buffer_post_id']), None)
+    if post is None:
+        why = 'its Buffer post was not among the sent posts read this run'
+        return _cell(reason=why), _cell(reason=why)
+    metrics = post.get('metrics') if isinstance(post.get('metrics'), dict) else None
+    if metrics is None:
+        why = 'Buffer showed no metrics on its post'
+        return _cell(reason=why), _cell(reason=why)
+
+    def whole(value):
+        return int(value) if isinstance(value, (int, float)) and not isinstance(value, bool) \
+            and float(value).is_integer() and value >= 0 else None
+    found = next(((name, whole(metrics.get(name))) for name in VIEW_METRICS if whole(metrics.get(name)) is not None),
+                 (None, None))
+    views = _cell(found[1], 'Buffer shows no ' + ', '.join(VIEW_METRICS) + ' on its post')
+    if found[0]:
+        views['metric'] = found[0]
+    comments = _cell(whole(metrics.get('comments')), 'Buffer shows no comment count on its post')
+    return views, comments
+
+
+def _counter_cells(row, counter, counter_why, from_value):
+    if counter is None:
+        return {cell: _cell(reason=counter_why) for cell in COUNTER_CELLS}
+    if not counter['complete']:
+        why = 'Control Center says its counter read is incomplete' + (
+            ' (' + counter['reason'] + ')' if counter['reason'] else '')
+        return {cell: _cell(reason=why) for cell in COUNTER_CELLS}
+    start = counter['from_day']
+    if row['armed_on'] and row['armed_on'] > start:
+        start = row['armed_on']
+    if start > counter['to_day']:
+        why = 'armed after the counter\'s read ends on ' + counter['to_day']
+        return {cell: _cell(reason=why) for cell in COUNTER_CELLS}
+    window = {'from': start, 'to': counter['to_day']}
+    out = {}
+    for cell, event in COUNTER_CELLS.items():
+        # A count the counter never added to is zero: it only ever adds one, and this read is complete.
+        out[cell] = _cell(sum(r['n'] for r in counter['rows'] if r['event'] == event and r['from'] == from_value
+                              and r['src'] == row['src'] and start <= r['day'] <= counter['to_day']),
+                          read_on=counter['read_on'], window=window)
+    return out
+
+
+def _ga4_cells(row, ga4_block, config):
+    from .. import route
+    from .ga4 import join_directive
+    if ga4_block is None:
+        why = "today's directive carried no web_analytics block"
+        return _cell(reason=why), _cell(reason=why)
+    words = route.dm_subscribe_url(row['channel'], row['src'], row['utm_content'])
+    try:
+        joined = join_directive(ga4_block, {'slots': [{'slot_id': 'dm:' + row['src'], 'words': words}]}, config)
+    except ValueError as exc:
+        why = 'GA4 rows could not be joined (' + str(exc)[:120] + ')'
+        return _cell(reason=why), _cell(reason=why)
+    slot = joined['slots'][0]
+    read_on = joined.get('through') if isinstance(joined.get('through'), str) else None
+    sessions = _cell(slot.get('sessions'), slot.get('reason') or 'GA4 showed no sessions figure', read_on)
+    sign_ups = slot.get('sign_ups') if isinstance(slot.get('sign_ups'), dict) else {}
+    return sessions, _cell(sign_ups.get('value'), sign_ups.get('reason') or 'GA4 sign-ups not counted', read_on)
+
+
+def keyword_ledger(rows, counter, counter_why, posts, buffer_why, ga4_block, now, config=None):
+    """One ledger row per armed post (engine/run/measure.py armed_posts), each cell a reading or unknown with why.
+
+    counter is counter_block's block or None with counter_why; posts the sent posts Buffer gave (buffer_why when
+    Buffer was not read); ga4_block today's web_analytics block or None. Pure: nothing is read or written here."""
+    from .. import route
+    out = []
+    for row in rows:
+        if row['status'] == 'retired':
+            continue
+        views, comments = _post_cells(row, posts, buffer_why)
+        cells = {'views': views, 'comments': comments}
+        cells.update(_counter_cells(row, counter, counter_why, route.FROM[row['channel']]))
+        cells['ga4_sessions'], cells['ga4_sign_ups'] = _ga4_cells(row, ga4_block, config)
+        for name in ('manychat_runs', 'manychat_sent', 'manychat_clicks'):
+            cells[name] = _cell(reason=MANYCHAT_UNREAD)
+        out.append({'piece_id': row['piece_id'], 'keyword': row['keyword'], 'channel': row['channel'],
+                    'src': row['src'], 'utm_content': row['utm_content'], 'status': row['status'],
+                    'cells': {name: cells[name] for name in LEDGER_CELLS}})
+    return {'schema': LEDGER_SCHEMA, 'measured_at': instant(now).isoformat(), 'local_only': True,
+            'counter': None if counter is None else {k: counter[k] for k in ('from_day', 'to_day', 'read_on',
+                                                                              'complete', 'dropped')},
+            'counter_unknown': counter_why if counter is None else None, 'rows': out}
+
+
+def ledger_line(entry):
+    """The weekly line for one armed post, counts only: "<KEYWORD> on <piece>: <views> views, <comments> asked,
+    <arrivals> opened Brain Food, <signups> joined. Unknown: <field> (<why>)." Unknown cells are named once each."""
+    cells = entry['cells']
+
+    def show(name):
+        value = cells[name]['value']
+        return 'unknown' if value is None else str(value)
+    line = (entry['keyword'] + ' on ' + entry['piece_id'] + ': ' + show('views') + ' views, ' + show('comments')
+            + ' asked, ' + show('arrivals') + ' opened Brain Food, ' + show('signups') + ' joined.')
+    unknown = {}
+    for name in ('views', 'comments', 'arrivals', 'signups'):
+        if cells[name]['value'] is None:
+            unknown.setdefault(cells[name]['reason'], []).append(CELL_WORDS[name])
+    if unknown:
+        line += ' Unknown: ' + '; '.join(', '.join(names) + ' (' + str(why)[:140] + ')' for why, names in unknown.items())
+    return plain_line(line)
+
+
+def plain_line(text):
+    """One line for the report: no line breaks, no em dash."""
+    return EM_DASH.sub(',', ' '.join(str(text).split()))[:500]
+
+
+def counter_line(counter, counter_why):
+    """The cover counter's counts-only line for the report: go:subscribe and signup in all, by social from value and
+    on the keyword DMs' srcs (dmb-, dmf-), or unknown with why."""
+    if counter is None:
+        return plain_line('Cover counter: unknown, ' + counter_why)
+    head = ('Cover counter (Control Center, ' + counter['from_day'] + ' to ' + counter['to_day']
+            + (', read ' + counter['read_on'] if counter['read_on'] else '') + ')')
+    if not counter['complete']:
+        return plain_line(head + ': unknown, the read is incomplete' + (
+            ' (' + counter['reason'] + ')' if counter['reason'] else ''))
+
+    def total(event, test=lambda r: True):
+        return sum(r['n'] for r in counter['rows'] if r['event'] == event and test(r))
+    social = [door for door in ('ig', 'fb', 'yt', 'sn', 'tt', 'li')
+              if any(r['from'] == door for r in counter['rows'])]
+    by_from = ', '.join(door + ' ' + str(total('go:subscribe', lambda r, d=door: r['from'] == d)) + '/'
+                        + str(total('signup', lambda r, d=door: r['from'] == d)) for door in social) or 'none'
+    dm = (lambda r: r['src'].startswith(('dmb-', 'dmf-')))
+    return plain_line(head + ': go:subscribe ' + str(total('go:subscribe')) + ', signup ' + str(total('signup'))
+                      + '; social go:subscribe/signup by from: ' + by_from + '; keyword DMs (src dmb-, dmf-) '
+                      + str(total('go:subscribe', dm)) + '/' + str(total('signup', dm))
+                      + ('; ' + str(counter['dropped']) + ' malformed rows left out' if counter['dropped'] else ''))
+
+
+def ledger_lines(ledger, budget=LEDGER_POST_LINES):
+    """The report's ledger lines: one per armed post up to budget, the rest folded into one line."""
+    rows = ledger['rows']
+    if not rows:
+        return [plain_line('Keyword ledger: no armed post in specs/keywords.json, so no row; nothing is armed until '
+                           'the BRIEF proof passes')]
+    budget = max(1, budget)
+    lines = [ledger_line(entry) for entry in rows[:budget if len(rows) <= budget else budget - 1]]
+    if len(rows) > len(lines):
+        lines.append(plain_line('Keyword ledger: ' + str(len(rows) - len(lines)) + ' more armed posts in the ignored '
+                                'ledger (' + LEDGER_FILE.as_posix() + ')'))
+    return lines
+
+
+def ledger_public_line(ledger):
+    """What the public log may say about the ledger: its shape, never a figure."""
+    unknown = sum(1 for entry in ledger['rows'] for cell in entry['cells'].values() if cell['value'] is None)
+    cells = sum(len(entry['cells']) for entry in ledger['rows'])
+    return ('keyword ledger: ' + str(len(ledger['rows'])) + ' armed posts, ' + str(unknown) + ' of ' + str(cells)
+            + ' cells unknown; cover counter ' + ('read' if ledger['counter'] else 'unknown'))
+
+
 # Command line
 
 def main(argv=None):
