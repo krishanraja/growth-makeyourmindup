@@ -60,7 +60,7 @@ jobs:
           CHECKS: check
         run: |
           prs=$(gh pr list -R "$REPO" --head "$BRANCH" --state open \
-            --json number,headRefOid,isDraft,isCrossRepository,author,headRepositoryOwner)
+            --json number,headRefOid,isDraft,isCrossRepository,author,headRepositoryOwner,labels)
           pr=$(printf '%s' "$prs" | jq -r --arg sha "$SHA" --arg owner "$OWNER" -f .github/scripts/auto-merge-pick.jq)
           if [ -z "$pr" ]; then echo "No open, ready pull request of ours at $SHA on $BRANCH; nothing to merge."; exit 0; fi
           waiting=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" \

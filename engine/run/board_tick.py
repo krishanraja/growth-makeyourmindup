@@ -127,6 +127,11 @@ class Board:
         (content-engine's /api/board/<Monday>/build; the bare week route answers only the operator)."""
         return self._request('GET', '/api/board/' + monday + '/build')
 
+    def edition(self, monday):
+        """The week's Brain Food item, the Saturday card (content-engine contract 1.35.0): its package sha256, state and
+        approved_sha256. A read only; growth.py run edition readiness and part B of jobs/edition.md use it."""
+        return self._request('GET', '/api/board/' + monday + '/edition')
+
     def posted(self, monday, row):
         return self._request('POST', '/api/board/' + monday + '/posted', row)
 
