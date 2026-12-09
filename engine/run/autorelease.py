@@ -79,8 +79,23 @@ Center and Buffer and prints the plan as counts, and sends no mutation.
    every such post loudly; a post from a plan he declined that is still
    scheduled is loud as scheduled_after_decline.
 
-Output is one JSON summary of counts and reason codes: never words, URLs,
-ids or keys.
+8. The week's signed set (the plan Krish approved on 8 Dec 2026, B3 and B4;
+   week_schedule_lane). His one press on the week's set (a week_schedule
+   decision, from content-engine's board or Control Center) is bound to the
+   sha256 of the set's exact text, and each line in it to its own line_digest.
+   A line whose rebuilt digest differs is refused, and so is any line on a
+   channel that is neither kept nor on an open trial (decision 20). The whole
+   week holds while the previous Saturday's Brain Food did not send
+   (edition.edition_sent_at), and the Saturday Note line releases only once
+   that day's edition has sent. Built and off: WEEK_SCHEDULE_LIVE is False
+   until the reviewed change that signs decision 20.
+9. The keyword next step (M1). A released Instagram post whose caption ends on
+   a keyword's line in specs/keywords.json adds the next step 'Arm <KEYWORD>
+   on Instagram post <id>' to the summary's next_steps, with its Buffer post id
+   and publish time. Nothing is armed or called.
+
+Output is one JSON summary of counts and reason codes: never words, URLs or
+keys, and ids only in next_steps (the post a keyword is to be armed on).
 
 Where the go-live comes from (the convention a go-live builder follows): a
 staged proposal (plan, go_live, check_in) is reported in its own report whose
@@ -100,6 +115,7 @@ dispatch into such a go-live, rebuilding each line with draft_line below.
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -112,12 +128,13 @@ from engine.cc_loop import (GOLIVE_LEDGER, claim_golives, decisions_paged, decis
                             record_stops, revision, state_path)
 from engine.control_center import (APPROVED_ORIGIN, RUN_ID, TIMEZONE, Client, ProtocolError, _decided_at, _latest,
                                    action_key, amendment_ok, golive_review, payload_digest, report_digest)
-from engine.buffer_channels import BUFFER_CHANNEL_ID, decision_20_errors
+from engine.buffer_channels import (BUFFER_CHANNEL_ID, KEPT_CHANNELS, TRIAL_CHANNELS, channel_id_errors,
+                                    decision_20_errors, trial_open)
 from engine.core import locked, write_json
 from engine.core import calendar_date, instant, ny_time, read_json, today
 from engine.run import buffer_api
 from engine.run.buffer_api import Buffer, BufferAuthError, BufferError, CarryHold
-from engine.run import cc_records, decision as decide, release
+from engine.run import cc_records, decision as decide, edition as edition_rules, release
 from engine.run.release import (BUFFER_ID, CHANNELS, DUE_AT, HEX64, KRISH_CLICK_ONLY, LINE_DOMAIN, account_hold,
                                 format_shape_errors, route_holds, share_ask_errors, slot_digest)
 from engine.run.spec import LENGTH, ny_midnight
@@ -505,6 +522,8 @@ class Run:
         self.caps = {}  # channel -> posts a New York day (release.concept_caps)
         self.urgency = None  # the North Star urgency, read once a run (intensity.state)
         self.per_day = {}  # (channel, New York day) -> posts scheduled on it, read from Buffer (F117)
+        self.last_post = None  # the draft Run.slot last read fresh from Buffer, for the keyword next step
+        self.next_steps = []  # 'Arm <KEYWORD> on Instagram post <id>' for each released post a keyword row names
 
     def count(self, outcome):
         self.slots[outcome] = self.slots.get(outcome, 0) + 1
@@ -579,6 +598,7 @@ class Run:
         """Release one signed line, or count why not. window is the (start, end) of the
         run its go-live names: a due_at outside it (his amended time too) holds. acted: its
         go-live is claimed (it acted once), so the line is only checked, never scheduled again."""
+        self.last_post = None
         if engine_line is None:
             return self.hold('amended_slot_unknown')
         changed = {k for k in LINE_KEYS if signed[k] != engine_line[k]} - AMENDABLE
@@ -617,6 +637,7 @@ class Run:
         post, code = self._read(signed['buffer_draft_id'])
         if code:
             return self.hold(code)
+        self.last_post = post
         service = CHANNELS[signed['channel']][0]
         if post.get('via') == 'network':
             return self.hold('imported_post')
@@ -712,7 +733,21 @@ class Run:
         for sid in sorted(signed_lines):
             if sid not in bad:
                 outcomes.append(self.slot(signed_lines[sid], engine_lines.get(sid), decision, window, acted))
+                self.note_release(signed_lines[sid], outcomes[-1])
         return outcomes
+
+    def note_release(self, line, outcome):
+        """After a line is released (scheduled now, or found already scheduled or sent in the signed words), add the
+        keyword next step when specs/keywords.json has a row for it (arm_step). Never a call to Buffer or ManyChat."""
+        if outcome not in RELEASED or self.last_post is None:
+            return
+        try:
+            step = arm_step(line, self.last_post, self.root or ROOT)
+        except (OSError, ValueError):
+            self.holds['keywords_unreadable'] = self.holds.get('keywords_unreadable', 0) + 1
+            return
+        if step and all(s['buffer_post_id'] != step['buffer_post_id'] for s in self.next_steps):
+            self.next_steps.append(step)
 
     def day_count(self, channel, day):
         """Every post scheduled, sending or sent on this engine's own channel that New York day, read from
@@ -1534,6 +1569,228 @@ def derived_lane(cc, run, decisions, state_root, now, root, summary, proposals=(
 
 # The run
 
+# The keyword next step (the plan Krish approved on 8 Dec 2026, M1)
+
+# A line is released when this run scheduled it, or found it already scheduled or sent in the signed words.
+RELEASED = ('scheduled', 'already_scheduled', 'already_sent')
+INSTAGRAM_POST = re.compile(r'^https://(?:www\.)?instagram\.com/(?:p|reel|reels|tv)/([A-Za-z0-9_-]{5,64})/?(?:\?.*)?$')
+
+
+def arm_step(line, post, root=None):
+    """The next step for Krish once a released Instagram post ends on a keyword's line in specs/keywords.json, or None.
+
+    ManyChat arms a keyword on one specific post, only after Buffer has published it (M1). This only says so: the
+    step names the keyword and the post, and carries the Buffer post id and its publish time. The post is named by
+    its Instagram id once the post has gone out and Buffer gives its native link (externalLink); before that, by its
+    Buffer id. Words are compared as the subscribe gate compares them (folded, never a model). Nothing is armed,
+    sent or called here."""
+    if not isinstance(line, dict) or line.get('channel') != 'instagram' or not isinstance(post, dict):
+        return None
+    words = post.get('text') if isinstance(post.get('text'), str) else line.get('words')
+    lines = [part for part in str(words or '').splitlines() if part.strip()]
+    if not lines:
+        return None
+    last = subscribe_gate._fold(lines[-1])
+    rows = subscribe_gate.keywords(root or ROOT).get('keywords') or []
+    row = next((r for r in rows if r['channel'] == 'instagram' and r['line_status'] != 'proposed'
+                and subscribe_gate._fold(r['line']) == last), None)
+    if row is None or not isinstance(post.get('id'), str):
+        return None
+    found = INSTAGRAM_POST.match(post['externalLink']) if isinstance(post.get('externalLink'), str) else None
+    sent = post.get('status') == 'sent'
+    at = due_instant(post.get('sentAt')) if sent else None
+    at = at or due_instant(post.get('dueAt')) or due_instant(line.get('due_at'))
+    named = found.group(1) if found else post['id']
+    return {'line': 'Arm ' + row['keyword'] + ' on Instagram post ' + named, 'waits_on': 'krish',
+            'when': ny_time(at).date().isoformat() if at else None, 'keyword': row['keyword'],
+            'buffer_post_id': post['id'], 'instagram_post_id': found.group(1) if found else None,
+            'publish_at': at.isoformat() if at else None, 'status': 'sent' if sent else 'scheduled',
+            'armed': row['armed'] is True}
+
+
+# The week's signed set and the edition gate (the plan Krish approved on 8 Dec 2026, B3 and B4)
+
+WEEK_SCHEDULE_SCHEMA = 'growth-week-schedule/1'
+WEEK_SCHEDULE_STAGE = 'week_schedule'
+WEEK_LINE_KINDS = ('post', 'question')
+QUESTION_CHANNEL = 'substack-notes'
+SATURDAY = 5
+# Built and off. On, a week_schedule press (his one press on the week's set on content-engine's board, or the same
+# decision in Control Center) schedules its lines. Turning it on starts real posting, so it changes only in the
+# reviewed commit that signs decision 20 (engine/buffer_channels.py DECISION_20_SIGNED), with the test that pins it.
+WEEK_SCHEDULE_LIVE = False
+WEEK_APPROVED = {'decision': 'approved', 'stage': 'go_live'}
+
+
+def week_schedule_live():
+    return WEEK_SCHEDULE_LIVE is True
+
+
+def parse_week_schedule(press):
+    """(Monday, {slot_id: (line, kind)}) for one press, bound to its payload_sha256, or ValueError(code).
+
+    The set is the exact text he pressed: its sha256 must be the press's payload_sha256, it must be schema
+    growth-week-schedule/1 for a Monday, and every line is a go-live line (LINE_KEYS) plus its kind, post or
+    question, each recomputing to its own payload_sha256 (line_digest), so a line rebuilt from anything else is
+    refused before Buffer is read."""
+    text, sha = press.get('exact_payload'), press.get('payload_sha256')
+    if not isinstance(text, str) or not isinstance(sha, str) or not HEX64.match(sha):
+        raise ValueError('week_schedule_unreadable')
+    if hashlib.sha256(text.encode('utf-8')).hexdigest() != sha:
+        raise ValueError('week_schedule_digest_mismatch')
+    try:
+        value = json.loads(text)
+    except ValueError:
+        raise ValueError('week_schedule_unreadable') from None
+    if not isinstance(value, dict) or value.get('schema') != WEEK_SCHEDULE_SCHEMA \
+            or not isinstance(value.get('lines'), list) or not value['lines']:
+        raise ValueError('week_schedule_unreadable')
+    try:
+        monday = calendar_date(value.get('week_of'))
+    except (TypeError, ValueError):
+        raise ValueError('week_schedule_unreadable') from None
+    if monday.weekday() != 0 or (press.get('week_of') is not None and press.get('week_of') != monday.isoformat()):
+        raise ValueError('week_schedule_wrong_week')
+    kinds, slots = {}, []
+    for line in value['lines']:
+        if not isinstance(line, dict) or set(line) != LINE_KEYS | {'kind'} or line['kind'] not in WEEK_LINE_KINDS:
+            raise ValueError('week_schedule_line_malformed')
+        kinds[line['slot_id']] = line['kind']
+        slots.append({k: v for k, v in line.items() if k != 'kind'})
+    manifest = json.dumps({'schema': MANIFEST_SCHEMA, 'run_id': 'week:' + monday.isoformat(), 'slots': slots})
+    try:
+        lines = parse_manifest(manifest, engine=True)
+    except ValueError as error:
+        raise ValueError({'manifest_line_digest_mismatch': 'week_line_digest_mismatch',
+                          'manifest_duplicate_slot': 'week_schedule_duplicate_slot'}.get(
+                              str(error), 'week_schedule_line_malformed')) from None
+    return monday, {sid: (line, kinds[sid]) for sid, line in lines.items()}
+
+
+def week_schedule_presses(decisions, board, mondays):
+    """({Monday: [press, ...]}, codes): every week_schedule press for these weeks, oldest first, from Control Center's
+    decisions and, where the board serves it, the board's own press (board.week_schedule(monday)). Reads only."""
+    from engine.run import board_tick
+    found, codes = {m: [] for m in mondays}, []
+    for d in decisions or []:
+        if isinstance(d, dict) and d.get('stage') == WEEK_SCHEDULE_STAGE and d.get('week_of') in found:
+            found[d['week_of']].append(d)
+    reader = getattr(board, 'week_schedule', None) if board is not None else None
+    for monday in mondays:
+        if reader is None:
+            continue
+        try:
+            press = reader(monday)
+        except board_tick.BoardError:
+            codes.append('week_schedule_board_unreadable')
+            continue
+        if isinstance(press, dict):
+            found[monday].append(dict(press, stage=WEEK_SCHEDULE_STAGE, week_of=press.get('week_of') or monday,
+                                      decided_at=press.get('decided_at') or press.get('approved_at')))
+    for monday, rows in found.items():
+        rows.sort(key=lambda d: _decided_at(d) or dt.datetime.min.replace(tzinfo=dt.timezone.utc))
+    return found, codes
+
+
+def week_schedule_lane(run, decisions, now, summary, board=None, root=None, sent_at=None):
+    """Schedule the lines of the week's set Krish pressed, bound to its payload_sha256, or count why not.
+
+    Off (WEEK_SCHEDULE_LIVE False) it only counts the presses it finds, and never reads Buffer. On, for this week
+    and next: his latest press must approve; the set must parse (parse_week_schedule; a set that does not match the
+    digest he pressed is loud). The whole week holds while the previous Saturday's Brain Food did not send
+    (edition.edition_sent_at). Each line then: a channel that is neither kept nor on an open trial holds as
+    channel_not_kept, a Buffer channel id other than the pinned one as channel_id_not_pinned, and the Saturday Note
+    line (kind question) only on that week's Saturday on Substack Notes, released only once that day's edition has
+    sent. Everything else is Run.slot's, exactly as a go-live line: the draft read fresh and its rebuilt digest equal
+    to the signed one (else draft_differs_from_signed), copy lint, the gate, the 5 to 90 minute window. A week whose
+    latest press is no longer an approval lists each line of an earlier yes still scheduled, loudly."""
+    sent_at = sent_at or (lambda saturday: edition_sent_at_for(saturday, now, board, root))
+    out = summary.setdefault('week_schedule', {'live': week_schedule_live(), 'presses': 0, 'weeks': {}})
+    this_monday = calendar_date(week_of(instant(now)))
+    mondays = [this_monday.isoformat(), (this_monday + dt.timedelta(days=7)).isoformat()]
+    presses, codes = week_schedule_presses(decisions, board, mondays)
+    for code in codes:
+        run.hold(code)
+    out['presses'] = sum(len(rows) for rows in presses.values())
+    for monday in mondays:
+        rows = presses[monday]
+        if not rows:
+            continue
+        if not week_schedule_live():
+            out['weeks'][monday] = 'off'
+            continue
+        latest = rows[-1]
+        if any(_decided_at(d) is None for d in rows):
+            out['weeks'][monday] = 'undated_decision'
+            run.hold('week_schedule_undated', loud=True)
+            continue
+        if latest.get('decision') != 'approved':
+            out['weeks'][monday] = 'not_approved'
+            for earlier in rows[:-1]:
+                if earlier.get('decision') != 'approved':
+                    continue
+                try:
+                    _, lines = parse_week_schedule(earlier)
+                except ValueError:
+                    continue
+                for line, _ in lines.values():
+                    if line['publish_mode'] == 'engine' and line['channel'] not in KRISH_CLICK_ONLY:
+                        run.check_scheduled(line)
+            continue
+        try:
+            start, lines = parse_week_schedule(latest)
+        except ValueError as error:
+            out['weeks'][monday] = str(error)
+            run.hold(str(error), loud=True)
+            continue
+        if start.isoformat() != monday:
+            out['weeks'][monday] = 'week_schedule_wrong_week'
+            run.hold('week_schedule_wrong_week', loud=True)
+            continue
+        previous = start - dt.timedelta(days=2)
+        if sent_at(previous) is None:
+            # Nothing posts until the previous Saturday's Brain Food has sent (the plan, "Sequencing").
+            out['weeks'][monday] = 'previous_edition_not_sent'
+            for _ in lines:
+                run.hold('previous_edition_not_sent')
+            continue
+        out['weeks'][monday] = 'read'
+        window = (ny_midnight(start), ny_midnight(start + dt.timedelta(days=7)))
+        saturday = start + dt.timedelta(days=SATURDAY)
+        for sid in sorted(lines):
+            line, kind = lines[sid]
+            due = due_instant(line['due_at'])
+            day = ny_time(due).date().isoformat() if due is not None else None
+            if not (line['channel'] in KEPT_CHANNELS or (line['channel'] in TRIAL_CHANNELS
+                                                         and trial_open(line['channel'], day))):
+                run.hold('channel_not_kept')
+                continue
+            if channel_id_errors(line['channel'], line['buffer_channel_id'], day):
+                run.hold('channel_id_not_pinned', loud=True)
+                continue
+            if kind == 'question':
+                if line['channel'] != QUESTION_CHANNEL or day != saturday.isoformat():
+                    run.hold('question_line_misplaced')
+                    continue
+                if sent_at(saturday) is None:
+                    run.hold('edition_not_sent_yet')
+                    continue
+            outcome = run.slot(line, line, WEEK_APPROVED, window)
+            run.note_release(line, outcome)
+
+
+def edition_sent_at_for(saturday, now, board=None, root=None):
+    """edition.edition_sent_at for one Saturday: part C's record under root, else the Saturday card, read once."""
+    from engine.run import board_tick
+    card = None
+    if board is not None and hasattr(board, 'edition'):
+        try:
+            card = board.edition((saturday - dt.timedelta(days=5)).isoformat())
+        except board_tick.BoardError:
+            card = None
+    return edition_rules.edition_sent_at(saturday, now, card=card, root=root or ROOT)
+
+
 class Unpaged(Exception):
     """Krish's decisions did not page out within the cap: nothing is read as complete."""
 
@@ -1550,7 +1807,8 @@ def autorelease(cc, buffer, now=None, deliver=False, fetch=None, state_root=None
     fetch = fetch or (lambda url: buffer_api.download_sha256(url))
     summary = {'lane': 'L0', 'command': 'autorelease', 'deliver': bool(deliver), 'decisions_read': 0,
                'golives': {'releasable': 0, 'held': {}, 'claimed': 0}, 'derived': {'read': 0, 'weeks': {}},
-               'slots': {}, 'holds': {}, 'mutations': 0, 'loud': [], 'error': None}
+               'week_schedule': {'live': week_schedule_live(), 'presses': 0, 'weeks': {}},
+               'slots': {}, 'holds': {}, 'mutations': 0, 'loud': [], 'next_steps': [], 'error': None}
     run = Run(buffer, now, deliver, fetch, root, clock)
     run.cc = cc  # the voice check asks Control Center (engine/voice.py)
     folder = None
@@ -1593,6 +1851,8 @@ def autorelease(cc, buffer, now=None, deliver=False, fetch=None, state_root=None
                 summary['golives']['claimed'] += int(record_claim(cc, action, now, root, tally))
         # Posts made from a concept he approved in the week's mix plan, read back from Control Center.
         derived_lane(cc, run, decisions, state_root, now, root, summary, proposals, board)
+        # The week's signed set, his one press on the week (built and off until decision 20 is signed).
+        week_schedule_lane(run, decisions, now, summary, board, root)
         stopped = [(item['proposal_id'], latest[item['proposal_id']], by_id[item['proposal_id']])
                    for item in review['holds'] if item['reason'] == 'plan_stopped'
                    and item['proposal_id'] in by_id and item['proposal_id'] in latest]
@@ -1620,7 +1880,7 @@ def autorelease(cc, buffer, now=None, deliver=False, fetch=None, state_root=None
         if folder is not None:
             folder.cleanup()
     summary.update(slots=dict(sorted(run.slots.items())), holds=dict(sorted(run.holds.items())),
-                   mutations=buffer.mutations, loud=sorted(set(run.loud)))
+                   mutations=buffer.mutations, loud=sorted(set(run.loud)), next_steps=list(run.next_steps))
     summary['golives']['held'] = dict(sorted(summary['golives']['held'].items()))
     summary['outcome'] = release_outcome(summary)
     code = 1 if summary['error'] or summary['loud'] else 0

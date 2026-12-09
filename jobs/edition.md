@@ -85,7 +85,8 @@ email to the publication owner, and scheduling that one post after his press. No
 
 One file per edition: `.scratch/edition/<edition_date>/record.json`, never committed. It holds `edition_date`,
 `package_sha256`, `draft_url`, each part's `at` (with its offset) and `outcome`, the scheduled time as the page
-showed it with its zone, that time in New York, and `post_url` once published. Outcome codes: `draft_built`,
+showed it with its zone, that time in New York, and `post_url` and `sent_at` (the send time Substack shows, with
+its offset) once published. Outcome codes: `draft_built`,
 `draft_changed`, `images_pending`, `images_missing`, `branding_not_v5`, `not_ready`, `no_package`, `package_refused`,
 `no_press`, `press_mismatch`, `press_unreadable`, `too_late`, `scheduled`, `schedule_mismatch`, `wrong_audience`,
 `published`, `not_published`, `editor_changed`, `signed_out`, `browser_unavailable`. Every part ends with a final
@@ -248,7 +249,8 @@ holds.
 2. Open the post's public address and the publication's posts list. Check that it is published, dated
    `edition_date`, and that Substack shows it was sent by email to all subscribers (its audience is Everyone and its
    stats show recipients, or the post says it was emailed). Read only: never edit it.
-3. Record `published` with `post_url`, or `not_published` with what the page showed. Do nothing else: never
+3. Record `published` with `post_url` and `sent_at`, the time Substack shows the email went out, with its offset,
+   or `not_published` with what the page showed. Do nothing else: never
    publish now, never resend. The Claude session reads the record, ticks the board, and schedules the Saturday
    Note in Buffer once Krish has signed it. The Monday read (`jobs/subscribers.md`, step 6b) takes its numbers.
 

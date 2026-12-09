@@ -295,6 +295,74 @@ def readiness(edition, now, rebrand_text, lanes, automations, banner_record, pac
             'press': press_line(card_item(item) if item is not None else None, sha)}
 
 
+SENT_OUTCOME = 'published'
+SENT_STATE = 'sent'
+
+
+def _sent_instant(value, edition, now):
+    """value as an instant when it is a dated time on the edition's Saturday in New York, no later than now."""
+    if not isinstance(value, str) or not re.match(r'^\d{4}-\d{2}-\d{2}T', value):
+        return None
+    try:
+        at = instant(value)
+    except (ValueError, TypeError, OverflowError):
+        return None
+    if ny_time(at).date() != edition or (now is not None and at > instant(now)):
+        return None
+    return at
+
+
+def record_sent_at(record, edition, now=None):
+    """The send time part C read back from Substack (jobs/edition.md, "Part C"), or None.
+
+    The record must be this edition's (edition_date), its outcome `published` (part C saw it published and sent by
+    email to all subscribers), its post_url the publication's own page on BANNER_HOST, and its `sent_at` the time
+    Substack showed for the send, with its offset, on that Saturday in New York and no later than now. A record that
+    says anything less is no send: missing evidence is never a pass."""
+    if not isinstance(record, dict) or record.get('edition_date') != edition.isoformat():
+        return None
+    if record.get('outcome') != SENT_OUTCOME:
+        return None
+    page = record.get('post_url')
+    parts = urlsplit(page) if isinstance(page, str) else None
+    if not parts or parts.scheme != 'https' or parts.hostname != BANNER_HOST:
+        return None
+    return _sent_instant(record.get('sent_at'), edition, now)
+
+
+def card_sent_at(item, edition, now=None):
+    """The send time on the Saturday card (content-engine's week item carries the edition-sent gate: the plan Krish
+    approved on 8 Dec 2026, B3), or None. Only a card for this Saturday whose state is `sent` and whose sent_at is a
+    time on that Saturday counts; any other state, or none, is no send."""
+    item = card_item(item) if item is not None else None
+    if not isinstance(item, dict) or item.get('state') != SENT_STATE:
+        return None
+    for key in ('edition_date', 'date'):
+        if key in item and item[key] != edition.isoformat():
+            return None
+    return _sent_instant(item.get('sent_at'), edition, now)
+
+
+def edition_sent_at(edition, now=None, record=None, card=None, root=ROOT):
+    """When Brain Food for this Saturday went out by email, read back, as an instant; None when it did not, or when
+    nothing says it did.
+
+    Sources, first that answers: the part C read-back record (record, else .scratch/edition/<date>/record.json
+    under root), then the Saturday card read (card, a read of GET /api/board/<Monday>/edition). Autorelease reads it
+    (engine/run/autorelease.py week_schedule_lane): the week's signed set holds while the previous Saturday did not
+    send, and the Saturday Note line releases only once that day's edition has sent. Reads only; never writes."""
+    if isinstance(edition, str):
+        try:
+            edition = dt.date.fromisoformat(edition)
+        except ValueError:
+            return None
+    if not isinstance(edition, dt.date) or edition.weekday() != 5:
+        return None
+    if record is None:
+        record, _ = _read_json(Path(root) / SCRATCH / edition.isoformat() / 'record.json')
+    return record_sent_at(record, edition, now) or card_sent_at(card, edition, now)
+
+
 def render(report):
     lines = ['Brain Food readiness for Saturday ' + report['edition_date'] + ': ' + str(report['ready'])
              + ' of ' + str(report['of'])]
