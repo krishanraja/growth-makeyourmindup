@@ -65,6 +65,10 @@
             "type": "string",
             "minLength": 1
           },
+          "evidence_post_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
           "verified_operations": {
             "type": "array",
             "items": {

@@ -8,6 +8,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -72,6 +73,24 @@ class ReleaseTests(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def photo_route_verified(self):
+        """The real route records, with TikTok's photo carousel as it stood when verified on 26 Oct 2026. It is held
+        since 9 Dec 2026 after Buffer's spam flags (social/tools/buffer.json), and these tests need a verified route."""
+        patch.stopall()
+        root = self.dir / 'records'
+        for name in ('social', 'docs'):
+            shutil.copytree(ROOT / name, root / name)
+        path = root / 'social' / 'tools' / 'buffer.json'
+        record = json.loads(path.read_text(encoding='utf-8'))
+        for cap in record['capabilities']:
+            if (cap['channel'], cap['format']) == ('tiktok', 'carousel'):
+                for key in ('held_since', 'failure', 'recheck_when', 'alternative'):
+                    cap.pop(key)
+                cap.update(status='verified', verified_at='2026-10-26', verified_operations=['draft', 'publish'])
+        path.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+        real = release.route
+        patch.object(release, 'route', lambda *a, **k: real(*a, root=root, **k)).start()
 
     def paths(self, spec=None):
         spec = spec or self.spec
@@ -483,7 +502,7 @@ class ReleaseTests(unittest.TestCase):
     def test_unchecked_route_releases_only_its_capability_check(self):
         # docs/PUBLISHING-AUTHORITY.md, 28 Oct 2026: "Each route's first real post is a capability
         # check he approves on that Monday; until a route has passed it, the route holds."
-        patch.stopall()  # the real route records
+        self.photo_route_verified()  # the real route records, TikTok's photo carousel as verified
         spec, decision = copy.deepcopy(self.spec), copy.deepcopy(self.decision)
         for sid, due in (('notes-1', '2026-11-04T08:30:00-05:00'), ('threads-1', '2026-11-02T09:00:00-05:00'),
                          ('tiktok-photo-1', '2026-11-05T19:00:00-05:00')):
@@ -550,7 +569,7 @@ class ReleaseTests(unittest.TestCase):
     def test_capability_check_holds_its_route_across_runs(self):
         # "until a route has passed it, the route holds": a check another run released, and not yet
         # recorded as passed, holds this run's route too, instead of becoming a second check.
-        patch.stopall()  # the real route records
+        self.photo_route_verified()  # the real route records, TikTok's photo carousel as verified
         other = [{'run_id': 'synthetic:2026-W44:week', 'slot_id': 'notes-9', 'channel': 'substack-notes',
                   'format': 'note', 'planned_at': '2026-10-30T09:00:00-05:00'}]
         result = release.release_plan(self.spec, self.decision, None, self.paths(), self.channels, NOW,

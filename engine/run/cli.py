@@ -13,7 +13,8 @@ ROUTES = {'new': 'spec', 'drafts': 'spec', 'lint': 'spec', 'status': 'spec', 'se
           'dispatch-check': 'backup', 'calendar': 'calendar',
           'handoff': 'handoff', 'maker': 'maker',
           'board': 'board_tick', 'paid': 'paid_audit',
-          'discoverability': 'discoverability', 'edition': 'edition'}
+          'discoverability': 'discoverability', 'edition': 'edition',
+          'capabilities': 'capability_refresh'}
 
 
 def main(argv=None):

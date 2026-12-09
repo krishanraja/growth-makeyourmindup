@@ -9,6 +9,8 @@ name: measure
 # nothing: this repository is public, so its log carries only counts of
 # verdicts, codes, digests and the cost line. Without BUFFER_API_KEY it still
 # measures the GA4 part and says "Buffer not configured".
+# The capabilities job beside it rebuilds social/tools/buffer.json from Buffer's sent history, and is the
+# only job here that may write: it commits that one file, and only once Krish signs decision 20.
 on:
   schedule:
     - cron: '11 7,13,19 * * *'
@@ -58,3 +60,44 @@ jobs:
             echo "Buffer not configured: measuring the GA4 part only"
           fi
           python growth.py run measure auto --deliver
+
+  # The Buffer capability record, rebuilt from Buffer's own sent history (engine/run/capability_refresh.py; the
+  # ManyChat and Buffer plan Krish approved on 8 Dec 2026, B4): a route with a sent post in the last 14 days is
+  # verified with that post's id and date, a route with a spam flag in them is held, and a held route stays held.
+  # Read-only on Buffer. Built and off: until Krish signs decision 20 (engine/buffer_channels.py
+  # DECISION_20_SIGNED) it rewrites nothing, so this job commits nothing; signed, it commits
+  # social/tools/buffer.json and no other file. Its log carries counts and codes only, never a post id.
+  capabilities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+    steps:
+      # The checkout keeps its token: the last step pushes the capability record to main, and nothing else.
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Refresh the Buffer capability record from sent history
+        run: python growth.py run capabilities --write
+      - name: Commit the capability record to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add social/tools/buffer.json
+          if git diff --cached --quiet; then
+            echo "capabilities: nothing new to commit"
+            exit 0
+          fi
+          git commit -q -m "capabilities: the Buffer capability record from Buffer's sent history"
+          for attempt in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then
+              echo "capabilities: committed"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "capabilities: push_failed"
+          exit 1
