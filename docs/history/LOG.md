@@ -4,6 +4,18 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-08
+
+Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
+
+From "What changed recently":
+
+- 2026-11-16 Comment drafts now follow krish-voice humour.md and comment-evidence.md (Krish, 16 Nov: "They're too pristine, not sharp enough, and not rough and human enough."). Krish asked for an aggressive 7-day push (16 Nov): the analysis first, then a comment campaign approved in batches in Codex, and a boost test on the top performers, each boost on his Yes.
+
+From "Where it is right now":
+
+- The Sunday learn now counts every sent post by kind (mix post, piece post, off-day post, unjoined) and tallies every post's subscriber verdict by channel; the mix still moves only on lane verdicts. The board read stays absent until learn.yml carries GROWTH_WRITEBACK_TOKEN, so the kinds are not working yet. The README says what this engine gives Krish, and ENGINE-BOUNDARY.md names lists/mix-learn and the dated what-works review as the performance hand-back (F91 is partial: content-engine's cycle.json row s0-growth-reviews still reads the name-sorted latest file in docs/reviews). The AGENTS.md go-live wording (F20, F41) is held for Krish, because AGENTS.md is this repository's house rules; the proposed wording keeps the exact words for sends: "gather everything up to go-live: the finished assets and captions content-engine handed over (posted word for word), the exact words of any send, and the amount". (2026-11-29)
+
 ## 2026-12-06
 
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
