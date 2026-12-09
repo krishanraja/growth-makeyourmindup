@@ -216,7 +216,7 @@ def edition_url(edition_date, place, target=None, root=intensity.ROOT):
         port = parts.port
     except ValueError:
         raise ValueError('the piece address is not a URL: ' + str(target)) from None
-    if (parts.scheme != 'https' or (parts.hostname or '').lower() != host or parts.username or parts.password
+    if (parts.scheme != 'https' or not intensity.same_host(parts.hostname, host) or parts.username or parts.password
             or port is not None or not parts.path.strip('/')):
         raise ValueError('a piece link goes to the piece\'s own https address on ' + host + ', not ' + str(target))
     query = parse_qsl(parts.query, keep_blank_values=True)
@@ -294,16 +294,16 @@ def dm_subscribe_url(channel, src, content, root=intensity.ROOT):
 
 
 def dm_article_url(article, channel, src, root=intensity.ROOT):
-    """The piece's own https address on the publication's counted host, with from and src added after any query it
-    has, so the cover counter counts the visit by the DM. ValueError for another host, credentials, a port, no path,
-    or an address that already carries from, src or a utm_ tag."""
+    """The piece's own https address on the publication's counted host (bare or www, intensity.COUNTED_HOSTS), with
+    from and src added after any query it has, so the cover counter counts the visit by the DM. ValueError for another
+    host, credentials, a port, no path, or an address that already carries from, src or a utm_ tag."""
     host = urlsplit(intensity.bounds(root)['conversion']['subscribe_url']).hostname
     try:
         parts = urlsplit(str(article))
         port = parts.port
     except ValueError:
         raise ValueError('the piece address is not a URL: ' + str(article)) from None
-    if (parts.scheme != 'https' or (parts.hostname or '').lower() != host or parts.username or parts.password
+    if (parts.scheme != 'https' or not intensity.same_host(parts.hostname, host) or parts.username or parts.password
             or port is not None or not parts.path.strip('/') or parts.path.startswith('/go/')):
         raise ValueError('the article link is the piece\'s own https address on ' + host + ', not ' + str(article))
     query = parse_qsl(parts.query, keep_blank_values=True)

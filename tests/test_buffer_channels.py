@@ -20,13 +20,13 @@ class ShippedOff(unittest.TestCase):
     def test_decision_20_is_unsigned_and_freezes_nothing(self):
         # Signing is one reviewed change: this test changes in the same commit as the date.
         self.assertIsNone(bc.DECISION_20_SIGNED)
-        self.assertEqual(bc.FROZEN_CHANNELS, frozenset())
         self.assertEqual(bc.frozen_channels(), frozenset())
 
     def test_every_pinned_channel_is_still_accepted_on_any_day(self):
         for day in (IN_TRIAL, AFTER, '2027-06-01'):
             for channel, cid in bc.BUFFER_CHANNEL_ID.items():
-                self.assertEqual(bc.channel_id_errors(channel, cid, day), [], (channel, day))
+                self.assertEqual(bc.write_errors(channel, cid, day), [], (channel, day))
+                self.assertEqual(bc.channel_id_errors(channel, cid), [], channel)
                 self.assertEqual(bc.decision_20_errors(channel, day), [], (channel, day))
 
     def test_the_report_is_what_it_was_before(self):
@@ -55,39 +55,60 @@ class Signed(unittest.TestCase):
         self.assertEqual(bc.frozen_channels(), {'x', 'threads', 'tiktok'})
         for channel in ('x', 'threads', 'tiktok'):
             cid = bc.BUFFER_CHANNEL_ID[channel]
-            [error] = bc.channel_id_errors(channel, cid, IN_TRIAL)
+            [error] = bc.write_errors(channel, cid, IN_TRIAL)
             self.assertIn('frozen by decision 20', error)
             self.assertIn(cid, error)
 
     def test_a_frozen_id_is_refused_under_any_channel_name(self):
-        [error] = bc.channel_id_errors('instagram', bc.BUFFER_CHANNEL_ID['x'], IN_TRIAL)
+        [error] = bc.write_errors('instagram', bc.BUFFER_CHANNEL_ID['x'], IN_TRIAL)
         self.assertIn('x is frozen by decision 20', error)
 
     def test_kept_channels_post_on_any_day(self):
         for channel in bc.KEPT_CHANNELS:
             for day in (IN_TRIAL, AFTER, '2027-06-01'):
-                self.assertEqual(bc.channel_id_errors(channel, bc.BUFFER_CHANNEL_ID[channel], day), [])
+                self.assertEqual(bc.write_errors(channel, bc.BUFFER_CHANNEL_ID[channel], day), [])
 
     def test_the_trial_is_open_to_its_last_day_and_refused_after(self):
         cid = bc.BUFFER_CHANNEL_ID['facebook']
         for day in (IN_TRIAL, LAST_DAY):
             self.assertTrue(bc.trial_open('facebook', day))
-            self.assertEqual(bc.channel_id_errors('facebook', cid, day), [], day)
+            self.assertEqual(bc.write_errors('facebook', cid, day), [], day)
         self.assertFalse(bc.trial_open('facebook', AFTER))
-        [error] = bc.channel_id_errors('facebook', cid, AFTER)
+        [error] = bc.write_errors('facebook', cid, AFTER)
         self.assertIn('trial ended on 2026-12-27', error)
         self.assertIn('unless Krish extends it', error)
 
     def test_an_extended_trial_is_open_again(self):
         with mock.patch.dict(bc.TRIAL_CHANNELS, {'facebook': '2027-01-10'}):
-            self.assertEqual(bc.channel_id_errors('facebook', bc.BUFFER_CHANNEL_ID['facebook'], AFTER), [])
+            self.assertEqual(bc.write_errors('facebook', bc.BUFFER_CHANNEL_ID['facebook'], AFTER), [])
 
     def test_the_other_refusals_still_come_first(self):
         # A handed-off or another venture's id is refused for what it is, signed or not.
         linkedin = next(iter(bc.HANDED_OFF_CHANNELS))
-        self.assertIn("growth-mindmake's", bc.channel_id_errors('x', linkedin, IN_TRIAL)[0])
+        self.assertIn("growth-mindmake's", bc.write_errors('x', linkedin, IN_TRIAL)[0])
         denied = next(iter(bc.DENIED_CHANNELS))
-        self.assertIn("another venture's", bc.channel_id_errors('youtube', denied, IN_TRIAL)[0])
+        self.assertIn("another venture's", bc.write_errors('youtube', denied, IN_TRIAL)[0])
+
+    def test_reading_a_frozen_channel_is_never_refused(self):
+        # Decision 20 stops writes only: the measure and learn jobs, the ledger and the pre-send check pin by id.
+        for channel, cid in bc.BUFFER_CHANNEL_ID.items():
+            self.assertEqual(bc.channel_id_errors(channel, cid), [], channel)
+        self.assertEqual(bc.read_channel(bc.BUFFER_CHANNEL_ID['x']), 'x')
+
+    def test_release_resolves_a_frozen_channel_for_reading_and_refuses_it_for_writing(self):
+        from engine.run.release import BUFFER_NAME, CHANNELS, resolve_channel
+        listed = [{'id': bc.BUFFER_CHANNEL_ID['x'], 'name': BUFFER_NAME['x'], 'service': CHANNELS['x'][0],
+                   'isDisconnected': False, 'isLocked': False}]
+        self.assertEqual(resolve_channel({'channel': 'x'}, listed)['id'], bc.BUFFER_CHANNEL_ID['x'])
+        with self.assertRaisesRegex(ValueError, 'frozen by decision 20'):
+            resolve_channel({'channel': 'x', 'due_at': '2026-12-20T15:00:00Z'}, listed, for_write=True)
+
+    def test_a_write_is_judged_on_the_day_it_goes_out(self):
+        from engine.run.release import slot_day
+        self.assertEqual(slot_day({'due_at': '2026-12-28T15:00:00Z'}), AFTER)
+        self.assertIsNone(slot_day({'due_at': None}))
+        self.assertTrue(bc.write_errors('facebook', bc.BUFFER_CHANNEL_ID['facebook'],
+                                        slot_day({'due_at': '2026-12-28T15:00:00Z'})))
 
     def test_control_center_is_told_the_kept_and_open_trial_channels(self):
         frozen_ids = {bc.BUFFER_CHANNEL_ID[c] for c in bc.PROPOSED_FROZEN}

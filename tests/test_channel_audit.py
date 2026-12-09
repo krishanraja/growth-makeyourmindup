@@ -197,6 +197,33 @@ class ChannelAuditTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 repair_plan(bad, NOW)
 
+    def test_the_audit_accepts_every_profile_link_the_route_builds(self):
+        # Defect 3 of the 8 Dec review: the audit and route.profile_url read one source (intensity.json conversion).
+        from engine import route
+        from test_subscribe_route_spec import live_root
+        c = fixture()
+        c.update(surface='profile', field='link', before='https://old.example', link_purpose='align_subscription')
+        c['evidence']['excerpt'] = c['before']
+
+        def plan(url):
+            change = copy.deepcopy(c)
+            change['after'] = url
+            change['destination'] = {'method': 'browser', 'url': url, 'requested_url': url, 'observed_at': NOW,
+                                     'excerpt': 'Subscribe', 'usable': True, 'purpose_match': True}
+            return repair_plan(change, NOW)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = live_root(tmp)
+            for channel in ('instagram', 'tiktok'):
+                for built in (route.profile_url(channel), route.profile_url(channel, root)):
+                    self.assertEqual(plan(built)['disposition'], 'autonomous', built)
+        for host in ('makeyourmindup.ai', 'www.makeyourmindup.ai'):
+            self.assertEqual(plan('https://' + host + '/go/subscribe?from=ig&src=bio')['disposition'], 'autonomous')
+        # The bios' proposed question card is not a subscribe page until Krish picks it.
+        for url in ('https://www.makeyourmindup.ai/q?from=ig', 'https://makeyourmindup.ai/go/other?from=ig'):
+            with self.assertRaises(ValueError):
+                plan(url)
+
     def test_baseline_new_posts_pins_attention_and_unknown_dates(self):
         self.assertTrue(in_scope({'surface': 'profile'}, now=NOW))
         self.assertTrue(in_scope({'published_at': '2026-10-01T00:00:00Z'}, now=NOW))

@@ -756,7 +756,10 @@ class Maker:
                                                root=self.root)
         except BufferAuthError:
             raise
-        except BufferError:
+        except BufferError as error:
+            if error.code == subscribe_gate.HOLD:
+                # The gate refused the exact call before any request: say so, never 'not saved'.
+                raise Held(subscribe_gate.HOLD, loud=True) from None
             raise Held('draft_not_saved', loud=True) from None
         self.tally.count('drafts_saved')
         if not is_draft(created):

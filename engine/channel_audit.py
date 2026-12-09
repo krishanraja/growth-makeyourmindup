@@ -8,6 +8,7 @@ import hashlib
 import json
 from urllib.parse import urlsplit
 
+from engine import intensity
 from engine.copy_lint import copy_lint_errors
 from engine.core import canonical, http_url, identity, instant
 
@@ -153,8 +154,15 @@ def repair_plan(change, now=None):
         require(destination.get('purpose_match') is True, 'destination must match the CTA')
         if surface == 'profile':
             require(change.get('link_purpose') in ('repair_broken', 'align_subscription'), 'profile link authority is limited')
-            require(urlsplit(change['after']).hostname == 'home.makeyourmindup.ai', 'subscription destination must be owned')
-            require(urlsplit(change['after']).path.rstrip('/') == '/subscribe', 'profile alignment must use the verified subscription route')
+            # One source for the subscribe page: intensity.json conversion, which route.profile_url builds from
+            # (the legacy page, or the counted /go exit on either counted host). Any other page, the bios' proposed
+            # question card included, is refused until Krish picks it and it is added there.
+            try:
+                page = intensity.page_of(change['after'])
+            except (OSError, ValueError, KeyError):
+                page = None
+            require(page is not None, 'profile alignment must use the verified subscription route '
+                    '(intensity.json conversion subscribe_url or legacy_subscribe_url)')
     return {**result, 'disposition': 'autonomous', 'reason': change['reason']}
 
 

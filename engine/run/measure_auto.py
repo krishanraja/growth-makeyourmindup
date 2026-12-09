@@ -45,7 +45,7 @@ import sys
 from .. import divergent, engine_state, intensity, meter
 from ..cc_loop import (STATE_DIR, count, WEB_ANALYTICS_FILE, keep_subscribers, keep_web_analytics, revision, run, summary,
                        web_analytics_activity, web_analytics_block, web_analytics_summary)
-from ..control_center import SLUG, build_report, iso, objective
+from ..control_center import SLUG, STATE_MAX, build_report, iso, objective
 from ..core import instant, ny_time, read_json, today, write_json
 from . import buffer_reads, outcome, reconcile, source_clock
 from .ga4 import days_covered, directive_rows, join_directive, load_config, post_window
@@ -305,7 +305,9 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
     """The report and its work error. posts_read is buffer_reads.sent_posts output, or a {'note'} or {'error'}.
 
     counter is (the cover counter block or None, why unknown), as measure.counter_block reads it; None reads as not
-    served. keep, a dict, receives the keyword ledger under 'ledger' for the caller to write locally."""
+    served. keep, a dict, receives the keyword ledger under 'ledger' for the caller to write locally, and the keyword
+    posts waiting to be armed under 'arm_steps': they go first in the report's next_steps (1.20.0), or, with no
+    state to carry them, in one hold, so the step reaches Krish through Control Center and never the public log."""
     activity, holds, work_error = [], [], None
     if directive_pulled:
         activity.append({'line': "Pulled today's directive before reading any source"})
@@ -381,6 +383,7 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
     if hold:
         holds.append(hold)
     activity.append({'line': web_analytics_activity(web_analytics_summary(block))})
+    keep = keep if keep is not None else {}
     lines, hold = keyword_part(posts_read, counter, block, config, now, root, keep, len(activity))
     activity += [{'line': line} for line in lines]
     if hold:
@@ -407,7 +410,16 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
                           + ' days and no GA4 rows joined')
     activity.append({'line': outcome.line(row)})
     # 1.20.0: the engine's state rides on this report too (engine/engine_state.py), so the newest live report
-    # always carries it; acks are the runner's and the workspace jobs'.
+    # always carries it; acks are the runner's and the workspace jobs'. A keyword post waiting to be armed goes first
+    # among its next steps: that is how the step reaches Krish, never the public log (measure.arm_steps).
+    steps = keep.get('arm_steps')
+    if steps and state is not None:
+        seen = {step['line'] for step in steps}
+        state = dict(state, next_steps=(steps + [step for step in state.get('next_steps') or []
+                                                 if step['line'] not in seen])[:STATE_MAX['next_steps']])
+    elif steps:
+        holds.append({'reason': 'A keyword post waits for Krish to arm in ManyChat',
+                      'detail': '; '.join(step['line'] for step in steps)[:900]})
     report = build_report(run_id(now), mode, now, revision(root), now, status, objectives, activity, [], [], holds,
                           post_metrics=post_metrics(posts, now) or None, state=state)
     return report, work_error, counts
@@ -435,6 +447,7 @@ def keyword_part(posts_read, counter, block, config, now, root, keep, used):
                                     block, now, config)
     if keep is not None:
         keep['ledger'] = ledger
+        keep['arm_steps'] = measure.arm_steps(posts_read.get('posts') or [], rows, root)
     room = MAX_ACTIVITY - used - TAIL_LINES  # never past the report's 40 lines, whatever came before
     return (lines + measure.ledger_lines(ledger, room - len(lines)))[:max(0, room)], None
 

@@ -29,6 +29,9 @@ POST_TAGS = ('from', 'src', 'utm_content')
 PROFILE_TAGS = ('from', 'src')
 # src as the cover counter takes it (makeyourmindup apps/cover/lib/tally.ts SRC): anything else is counted as none.
 SRC = re.compile(r'^[a-z0-9][a-z0-9-]{0,31}$')
+# The hosts a counted link is credited on (specs/subscribe-route.json hosts): the bare host the page is built on, and
+# www, the cover's canonical host (makeyourmindup apps/cover/content/config.json siteUrl).
+COUNTED_HOSTS = ('makeyourmindup.ai', 'www.makeyourmindup.ai')
 # The legacy route on the publication's own host (the spec's legacy block): the four tags GA4 credits a link by, and
 # the two the approved profile links carry. Still credited, so a post drafted with one is never held for it.
 LEGACY_POST_TAGS = ('utm_source', 'utm_medium', 'utm_campaign', 'utm_content')
@@ -176,9 +179,15 @@ def subscribe_required(urgency=None, root=ROOT):
 URL_IN_TEXT = re.compile(r'https?://[^\s<>"]+')
 
 
+def same_host(host, page_host):
+    """Whether host is page_host, counting either counted host as the other (COUNTED_HOSTS)."""
+    host = (host or '').lower()
+    return host == page_host or (page_host in COUNTED_HOSTS and host in COUNTED_HOSTS)
+
+
 def _same_page(url, page):
     a, b = urlsplit(url), urlsplit(page)
-    return (a.hostname or '').lower() == b.hostname and a.path.rstrip('/') == b.path.rstrip('/')
+    return same_host(a.hostname, b.hostname) and a.path.rstrip('/') == b.path.rstrip('/')
 
 
 def page_of(url, root=ROOT):
@@ -240,6 +249,6 @@ def subscribe_errors(cta, channel, words, link_placement=None, urgency=None, roo
         if channel not in conversion['profile_link_channels']:
             return [str(channel) + ' can carry the link itself; profile_link is only for '
                     + ', '.join(conversion['profile_link_channels'])]
-        if not re.search(r'\b(?:link in (?:my |the )?(?:bio|profile)|profile link|subscribe)\b', words or '', re.I):
+        if not re.search(r'\b(?:link in (?:my |the |our )?(?:bio|profile)|profile link|subscribe)\b', words or '', re.I):
             return ['a profile_link subscribe route needs the words to point to the profile link']
     return []

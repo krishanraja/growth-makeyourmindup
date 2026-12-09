@@ -51,7 +51,7 @@ CHECKED_FROM = '2026-11-13T00:00:00+00:00'
 # route only on a post sent before this; from then on GA4 can never credit it, so it is alarmed as a missing route.
 UNTRACKED_FROM = '2026-11-14T00:00:00+00:00'
 WINDOW = dt.timedelta(days=7)
-PROFILE = re.compile(r'\b(?:link in (?:my |the )?(?:bio|profile)|profile link|subscribe)\b', re.I)
+PROFILE = re.compile(r'\b(?:link in (?:my |the |our )?(?:bio|profile)|profile link|subscribe)\b', re.I)
 
 
 def route_of(post, root=intensity.ROOT):

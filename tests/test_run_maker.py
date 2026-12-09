@@ -35,7 +35,7 @@ except ImportError:  # run as tests.test_run_maker
     from tests.test_mix import WEEK, inventory_of
     from tests.test_concept_release import BoardStandIn
 
-from engine import concepts, mix, route
+from engine import concepts, mix, route, subscribe_gate
 from engine import buffer_channels
 from engine.buffer_channels import BUFFER_CHANNEL_ID
 from engine.control_center import ProtocolError
@@ -411,6 +411,17 @@ class MakerTests(unittest.TestCase):
         summary, code = self.make()
         self.assertEqual((code, outcomes(summary)), (0, {'already_made': 4}), summary)
         self.assertEqual((len(self.buf.posts), len(self.cc.reports)), before)
+
+    def test_the_subscribe_gate_refusal_keeps_its_own_code(self):
+        # Defect 8 of the 8 Dec review: a create_draft the gate refused is subscribe_route_missing, never draft_not_saved.
+        self.approved(routed=True)
+        refused = buffer_api.BufferError(subscribe_gate.HOLD)
+        with mock.patch.object(buffer_drafts.DraftBuffer, 'create_draft', side_effect=refused):
+            summary, code = self.make()
+        self.assertEqual(code, 1, summary)
+        self.assertIn(subscribe_gate.HOLD, summary['loud'])
+        self.assertNotIn('draft_not_saved', summary['loud'])
+        self.assertEqual(self.creates(), [])
 
     def test_a_draft_saved_but_never_handed_off_is_adopted_on_the_next_run_never_made_twice(self):
         # Review finding 2: a handoff that fails stops the run at once, and the next run adopts the draft it

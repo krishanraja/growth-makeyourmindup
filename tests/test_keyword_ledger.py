@@ -289,6 +289,39 @@ class MeasureJobTests(unittest.TestCase):
         log = '\n'.join(out)
         self.assertNotIn('opened Brain Food', log)  # the figures go to the report and the ignored file only
 
+    def test_a_keyword_post_to_arm_reaches_krish_through_the_report(self):
+        # Defect 4 of the 8 Dec review: the step reaches Control Center (first in next_steps, 1.20.0), never only a log.
+        import datetime as dt
+        from engine.core import instant
+        caption = ('TEST FIXTURE ONLY. A synthetic reel.\nWant the three things to do about this tomorrow? Comment BRIEF '
+                   "and we\u2019ll send them to you.")
+        sent = {'post_id': 'f00000000000000000000009', 'channel': 'instagram', 'sent_at': instant(NOW) - dt.timedelta(
+            hours=5), 'external_link': None, 'caption': caption, 'words': caption, 'metrics': None}
+        other = dict(sent, post_id='f0000000000000000000000a', caption='TEST FIXTURE ONLY. No keyword.')
+        already = dict(sent, post_id=POST_ID)  # a row of armed_posts already: no step
+        tmp = root_with([armed()])
+        self.addCleanup(shutil.rmtree, tmp)
+        steps = measure.arm_steps([sent, other, already], measure.armed_posts(tmp), tmp)
+        self.assertEqual(steps, [{'line': 'Arm BRIEF on the Instagram post Buffer sent Fri 18 Dec 08:00 New York',
+                                  'waits_on': 'krish', 'when': '2026-12-18'}])
+        linked = dict(sent, external_link='https://www.instagram.com/reel/SynthReel01/')
+        self.assertEqual(measure.arm_steps([linked], [], tmp)[0]['line'],
+                         'Arm BRIEF on Instagram post SynthReel01 (sent Fri 18 Dec 08:00 New York)')
+        posts_read = {'listed': True, 'posts': [sent, other], 'imported': 0, 'get_post_reads': 0}
+        state = {'priorities': [], 'obsessions': [], 'instruction_acks': [],
+                 'next_steps': [{'line': 'An older step', 'waits_on': 'engine', 'when': None}]}
+        report, error, _ = measure_auto.build(posts_read, None, NOW, tmp, 'synthetic', None, True, state,
+                                              measure.counter_block(counter(ROWS)), {})
+        self.assertIsNone(error)
+        validate_report(report)
+        self.assertEqual([s['line'] for s in report['next_steps']],
+                         ['Arm BRIEF on the Instagram post Buffer sent Fri 18 Dec 08:00 New York', 'An older step'])
+        self.assertNotIn('f00000000000000000000009', json.dumps(report['next_steps']))  # never a Buffer id in a line
+        # With no state to ride on, it is a hold on his list.
+        report, _, _ = measure_auto.build(posts_read, None, NOW, tmp, 'synthetic', None, False, None, None, None)
+        validate_report(report)
+        self.assertIn('A keyword post waits for Krish to arm in ManyChat', [h['reason'] for h in report['holds']])
+
     def test_the_experiment_names_its_measures(self):
         [exp] = [e for e in read_json(ROOT / 'experiments.json')['experiments'] if e['experiment_id'] == 'keyword-dm']
         self.assertEqual(exp['subscriber_source'], 'from=ig src=dmb-*')

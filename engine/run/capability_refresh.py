@@ -6,10 +6,10 @@ It went stale: routes that post every week still said "unverified" (the ManyChat
 on 8 Dec 2026, B4). This reads what Buffer itself sent and errored in the last 14 days and proposes each route's
 status by three rules:
 
-- a route with a sent post in the last 14 days is verified, with that post's id and New York date (the newest
-  one; a verified route's date moves only once it is FRESH_DAYS old, so a route that posts daily is rewritten
+- a route with a sent post in the last 14 days is verified, with that post's New York date and a short sha256 of
+  its id (evidence_post_sha256; the newest one; a verified route's date moves only once it is FRESH_DAYS old, so a route that posts daily is rewritten
   every few days, not three times a day);
-- a route with a spam flag in the last 14 days is held, with the flags' dates and ids, whatever it sent;
+- a route with a spam flag in the last 14 days is held, with the flags' dates and count, whatever it sent;
 - a held route stays held: only Krish lifts a hold, under its recheck_when (engine/social.py route).
 
 Nothing else moves. A route Buffer shows no activity on keeps its record (engine/social.py route already holds a
@@ -24,13 +24,16 @@ not. Signed, --write rewrites social/tools/buffer.json, checks it with engine/so
 file back if the check fails; measure.yml's capabilities job then commits that one file.
 
 Read-only on Buffer: two listings (sent and errored posts), no write. The log carries counts and codes only, never
-a post id, a word or a URL. --history reads a JSON file {"sent": [...], "errored": [...]} of Buffer posts instead
+a post id, a word or a URL, and so does the record, which is public: a post is kept only as the first 16 hex
+characters of the sha256 of its id (post_ref), which Control Center or a private read can match and the public
+cannot reverse into a post. --history reads a JSON file {"sent": [...], "errored": [...]} of Buffer posts instead
 of Buffer (synthetic fixtures and offline checks).
 """
 import argparse
 import copy
 import datetime as dt
 import json
+import hashlib
 from pathlib import Path
 import re
 import sys
@@ -126,6 +129,12 @@ def _error_text(post):
     return ' '.join(out)
 
 
+def reasonless(errored):
+    """How many errored posts carry no reason at all (no ERROR_KEYS field): for each, whether it was flagged as spam
+    is unknown, never a no. On live reads today that is every one (POST_FIELDS selects no error field)."""
+    return sum(1 for post in errored if isinstance(post, dict) and not any(k in post for k in ERROR_KEYS))
+
+
 def spam_flagged(post):
     """True when an errored post's own reason names spam."""
     return post.get('status') == 'error' and bool(SPAM.search(_error_text(post)))
@@ -188,6 +197,11 @@ def _operations(existing):
     return [op for op in OPERATIONS if op in have]
 
 
+def post_ref(post_id):
+    """A post as the public record keeps it: the first 16 hex characters of the sha256 of its Buffer id."""
+    return hashlib.sha256(str(post_id).encode('utf-8')).hexdigest()[:16]
+
+
 def refresh(record, routes, now, days=WINDOW_DAYS):
     """(new record, {code: count}, [(channel, format, code)]). Pure: record is not changed."""
     out = copy.deepcopy(record)
@@ -204,7 +218,7 @@ def refresh(record, routes, now, days=WINDOW_DAYS):
                 counts['held_kept'] += 1
                 continue
             dates = sorted({today(when) for _, when in seen['spam']})
-            ids = [pid for pid, _ in seen['spam']]
+            ids = [pid for pid, _ in seen['spam']]  # counted only: the record is public
             cap.update({
                 'status': 'held',
                 'held_since': day,
@@ -212,9 +226,9 @@ def refresh(record, routes, now, days=WINDOW_DAYS):
                             'route in the ' + str(days) + ' days to ' + day + ', on ' + ', '.join(dates) + '.'),
                 'recheck_when': RECHECK,
                 'evidence_ref': ('Buffer errored posts read by the capability refresh on ' + day + ': '
-                                 + ', '.join(ids) + '.'),
+                                 + str(len(ids)) + ' flagged as spam, on ' + ', '.join(dates) + '.'),
             })
-            cap.pop('evidence_post_id', None)
+            cap.pop('evidence_post_sha256', None)
             counts['held'] += 1
             changed.append(key + ('held',))
         elif seen and seen['sent'] and cap['status'] == 'held':
@@ -223,14 +237,14 @@ def refresh(record, routes, now, days=WINDOW_DAYS):
             pid, when = seen['sent']
             sent_day = today(when)
             current = cap.get('verified_at')
-            if (cap['status'] == 'verified' and current and cap.get('evidence_post_id')
+            if (cap['status'] == 'verified' and current and cap.get('evidence_post_sha256')
                     and (dt.date.fromisoformat(sent_day) - dt.date.fromisoformat(current)).days < FRESH_DAYS):
                 counts['unchanged'] += 1
                 continue
-            cap.update({'status': 'verified', 'verified_at': sent_day, 'evidence_post_id': pid,
+            cap.update({'status': 'verified', 'verified_at': sent_day, 'evidence_post_sha256': post_ref(pid),
                         'verified_operations': _operations(cap.get('verified_operations')),
-                        'evidence_ref': ('Buffer sent history: post ' + pid + ' sent ' + sent_day
-                                         + ' (capability refresh of ' + day + ').')})
+                        'evidence_ref': ('Buffer sent history: a post sent ' + sent_day + ', post_ref '
+                                         + post_ref(pid) + ' (capability refresh of ' + day + ').')})
             counts['verified'] += 1
             changed.append(key + ('verified',))
         else:
@@ -281,6 +295,10 @@ def main(argv=None, buffer=None, out=print, root=ROOT, environ=None):
     routes, place = history(sent, errored, now)
     proposed, counts, changed = refresh(record, routes, now)
     out(_line((len(sent), len(errored)), counts, place))
+    unread = reasonless(errored)
+    if unread:
+        out('capabilities: spam unknown on ' + str(unread) + ' errored post' + ('' if unread == 1 else 's')
+            + ': Buffer gave no reason, so no route was held for spam on them')
     write_json(root / SCRATCH_FILE, proposed)
     if not changed:
         out('capabilities: nothing to change in ' + TOOL_FILE.as_posix())

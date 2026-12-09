@@ -210,6 +210,7 @@ def sent_posts(client, since, now=None):
         history += int(handed)
         posts.append({'post_id': pid, 'channel': cid, 'service': CHANNELS[cid][0], 'sent_at': sent_at,
                       'due_at': post.get('dueAt'), 'external_link': post.get('externalLink'), 'words': _words(post),
+                      'caption': post.get('text') if isinstance(post.get('text'), str) else '',
                       'thread_count': _thread_count(post),
                       'metrics': metric_values(metrics) if metrics is not None else None})
     return {'posts': posts, 'missing': missing, 'held': held, 'imported': imported, 'get_post_reads': reads,

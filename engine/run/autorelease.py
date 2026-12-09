@@ -90,12 +90,14 @@ Center and Buffer and prints the plan as counts, and sends no mutation.
    that day's edition has sent. Built and off: WEEK_SCHEDULE_LIVE is False
    until the reviewed change that signs decision 20.
 9. The keyword next step (M1). A released Instagram post whose caption ends on
-   a keyword's line in specs/keywords.json adds the next step 'Arm <KEYWORD>
-   on Instagram post <id>' to the summary's next_steps, with its Buffer post id
-   and publish time. Nothing is armed or called.
+   a keyword's line in specs/keywords.json is counted in the summary's
+   next_steps. The step itself, 'Arm <KEYWORD> on Instagram post <id>', reaches
+   Krish through Control Center: the measure job's report names it once Buffer
+   has sent the post (engine/run/measure.py arm_steps), so no post id is ever
+   printed to this public log. Nothing is armed or called.
 
-Output is one JSON summary of counts and reason codes: never words, URLs or
-keys, and ids only in next_steps (the post a keyword is to be armed on).
+Output is one JSON summary of counts and reason codes: never words, URLs,
+keys or ids.
 
 Where the go-live comes from (the convention a go-live builder follows): a
 staged proposal (plan, go_live, check_in) is reported in its own report whose
@@ -129,7 +131,7 @@ from engine.cc_loop import (GOLIVE_LEDGER, claim_golives, decisions_paged, decis
 from engine.control_center import (APPROVED_ORIGIN, RUN_ID, TIMEZONE, Client, ProtocolError, _decided_at, _latest,
                                    action_key, amendment_ok, golive_review, payload_digest, report_digest)
 from engine.buffer_channels import (BUFFER_CHANNEL_ID, KEPT_CHANNELS, TRIAL_CHANNELS, channel_id_errors,
-                                    decision_20_errors, trial_open)
+                                    decision_20_errors, trial_open, write_errors)
 from engine.core import locked, write_json
 from engine.core import calendar_date, instant, ny_time, read_json, today
 from engine.run import buffer_api
@@ -524,6 +526,7 @@ class Run:
         self.per_day = {}  # (channel, New York day) -> posts scheduled on it, read from Buffer (F117)
         self.last_post = None  # the draft Run.slot last read fresh from Buffer, for the keyword next step
         self.next_steps = []  # 'Arm <KEYWORD> on Instagram post <id>' for each released post a keyword row names
+        self.cc = None  # Control Center, where the week's line claims are kept (week_schedule_lane)
 
     def count(self, outcome):
         self.slots[outcome] = self.slots.get(outcome, 0) + 1
@@ -1587,13 +1590,7 @@ def arm_step(line, post, root=None):
     if not isinstance(line, dict) or line.get('channel') != 'instagram' or not isinstance(post, dict):
         return None
     words = post.get('text') if isinstance(post.get('text'), str) else line.get('words')
-    lines = [part for part in str(words or '').splitlines() if part.strip()]
-    if not lines:
-        return None
-    last = subscribe_gate._fold(lines[-1])
-    rows = subscribe_gate.keywords(root or ROOT).get('keywords') or []
-    row = next((r for r in rows if r['channel'] == 'instagram' and r['line_status'] != 'proposed'
-                and subscribe_gate._fold(r['line']) == last), None)
+    row = subscribe_gate.keyword_for('instagram', words, root or ROOT)
     if row is None or not isinstance(post.get('id'), str):
         return None
     found = INSTAGRAM_POST.match(post['externalLink']) if isinstance(post.get('externalLink'), str) else None
@@ -1702,8 +1699,11 @@ def week_schedule_lane(run, decisions, now, summary, board=None, root=None, sent
     channel_not_kept, a Buffer channel id other than the pinned one as channel_id_not_pinned, and the Saturday Note
     line (kind question) only on that week's Saturday on Substack Notes, released only once that day's edition has
     sent. Everything else is Run.slot's, exactly as a go-live line: the draft read fresh and its rebuilt digest equal
-    to the signed one (else draft_differs_from_signed), copy lint, the gate, the 5 to 90 minute window. A week whose
-    latest press is no longer an approval lists each line of an earlier yes still scheduled, loudly."""
+    to the signed one (else draft_differs_from_signed), copy lint, the gate, the 5 to 90 minute window. A line acts
+    once: once released it is claimed in Control Center (week_claim, by Monday, the set's payload_sha256 and its slot
+    id) and only checked after, so a post put back to draft is never scheduled again by the same yes; a claim that
+    cannot be read or recorded is loud. A week whose latest press is no longer an approval lists each line of an
+    earlier yes still scheduled, loudly."""
     sent_at = sent_at or (lambda saturday: edition_sent_at_for(saturday, now, board, root))
     out = summary.setdefault('week_schedule', {'live': week_schedule_live(), 'presses': 0, 'weeks': {}})
     this_monday = calendar_date(week_of(instant(now)))
@@ -1765,7 +1765,7 @@ def week_schedule_lane(run, decisions, now, summary, board=None, root=None, sent
                                                          and trial_open(line['channel'], day))):
                 run.hold('channel_not_kept')
                 continue
-            if channel_id_errors(line['channel'], line['buffer_channel_id'], day):
+            if write_errors(line['channel'], line['buffer_channel_id'], day):
                 run.hold('channel_id_not_pinned', loud=True)
                 continue
             if kind == 'question':
@@ -1775,8 +1775,37 @@ def week_schedule_lane(run, decisions, now, summary, board=None, root=None, sent
                 if sent_at(saturday) is None:
                     run.hold('edition_not_sent_yet')
                     continue
-            outcome = run.slot(line, line, WEEK_APPROVED, window)
+            # A line acts once (as a go-live does): its claim in Control Center makes it checked, never scheduled
+            # again, so a post put back to draft is not rescheduled every 30 minutes inside its window.
+            claim = cc_records.week_claim_run_id(monday, latest['payload_sha256'], sid)
+            try:
+                acted = cc_records.read_record(run.cc, claim, cc_records.WEEK_CLAIM) is not None
+            except (AttributeError, ProtocolError, ValueError):
+                run.hold('week_claim_unreadable', loud=True)
+                continue
+            outcome = run.slot(line, line, WEEK_APPROVED, window, acted)
             run.note_release(line, outcome)
+            if run.deliver and not acted and outcome in RELEASED and not week_claim(run, claim, monday, latest, sid,
+                                                                                    outcome, root):
+                run.hold('week_claim_not_recorded', loud=True)
+
+
+def week_claim(run, run_id, monday, press, slot_id, outcome, root=None):
+    """Record in Control Center that one line of a week's set was released, at its week claim run_id. A conflict
+    reads back: the same claim already there counts. True once it is there. Codes only in the words."""
+    record = {'schema': cc_records.WEEK_CLAIM, 'monday': monday, 'payload_sha256': press['payload_sha256'],
+              'slot_id': slot_id, 'outcome': outcome, 'claimed_at': instant(run.now).isoformat()}
+    try:
+        report = cc_records.record_report(run_id, cc_records.WEEK_CLAIM, record,
+                                          ['One line of a week Krish signed, released once',
+                                           'Scheduled only what Krish approved; published, sent and spent nothing'],
+                                          run.now, revision(root or ROOT))
+        if run.cc.post_report(report)['accepted']:
+            return True
+        stored = cc_records.read_record(run.cc, run_id, cc_records.WEEK_CLAIM)
+    except (AttributeError, ProtocolError, ValueError):
+        return False
+    return isinstance(stored, dict) and stored.get('slot_id') == slot_id
 
 
 def edition_sent_at_for(saturday, now, board=None, root=None):
@@ -1808,7 +1837,7 @@ def autorelease(cc, buffer, now=None, deliver=False, fetch=None, state_root=None
     summary = {'lane': 'L0', 'command': 'autorelease', 'deliver': bool(deliver), 'decisions_read': 0,
                'golives': {'releasable': 0, 'held': {}, 'claimed': 0}, 'derived': {'read': 0, 'weeks': {}},
                'week_schedule': {'live': week_schedule_live(), 'presses': 0, 'weeks': {}},
-               'slots': {}, 'holds': {}, 'mutations': 0, 'loud': [], 'next_steps': [], 'error': None}
+               'slots': {}, 'holds': {}, 'mutations': 0, 'loud': [], 'next_steps': 0, 'error': None}
     run = Run(buffer, now, deliver, fetch, root, clock)
     run.cc = cc  # the voice check asks Control Center (engine/voice.py)
     folder = None
@@ -1880,7 +1909,7 @@ def autorelease(cc, buffer, now=None, deliver=False, fetch=None, state_root=None
         if folder is not None:
             folder.cleanup()
     summary.update(slots=dict(sorted(run.slots.items())), holds=dict(sorted(run.holds.items())),
-                   mutations=buffer.mutations, loud=sorted(set(run.loud)), next_steps=list(run.next_steps))
+                   mutations=buffer.mutations, loud=sorted(set(run.loud)), next_steps=len(run.next_steps))
     summary['golives']['held'] = dict(sorted(summary['golives']['held'].items()))
     summary['outcome'] = release_outcome(summary)
     code = 1 if summary['error'] or summary['loud'] else 0

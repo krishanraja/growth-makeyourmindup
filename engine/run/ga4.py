@@ -72,6 +72,8 @@ CONFIG_KEYS = {'measurement_id', 'property_id_env', 'credentials_env', 'events',
 # The counted route (specs/subscribe-route.json, schema 2): makeyourmindup's /go exit on the cover's host, a post's
 # link joined by utm_content and credited to the channel its from names.
 OWN_HOST = 'makeyourmindup.ai'
+# Either counted host is credited (specs/subscribe-route.json hosts): www is the cover's canonical host.
+OWN_HOSTS = ('makeyourmindup.ai', 'www.makeyourmindup.ai')
 GO_PATH = '/go/subscribe'
 COUNTED_TAGS = ('from', 'src', 'utm_content')
 CHANNEL_BY_FROM = {'ig': 'instagram', 'fb': 'facebook', 'yt': 'youtube', 'sn': 'substack-notes', 'tt': 'tiktok'}
@@ -641,7 +643,7 @@ def own_links(words):
     """Own links in a slot's words: (utm_content or None, tracked), whether it is a weekly-edition link, the source it
     is credited to (newsletter for an edition link) and its route.
 
-    A link on the counted route (makeyourmindup.ai) is tracked when it is the /go subscribe exit with from, src and
+    A link on the counted route (makeyourmindup.ai, or www.makeyourmindup.ai) is tracked when it is the /go subscribe exit with from, src and
     utm_content, and is credited to the channel its from names. A link on the legacy host (home.makeyourmindup.ai) is
     tracked with all four UTMs, as before."""
     out = []
@@ -652,7 +654,7 @@ def own_links(words):
             host = (parts.hostname or '').lower()
         except ValueError:
             continue
-        if host == OWN_HOST:
+        if host in OWN_HOSTS:
             if parts.path.startswith('/go/'):  # the cover's /go exits; its other pages are no subscribe route
                 out.append(_counted_link(parts))
             continue

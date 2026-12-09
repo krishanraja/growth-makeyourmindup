@@ -32,6 +32,9 @@ class SubscribeRouteSpecTests(unittest.TestCase):
         self.assertEqual(SPEC['page'], conversion['subscribe_url'])
         self.assertEqual(SPEC['page'], 'https://makeyourmindup.ai/go/subscribe')
         self.assertEqual(urlsplit(SPEC['page']).hostname, ga4.OWN_HOST)
+        self.assertIn(ga4.OWN_HOST, SPEC['hosts'])
+        self.assertEqual(tuple(SPEC['hosts']), intensity.COUNTED_HOSTS)
+        self.assertEqual(tuple(SPEC['hosts']), ga4.OWN_HOSTS)
         self.assertEqual(urlsplit(SPEC['page']).path, ga4.GO_PATH)
         self.assertEqual(tuple(SPEC['post_tags']), intensity.POST_TAGS)
         self.assertEqual(tuple(SPEC['post_tags']), route.TAGS)
@@ -143,6 +146,30 @@ class SubscribeRouteSpecTests(unittest.TestCase):
             # The cover's other pages are no subscribe route and no own link.
             self.assertEqual(ga4.own_links('https://makeyourmindup.ai/q?from=ig'), [])
 
+    def test_a_counted_link_on_either_host_is_credited(self):
+        # Defect 2 of the 8 Dec review: the cover's canonical host is www, the page is built on the bare host.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = live_root(tmp)
+            for host in SPEC['hosts']:
+                url = 'https://' + host + '/go/subscribe?from=ig&src=slot-1&utm_content=slot-1'
+                self.assertEqual(intensity.page_of(url, root), 'counted', host)
+                self.assertEqual(intensity.subscribe_errors({'url': url, 'placement': 'in_post'}, 'instagram', url,
+                                                            None, 5, root), [], host)
+                self.assertEqual(subscribe_gate._tagged(url, 'instagram', root)[1], [], host)
+                [link] = ga4.own_links(url)
+                self.assertEqual((link['tracked'], link['credited_source'], link['utm_content']),
+                                 (True, 'instagram', 'slot-1'), host)
+                article = route.dm_article_url('https://' + host + '/p/test', 'instagram', 'dmb-1209', root)
+                self.assertEqual(article, 'https://' + host + '/p/test?from=ig&src=dmb-1209')
+            for other in ('https://evil.makeyourmindup.ai.example/go/subscribe?from=ig&src=s&utm_content=s',
+                          'https://app.makeyourmindup.ai/go/subscribe?from=ig&src=s&utm_content=s'):
+                self.assertIsNone(intensity.page_of(other, root), other)
+                self.assertEqual(ga4.own_links(other), [], other)
+            with self.assertRaises(ValueError):
+                route.dm_article_url('https://app.makeyourmindup.ai/p/test', 'instagram', 'dmb-1209', root)
+            # The legacy page keeps its one host.
+            self.assertIsNone(intensity.page_of('https://www.home.makeyourmindup.ai/subscribe?utm_source=x', root))
+
     def test_a_routeless_post_is_told_the_route_its_channel_is_on(self):
         call = {'channelId': BUFFER_CHANNEL_ID['facebook'], 'text': 'TEST FIXTURE ONLY. No route.'}
         off = subscribe_gate.errors('create_post', call, 5)
@@ -244,7 +271,7 @@ class EditionRouteTests(unittest.TestCase):
     def test_the_edition_block_is_the_agreed_one_and_every_older_key_stands(self):
         self.assertEqual(SPEC['edition'], EDITION)
         self.assertEqual(list(SPEC['edition']), list(EDITION))
-        self.assertEqual(list(SPEC), ['schema', 'note', 'live', 'page', 'post_tags', 'profile_tags', 'profile_link',
+        self.assertEqual(list(SPEC), ['schema', 'note', 'live', 'page', 'hosts', 'hosts_rule', 'post_tags', 'profile_tags', 'profile_link',
                                       'profile_link_channels', 'from', 'from_rule', 'src_pattern', 'src_rule',
                                       'utm_content_pattern', 'utm_content_rule', 'link_field', 'link_field_rule',
                                       'sources', 'sources_rule', 'content_of', 'legacy', 'edition'])

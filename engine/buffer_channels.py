@@ -8,11 +8,17 @@ ids. The read-only readers (the measure job, the learn job, the ledger) read
 through read_channel instead, which also knows each handed-off channel for its
 history before the handover. Offline only: no network, no credentials.
 
+Two checks, one for reading and one for writing. channel_id_errors pins an id to its channel (handed-off and
+other ventures' ids refused) and is what a read path checks: the measure job, the learn job, the ledger and the
+pre-send check still read and judge a frozen channel's history. write_errors adds decision 20 and is what every
+write path checks (release's scheduling, social preflight, the Buffer drafts and autorelease).
+
 Decision 20 (the ManyChat and Buffer plan Krish approved on 8 Dec 2026, B1 and B5) keeps three channels
 (KEPT_CHANNELS), trials Facebook to a last day (TRIAL_CHANNELS) and freezes the rest (PROPOSED_FROZEN). It
-is built and off: until Krish signs decision 20, DECISION_20_SIGNED is None, FROZEN_CHANNELS is empty and
+is built and off: until Krish signs decision 20, DECISION_20_SIGNED is None, frozen_channels() is empty and
 nothing here changes which posts can go out or what Control Center is told. Signing is one reviewed change:
-the date he signed goes in DECISION_20_SIGNED, and the test that pins it changes in the same commit.
+the date he signed goes in DECISION_20_SIGNED, and the test that pins it changes in the same commit. Signing stops
+new writes on a frozen channel only: its history is still read and measured (write_errors, below).
 """
 from . import owners
 from .core import today as ny_today
@@ -38,8 +44,8 @@ HANDED_OFF_CHANNELS = {'6adccba0778b240e2fafc06d': 'linkedin'}
 # channel it handed to another engine, for history only: a post there made before the handover was this
 # engine's, so the read-only readers (the measure job, the learn job and the ledger) still read and judge it;
 # one made from the day of the handover on is the new owner's and is left out, with no hold
-# (read_channel). Reading stays and writing goes: no write route reads this map, and channel_id_errors, which
-# every write route checks, refuses a handed-off id.
+# (read_channel). Reading stays and writing goes: no write route reads this map, and write_errors, which every
+# write route checks (through channel_id_errors), refuses a handed-off id.
 READ_CHANNEL_ID = dict(BUFFER_CHANNEL_ID, **{channel: cid for cid, channel in HANDED_OFF_CHANNELS.items()})
 # The other ventures' channels in the same Buffer organisation. Never this
 # engine's, whatever a readback, a slot, a package or a hand-built call says
@@ -65,9 +71,6 @@ def frozen_channels():
     return PROPOSED_FROZEN if DECISION_20_SIGNED else frozenset()
 
 
-# Empty until Krish signs decision 20 (read at import; the checks below call frozen_channels()).
-FROZEN_CHANNELS = frozen_channels()
-
 
 def trial_open(channel, day=None):
     """Whether channel is a trial channel still inside its trial on New York day (YYYY-MM-DD, default today)."""
@@ -87,9 +90,8 @@ def decision_20_errors(channel, day=None):
     return [str(channel) + ' is ' + FROZEN_REASON]
 
 
-def channel_id_errors(channel, channel_id, day=None):
-    """Why channel_id is not this engine's pinned Buffer channel for channel, if it is not. day is the New York
-    day a post would go out on (default today), read only for decision 20's trial end."""
+def _not_ours(channel_id, channel):
+    """Why channel_id is never this engine's to act on (not text, handed off, another venture's), if it is not."""
     if not isinstance(channel_id, str):
         return ['Buffer channelId must be text, not ' + type(channel_id).__name__]
     if channel_id in HANDED_OFF_CHANNELS or owners.owner(channel):
@@ -98,16 +100,35 @@ def channel_id_errors(channel, channel_id, day=None):
     if channel_id in DENIED_CHANNELS:
         return ['Buffer channel ' + channel_id + ' is ' + DENIED_CHANNELS[channel_id]
                 + ', another venture\'s; this engine never acts on it']
-    # Decision 20 reads both the channel named and the channel the id is pinned to, so a frozen id is
-    # refused whatever name it is sent under.
+    return []
+
+
+def _not_pinned(channel, channel_id):
+    if channel_id != BUFFER_CHANNEL_ID.get(channel):
+        return ['Buffer channel ' + str(channel_id) + ' is not this engine\'s pinned ' + str(channel) + ' channel']
+    return []
+
+
+def channel_id_errors(channel, channel_id):
+    """Why channel_id is not this engine's pinned Buffer channel for channel, if it is not. Pinning only: a read
+    path checks this, so a frozen channel's history is still read and judged. A write path checks write_errors."""
+    return _not_ours(channel_id, channel) or _not_pinned(channel, channel_id)
+
+
+def write_errors(channel, channel_id, day=None):
+    """Why this engine may not write (create, edit or schedule) a post on channel_id as channel on New York day
+    (default today), if it may not: everything channel_id_errors refuses, and decision 20. Decision 20 reads both
+    the channel named and the channel the id is pinned to, so a frozen id is refused whatever name it is sent
+    under. Every write path checks this."""
+    refused = _not_ours(channel_id, channel)
+    if refused:
+        return refused
     pinned_as = next((name for name, cid in BUFFER_CHANNEL_ID.items() if cid == channel_id), None)
     for name in dict.fromkeys(c for c in (channel, pinned_as) if c in BUFFER_CHANNEL_ID):
         refused = decision_20_errors(name, day)
         if refused:
             return ['Buffer channel ' + channel_id + ': ' + refused[0]]
-    if channel_id != BUFFER_CHANNEL_ID.get(channel):
-        return ['Buffer channel ' + str(channel_id) + ' is not this engine\'s pinned ' + str(channel) + ' channel']
-    return []
+    return _not_pinned(channel, channel_id)
 
 
 def read_channel(channel_id, at=None):

@@ -23,8 +23,28 @@ except ImportError:  # run as tests.test_autorelease
     from tests.test_run_autorelease import BufferStandIn, account, fetch, line_digest, sha
 
 from engine import buffer_channels, subscribe_gate
+from engine.control_center import ProtocolError
 from engine.buffer_channels import BUFFER_CHANNEL_ID
 from engine.run import autorelease, buffer_api, edition
+
+class ClaimStore:
+    """Control Center's report store, as the week's line claims use it: post a report, read it back by run_id."""
+
+    def __init__(self):
+        self.reports, self.posted = {}, []
+
+    def post_report(self, report):
+        self.posted.append(report['run_id'])
+        if report['run_id'] in self.reports:
+            return {'accepted': False}
+        self.reports[report['run_id']] = {'report': report, 'mode': 'live', 'payload_sha256': report['payload_sha256']}
+        return {'accepted': True}
+
+    def read_report(self, run_id):
+        if run_id not in self.reports:
+            raise ProtocolError('not_found')
+        return self.reports[run_id]
+
 
 MONDAY = '2026-12-14'
 PREVIOUS_SATURDAY = dt.date(2026, 12, 12)
@@ -127,6 +147,7 @@ class WeekScheduleTests(unittest.TestCase):
 
     def setUp(self):
         self.buf.reset()
+        self.claims = ClaimStore()
         self.week = Week(self.buf)
         self.sent = dict(SENT)
         # Every route stands as recorded passed here; the release tests prove the real record holds.
@@ -140,6 +161,7 @@ class WeekScheduleTests(unittest.TestCase):
 
     def run_lane(self, presses, now=NOW, deliver=True, urgency=1):
         run = autorelease.Run(self.buf.client(), now, deliver, fetch)
+        run.cc = self.claims
         # Below U4 no subscribe route is required (intensity.json conversion); test_the_gate_still_runs_at_u5 proves
         # the gate is code on this path too.
         run.urgency = urgency
@@ -184,6 +206,29 @@ class WeekScheduleTests(unittest.TestCase):
         self.assertEqual(run.slots, {'already_scheduled': 1})
         self.assertEqual(len(self.buf.mutations()), 1)
         self.assertEqual([s['buffer_post_id'] for s in run.next_steps], [P_IG])
+
+    def test_a_released_line_is_claimed_and_never_scheduled_again(self):
+        # Defect 6 of the 8 Dec review: a released post put back to draft is not rescheduled by the same yes.
+        run, _ = self.run_lane([press(week_set([self.week.ig()]))])
+        self.assertEqual(run.slots, {'scheduled': 1})
+        self.assertEqual(len(self.claims.reports), 1)
+        self.buf.posts[P_IG]['status'] = 'draft'
+        self.buf.posts[P_IG].pop('dueAt', None)
+        run, _ = self.run_lane([press(week_set([self.week.ig()]))])
+        self.assertEqual(run.holds, {'acted_once_now_a_draft': 1})
+        self.assertEqual(len(self.buf.mutations()), 1)
+        self.assertEqual(len(self.claims.reports), 1)
+
+    def test_a_claim_that_cannot_be_read_holds_the_line_loudly(self):
+        self.claims = None
+        run, _ = self.run_lane([press(week_set([self.week.ig()]))])
+        self.assertEqual(run.holds, {'week_claim_unreadable': 1})
+        self.assertIn('week_claim_unreadable', run.loud)
+        self.assertEqual(self.buf.mutations(), [])
+
+    def test_a_dry_run_claims_nothing(self):
+        self.run_lane([press(week_set([self.week.ig()]))], deliver=False)
+        self.assertEqual(self.claims.posted, [])
 
     def test_the_gate_still_runs_at_u5(self):
         # At U5 every post carries a subscribe route (Ruling, Krish, 2026-11-11). BRIEF is not armed, so its line is
@@ -382,7 +427,8 @@ class AutoreleaseSummaryTests(unittest.TestCase):
             summary, code = autorelease.autorelease(cc.client(), buf.client(), NOW, False, fetch)
         self.assertEqual(code, 0, summary)
         self.assertEqual(summary['week_schedule'], {'live': False, 'presses': 0, 'weeks': {}})
-        self.assertEqual(summary['next_steps'], [])
+        # A count only: the step itself, with its post, reaches Krish through the measure report (defect 5a).
+        self.assertEqual(summary['next_steps'], 0)
 
 
 if __name__ == '__main__':

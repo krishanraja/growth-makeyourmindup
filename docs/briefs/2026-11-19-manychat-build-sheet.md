@@ -66,7 +66,7 @@ we'll send them to you." in place of the profile line. Bio-arm Reels keep the pr
 
 A Buffer-scheduled Reel has no Instagram post id until it publishes. When the release receipt shows a keyword Reel
 sent, the engine report carries the step "Arm BRIEF on Instagram post {id}, published {time}"
-(`engine/run/autorelease.py arm_step`). A session or Krish then attaches the automation to that post and switches it
+(`engine/run/measure.py arm_steps`, first in the measure report's next steps; autorelease only counts it). A session or Krish then attaches the automation to that post and switches it
 Active, and adds the post's row to `specs/keywords.json` `armed_posts` (its src, utm_content, the sha256 of the DM
 words, the automation's name, status, Buffer id and the day it was armed). `armed` on the keyword itself turns true
 only once the proof has passed. Nothing is armed before Brain Food has sent on 12 Dec and Buffer is posting keyword

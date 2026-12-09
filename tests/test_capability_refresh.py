@@ -7,6 +7,7 @@ none writes to this checkout's social/tools/buffer.json: a signed write runs on 
 import contextlib
 import copy
 import io
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -121,14 +122,17 @@ class TheRules(unittest.TestCase):
     def setUp(self):
         self.before, self.after, self.counts, self.changed, self.place = proposal()
 
-    def test_a_sent_post_in_14_days_verifies_its_route_with_its_id_and_date(self):
+    def test_a_sent_post_in_14_days_verifies_its_route_with_its_ref_and_date(self):
         reel = cap(self.after, 'instagram', 'short-video')
-        self.assertEqual((reel['status'], reel['verified_at'], reel['evidence_post_id']),
-                         ('verified', '2026-12-07', pid(2)))
-        self.assertIn(pid(2), reel['evidence_ref'])
+        self.assertEqual((reel['status'], reel['verified_at'], reel['evidence_post_sha256']),
+                         ('verified', '2026-12-07', cr.post_ref(pid(2))))
+        self.assertIn(cr.post_ref(pid(2)), reel['evidence_ref'])
+        # The record is public (defect 5b of the 8 Dec review): never a post id, only its short sha256.
+        self.assertNotIn(pid(2), json.dumps(self.after))
+        self.assertEqual(cr.post_ref(pid(2)), hashlib.sha256(pid(2).encode()).hexdigest()[:16])
         self.assertIn('publish', reel['verified_operations'])
         self.assertEqual(reel['cover'], cap(self.before, 'instagram', 'short-video')['cover'])  # carried forward
-        self.assertEqual(cap(self.after, 'youtube', 'short-video')['evidence_post_id'], pid(3))
+        self.assertEqual(cap(self.after, 'youtube', 'short-video')['evidence_post_sha256'], cr.post_ref(pid(3)))
         self.assertEqual(cap(self.after, 'substack-notes', 'note')['verified_at'], '2026-12-06')
         story = cap(self.after, 'facebook', 'story')
         self.assertEqual((story['verified_at'], story['verified_operations']), ('2026-12-08', ['draft', 'publish']))
@@ -142,7 +146,8 @@ class TheRules(unittest.TestCase):
     def test_a_spam_flag_in_14_days_holds_its_route(self):
         single = cap(self.after, 'facebook', 'single-image')
         self.assertEqual((single['status'], single['held_since']), ('held', '2026-12-09'))
-        self.assertIn(pid(21), single['evidence_ref'])
+        self.assertNotIn(pid(21), json.dumps(single))
+        self.assertIn('1 flagged as spam, on', single['evidence_ref'])
         self.assertIn('1 spam flag', single['failure'])
         self.assertTrue(all(single.get(k) for k in social.HELD_FIELDS))
 
@@ -151,7 +156,20 @@ class TheRules(unittest.TestCase):
         self.assertEqual(reel['status'], 'held')
         self.assertIn('2 spam flags', reel['failure'])
         self.assertIn('2026-12-02, 2026-12-05', reel['failure'])
-        self.assertNotIn('evidence_post_id', reel)
+        self.assertNotIn('evidence_post_sha256', reel)
+
+    def test_an_errored_post_with_no_reason_is_spam_unknown_never_a_no(self):
+        # Defect 10 of the 8 Dec review: Buffer's live listing selects no error field, so spam is said as unknown.
+        sent, errored, now = fixture()
+        bare = [{k: v for k, v in p.items() if k not in cr.ERROR_KEYS} for p in errored]
+        self.assertEqual(cr.reasonless(bare), len(bare))
+        self.assertEqual(cr.reasonless(errored), len([p for p in errored if not any(k in p for k in cr.ERROR_KEYS)]))
+        with Workspace() as root, tempfile.TemporaryDirectory() as tmp:
+            history = Path(tmp) / 'history.json'
+            history.write_text(json.dumps({'sent': sent, 'errored': bare}), encoding='utf-8')
+            code, text = run(['capabilities', '--history', str(history), '--now', now], root)
+            self.assertEqual(code, 0, text)
+            self.assertIn('spam unknown on ' + str(len(bare)) + ' errored post', text)
 
     def test_a_held_route_is_never_lifted(self):
         self.assertEqual(cap(self.after, 'tiktok', 'carousel'), cap(self.before, 'tiktok', 'carousel'))
@@ -257,7 +275,8 @@ class TheCommand(unittest.TestCase):
             self.assertEqual(code, 0, text)
             self.assertIn('wrote social/tools/buffer.json', text)
             written = read_json(root / cr.TOOL_FILE)
-            self.assertEqual(cap(written, 'instagram', 'short-video')['evidence_post_id'], pid(2))
+            self.assertEqual(cap(written, 'instagram', 'short-video')['evidence_post_sha256'], cr.post_ref(pid(2)))
+            self.assertNotIn(pid(2), (root / cr.TOOL_FILE).read_text(encoding='utf-8'))
             social.inventory(root)
             code, text = run(['capabilities', '--write', '--history', str(FIXTURE), '--now', now], root)
             self.assertIn('nothing to change', text)

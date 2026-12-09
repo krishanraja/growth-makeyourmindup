@@ -136,6 +136,13 @@ each account's profile link is set to its `bio_route.links` value with `link_pur
 | tiktok | `https://www.makeyourmindup.ai/q?from=tt` |
 | x | `https://www.makeyourmindup.ai/q` (frozen: no `from`, counted as `mym`) |
 
+Three profile link targets are written down today, and only one can be the bios' link: the approved legacy table
+above, the counted `/go/subscribe?from=<code>&src=bio` that `engine/route.py` `profile_url` builds once
+`counted_route_live` is on, and this section's `/q` card. The audit's code reads one source, `intensity.json`
+`conversion` (`engine/channel_audit.py` through `intensity.page_of`), so it accepts the first two and refuses `/q`.
+When Krish picks the target, that page goes into `intensity.json` `conversion` and `route.profile_url` in the same
+change, and `tests/test_channel_audit.py` proves the audit accepts what `profile_url` builds.
+
 Threads closes and gets no link. LinkedIn stays Krish's alone: he sets his own profile, and the weekly LinkedIn post
 that carries `https://www.makeyourmindup.ai/q/<Saturday>?from=li` is his to post (makeyourmindup `npm run q-draft`).
 The seven-day test is read with makeyourmindup `npm run tally -- --days 7`: under 10 `q_open` from the social

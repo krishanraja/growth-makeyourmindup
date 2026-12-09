@@ -227,6 +227,18 @@ def ending_lines(channel, root=intensity.ROOT):
                         if e['channel'] == channel and e['armed'] and e['line_status'] != 'proposed']}
 
 
+def keyword_for(channel, words, root=intensity.ROOT):
+    """The keyword row (specs/keywords.json keywords) whose line a caption on channel ends on, or None. A proposed
+    line never counts; armed or not, an approved line names its keyword, so the step to arm it can be said.
+    Words are compared as the gate compares them (folded, never a model)."""
+    lines = [part for part in str(words or '').splitlines() if part.strip()]
+    if not lines:
+        return None
+    last = _fold(lines[-1])
+    return next((r for r in keywords(root).get('keywords') or [] if r['channel'] == channel
+                 and r['line_status'] != 'proposed' and _fold(r['line']) == last), None)
+
+
 def _subscribe_links(text, root):
     """Every subscribe-page link (counted or legacy, tagged or not) in text."""
     return [u.rstrip('.,;:!?)') for u in intensity.URL_IN_TEXT.findall(text or '')

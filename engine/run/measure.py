@@ -941,6 +941,41 @@ def _ga4_cells(row, ga4_block, config):
     return sessions, _cell(sign_ups.get('value'), sign_ups.get('reason') or 'GA4 sign-ups not counted', read_on)
 
 
+INSTAGRAM_POST = re.compile(r'^https://(?:www\.)?instagram\.com/(?:p|reel|reels|tv)/([A-Za-z0-9_-]{5,64})/?(?:\?.*)?$')
+
+
+def arm_steps(posts, rows, root=ROOT):
+    """The next steps for Krish (the plan Krish approved on 8 Dec 2026, M1): one 'Arm <KEYWORD> on Instagram post
+    <id>' for each sent Instagram post whose caption ends on an approved keyword line (subscribe_gate.keyword_for)
+    and is not yet a row of specs/keywords.json armed_posts. In Control Center's next_steps shape ({line, waits_on,
+    when}), newest first, for the measure report: the public log never sees them. The post is named by its Instagram
+    id when Buffer gave its native link, else by when Buffer sent it; a Buffer id is never in the line (its digits
+    can read as a phone number there). Nothing is armed or called."""
+    from .. import subscribe_gate
+    from ..control_center import STATE_LINE_MAX, state_line_errors
+    done = {r.get('buffer_post_id') for r in rows if isinstance(r, dict)}
+    steps = []
+    for post in sorted(posts or [], key=lambda p: str(p.get('sent_at')), reverse=True):
+        if post.get('channel') != 'instagram' or post.get('post_id') in done:
+            continue
+        row = subscribe_gate.keyword_for('instagram', post.get('caption'), root)
+        if row is None:
+            continue
+        sent = post.get('sent_at')
+        sent = instant(sent) if isinstance(sent, str) else sent
+        when = ny_time(sent) if sent is not None else None
+        sent_words = (' sent ' + when.strftime('%a %d %b %H:%M') + ' New York') if when else ''
+        found = INSTAGRAM_POST.match(post['external_link']) if isinstance(post.get('external_link'), str) else None
+        line = 'Arm ' + row['keyword'] + ' on Instagram post ' + found.group(1) + ' (' + sent_words.strip() + ')' \
+            if found else 'Arm ' + row['keyword'] + ' on the Instagram post Buffer' + sent_words
+        if found and state_line_errors('next step', line, STATE_LINE_MAX):
+            line = 'Arm ' + row['keyword'] + ' on the Instagram post Buffer' + sent_words
+        if state_line_errors('next step', line, STATE_LINE_MAX):
+            continue
+        steps.append({'line': line, 'waits_on': 'krish', 'when': when.date().isoformat() if when else None})
+    return steps
+
+
 def keyword_ledger(rows, counter, counter_why, posts, buffer_why, ga4_block, now, config=None):
     """One ledger row per armed post (engine/run/measure.py armed_posts), each cell a reading or unknown with why.
 

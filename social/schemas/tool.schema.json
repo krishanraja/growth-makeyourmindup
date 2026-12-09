@@ -65,9 +65,9 @@
             "type": "string",
             "minLength": 1
           },
-          "evidence_post_id": {
+          "evidence_post_sha256": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$"
+            "pattern": "^[a-f0-9]{16}$"
           },
           "verified_operations": {
             "type": "array",

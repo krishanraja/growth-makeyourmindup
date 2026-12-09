@@ -95,7 +95,8 @@ import sys
 from urllib.parse import urlsplit
 
 from engine import concepts as concept_rules, owners
-from engine.buffer_channels import BUFFER_CHANNEL_ID, DENIED_CHANNELS, HANDED_OFF_CHANNELS, channel_id_errors
+from engine.buffer_channels import (BUFFER_CHANNEL_ID, DENIED_CHANNELS, HANDED_OFF_CHANNELS, channel_id_errors,
+                                    write_errors)
 from engine.control_center import sha256_hex
 from engine.copy_lint import copy_lint_errors, version as copy_lint_version
 from engine.core import instant, locked, ny_time, read_json, write_json
@@ -416,8 +417,21 @@ def service_meta(post, service):
     return keyed if isinstance(keyed, dict) else meta
 
 
-def resolve_channel(slot, channels):
-    """This engine's one Buffer channel for the slot, pinned by service, name and channelId."""
+def slot_day(slot):
+    """The New York day a slot goes out on (its due_at), or None (read as today) when it has none or it will not
+    parse: the day decision 20's trial end is read against (engine/buffer_channels.py write_errors)."""
+    try:
+        return ny_time(instant(slot['due_at'])).date().isoformat() if slot.get('due_at') else None
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
+def resolve_channel(slot, channels, for_write=False):
+    """This engine's one Buffer channel for the slot, pinned by service, name and channelId.
+
+    for_write is True only on release's scheduling path: then decision 20 refuses a frozen channel or an ended
+    trial (write_errors). Every reader (the measure and learn jobs, the ledger, the pre-send check, account_hold)
+    leaves it False, so a frozen channel's history is still read and judged."""
     if isinstance(channels, dict):
         channels = channels.get('channels')
     service = CHANNELS[slot['channel']][0]
@@ -431,7 +445,8 @@ def resolve_channel(slot, channels):
     channel = found[0]
     if not (isinstance(channel.get('id'), str) and BUFFER_ID.match(channel['id'])):
         raise ValueError('Buffer channelId is malformed in the list_channels readback')
-    errors = channel_id_errors(slot['channel'], channel['id'])
+    errors = (write_errors(slot['channel'], channel['id'], slot_day(slot)) if for_write
+              else channel_id_errors(slot['channel'], channel['id']))
     if errors:
         raise ValueError(errors[0] + '; never guess')
     if channel.get('isDisconnected') or channel.get('isLocked'):
@@ -569,7 +584,7 @@ def call_arguments(slot, channel, now=None, target=None, formats=None):
     if not isinstance(channel, dict) or channel.get('service') != service \
             or not (isinstance(channel.get('id'), str) and BUFFER_ID.match(channel['id'])):
         raise ValueError('Buffer channel must be the live ' + service + ' entry from list_channels')
-    pinned = channel_id_errors(slot['channel'], channel['id'])
+    pinned = write_errors(slot['channel'], channel['id'], slot_day(slot))
     if pinned:
         raise ValueError(pinned[0])
     if slot['buffer_channel_id'] is not None and channel['id'] != slot['buffer_channel_id']:
@@ -722,7 +737,7 @@ def argument_errors(call, slot, formats=None):
         out.append('the call names no Buffer channel; release only acts on a pinned channel')
     for i, channel_id in enumerate(named):
         if channel_id not in named[:i]:
-            out += channel_id_errors(slot['channel'], channel_id)
+            out += write_errors(slot['channel'], channel_id, slot_day(slot))
     if 'text' in args:
         out += copy_errors(args['text'])
         out += share_ask_errors(slot, args['text'], formats)
@@ -1214,7 +1229,7 @@ def release_plan(spec, decision, ledger=None, asset_paths=None, channels=None, n
                 continue
         target = _post(targets.get(sid)) if slot['buffer_draft_id'] else None
         try:
-            channel = resolve_channel(slot, channels)
+            channel = resolve_channel(slot, channels, for_write=True)
             if slot['buffer_draft_id'] and slot['meta'] is not None and not target_errors(slot, target, channel['id']):
                 sources = [a.get('source') for a in target.get('assets') or [] if isinstance(a, dict)]
                 if sources != [a['url'] for a in slot['assets']] or signed_meta(
