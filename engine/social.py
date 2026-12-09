@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from . import owners
-from .buffer_channels import channel_id_errors
+from .buffer_channels import write_errors
 from .copy_lint import copy_lint_errors
 from .share import (StaleSendTest, compare_send_test, cta_applies, cta_errors, load_rules as load_share_rules,
                     send_test_request, share_errors, stage_send_test)
@@ -307,7 +307,7 @@ def draft_target_errors(package, target):
     post = _post(target)
     if not isinstance(post, dict) or not (isinstance(post.get('id'), str) and BUFFER_ID.match(post['id'])):
         return ['edit target was not read back with get_post']
-    errors = channel_id_errors(package['channel'], post.get('channelId'))
+    errors = write_errors(package['channel'], post.get('channelId'))
     errors += [e for e in target_errors({'buffer_draft_id': post['id'], 'channel': package['channel']}, post,
                                         package['buffer_channel_id']) if e not in errors]
     return errors
@@ -336,7 +336,7 @@ def preflight(package, as_of=None, root=ROOT, send_test=None, target=None, urgen
         # The Buffer organisation is shared with other ventures: a draft saved
         # through the connector names this engine's pinned channelId, the same
         # table release reads (engine/buffer_channels.py), or nothing is saved.
-        pinned = channel_id_errors(package['channel'], package['buffer_channel_id'])
+        pinned = write_errors(package['channel'], package['buffer_channel_id'])
         if pinned:
             raise ValueError(pinned[0])
     if target is not None:

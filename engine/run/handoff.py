@@ -1069,7 +1069,7 @@ def reports_for(items, slots, now, root, activity):
         holds = _holds(slots) if index == 0 else []
         # A go-live of posts is approved only once a live report names this engine's Buffer channels
         # (protocol 1.17.0), so the report that carries it names them too.
-        chans = buffer_channels.report_field() if MANIFEST_SCHEMA in (item.get('exact_payload') or '') else None
+        chans = buffer_channels.report_field(today(now)) if MANIFEST_SCHEMA in (item.get('exact_payload') or '') else None
         out.append(build_report(staged_report_run_id(item['proposal_id'], item['payload_sha256']), 'live', now, rev,
                                 now, 'ready', _objectives(), activity, [item], [], holds, buffer_channels=chans))
     return out

@@ -1,0 +1,31 @@
+{
+  "schema": "mymu-keywords/1",
+  "note": "The lines an Instagram caption may end on when the subscribe gate's per-channel rules are on (engine/subscribe_gate.py FIELD_RULES; intensity.json conversion link_field_rules_live; the plan Krish approved on 8 Dec 2026, B2 and M1). An Instagram caption carries no URL: its last line either points to the profile link (a profile line whose status is in_use or approved) or is the line of a ManyChat keyword that is armed on that post. armed is true only while the keyword's ManyChat automation is Active on a specific post (M1: set after Buffer publishes the Reel, never 'any post'); nothing is armed until the BRIEF proof has passed. A proposed line counts only once Krish says yes to its words and its status becomes approved. Words are compared after trimming and folding curly quotes, never by a model. Offline only: nothing here posts, sends or arms anything.",
+  "profile_lines": [
+    {
+      "channel": "instagram",
+      "line": "Brain Food, free every Saturday: link in bio.",
+      "status": "in_use",
+      "source": "engine/run/maker.py PROFILE_ROUTE, the line the maker writes on every Instagram draft today"
+    },
+    {
+      "channel": "instagram",
+      "line": "Brain Food, our free Saturday email, is on the link in our profile.",
+      "status": "proposed",
+      "source": "mcbuffer plan B2 exact copy (8 Dec 2026); waits on Krish's yes, then the copy lint and check_voice"
+    }
+  ],
+  "keywords": [
+    {
+      "keyword": "BRIEF",
+      "channel": "instagram",
+      "line": "Want the three things to do about this tomorrow? Comment BRIEF and we'll send them to you.",
+      "line_status": "approved",
+      "line_approved": "2026-11-13",
+      "armed": false,
+      "armed_rule": "Set true only once the ManyChat automation 'BRIEF <piece id> <YYYY-MM-DD>' is Active on a specific post and Krish's own BRIEF comment came back as the approved DM, read back word for word (docs/plans/2026-11-13-keyword-dm-test.md; mcbuffer plan M1)."
+    }
+  ],
+  "armed_posts_rule": "One row per post a keyword is armed on (the plan Krish approved on 8 Dec 2026, M1 and M2): keyword (one of keywords[]), channel (instagram; facebook only inside the Facebook trial), piece_id, src (dmb-<MMDD> on Instagram, dmf-<MMDD> on Facebook, the Reel's New York day; engine/route.py dm_src), utm_content (engine/route.py dm_content), dm_sha256 (the sha256 of the exact approved DM words), automation ('<KEYWORD> <piece id> <YYYY-MM-DD>', its name in ManyChat), status (draft, proven, active or retired), buffer_post_id (the Reel's Buffer id, or null until Buffer publishes it) and armed_on (YYYY-MM-DD, or null while a draft). `growth.py link dm <piece id>` prints its two links. The measure job joins each row to the cover counter by from and src, to Buffer's views and comments by buffer_post_id, and to GA4 by utm_content (engine/run/measure.py keyword_ledger). Empty until the BRIEF proof passes.",
+  "armed_posts": []
+}

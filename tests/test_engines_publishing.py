@@ -48,19 +48,23 @@ class AcceptanceReplay(unittest.TestCase):
     def start(self, now='2026-11-05'):
         return core.start('publishing', self.root, now=now, private=False)
 
-    def test_holds_the_buffer_video_route_and_preserves_the_photo_route(self):
+    def test_holds_the_buffer_video_route_and_the_photo_route_each_on_its_own_record(self):
         video = social.route('tiktok', 'short-video', as_of='2026-11-05')
         self.assertEqual(video['holds'], ['route_held_after_provider_rejection'])
         self.assertNotIn('capability_not_verified_for_selected_channel_and_format', video['holds'])
         self.assertEqual(video['route_hold']['held_since'], '2026-11-05')
         self.assertIn('native TikTok uploader', video['route_hold']['alternative'])
         self.assertIn('tiktok-buffer-video-hold', [x['id'] for x in video['lessons']])
-        photo = social.route('tiktok', 'carousel', as_of='2026-10-27')
-        self.assertEqual((photo['holds'], photo['known_capability']['status']), ([], 'verified'))
-        self.assertIsNone(photo['route_hold'])
+        # The photo carousel was verified on 26 Oct 2026 and held on 9 Dec 2026 after Buffer's spam flags of 14, 17
+        # and 20 Nov (the ManyChat and Buffer plan Krish approved on 8 Dec 2026, B4): its own hold, not the video's.
+        photo = social.route('tiktok', 'carousel', as_of='2026-12-09')
+        self.assertEqual((photo['holds'], photo['known_capability']['status']), (['route_held_after_provider_rejection'], 'held'))
+        self.assertIn('spam', photo['route_hold']['failure'])
+        self.assertNotEqual(photo['route_hold'], video['route_hold'])
         recovered = self.start()['recover']
         self.assertEqual([(h['route'], h['tool_record'], h['record']) for h in recovered['route_holds']],
-                         [('buffer tiktok short-video', 'held', 'pub-buffer-tiktok-video-hold')])
+                         [('buffer tiktok carousel', 'held', 'pub-buffer-tiktok-carousel-hold'),
+                          ('buffer tiktok short-video', 'held', 'pub-buffer-tiktok-video-hold')])
         self.assertEqual(recovered['route_hold_mismatches'], [])
         core.append('publishing', edition('ed-tiktok', 'tiktok', 'short-video', state='approved', post_id=None),
                     self.root)
@@ -241,7 +245,11 @@ class CommittedRecords(unittest.TestCase):
         self.assertEqual(core.check(ROOT), [])
         seeds = core.load('publishing', ROOT, private=False)
         self.assertEqual(set(seeds), {'pub-buffer-tiktok-video-hold', 'pub-facebook-reels-player-cover',
-                                      'pub-youtube-short-continuation'})
+                                      'pub-youtube-short-continuation', 'pub-buffer-tiktok-carousel-hold'})
+        # The carousel hold of 9 Dec 2026 cites the Buffer readback in the plan Krish approved on 8 Dec 2026 (B4).
+        carousel = seeds.pop('pub-buffer-tiktok-carousel-hold')
+        self.assertEqual((carousel['source']['kind'], carousel['source']['observed_at']), ('review', '2026-12-08'))
+        self.assertEqual(carousel['state'], 'held')
         for r in seeds.values():
             self.assertEqual(r['source'], REVIEW)
             self.assertNotEqual(r['state'], 'passed')

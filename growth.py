@@ -210,6 +210,9 @@ def main(argv=None):
     if social_args and social_args[0] == 'social':
         from engine.social import command
         return command(social_args[1:])
+    if social_args[:2] == ['link', 'dm']:  # the keyword DM's two links (engine/run/cli.py link), read only
+        from engine.run.cli import link
+        return link(social_args[1:])
     if social_args and social_args[0] == 'run':
         from engine.run.cli import main as run
         return run(social_args[1:])

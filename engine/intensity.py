@@ -21,10 +21,21 @@ from .social import max_daily_posts
 ROOT = Path(__file__).resolve().parents[1]
 BOUNDS = 'intensity.json'
 PLACEMENTS = ('in_post', 'first_reply', 'profile_link')
-# The four tags GA4 credits a link by (engine/run/ga4.py UTMS; engine/route.py builds them): a link with fewer
-# passes no gate, because its post could never be judged by the subscribers it brought.
-SOURCE_TAGS = ('utm_source', 'utm_medium', 'utm_campaign', 'utm_content')
-PROFILE_TAGS = ('utm_source', 'utm_content')
+# The counted route (specs/subscribe-route.json, schema 2): makeyourmindup's /go exit counts an arrival by from and
+# src, and GA4 and Control Center join it to its post by utm_content (engine/route.py builds it, engine/run/ga4.py
+# COUNTED_TAGS reads it). A link with fewer passes no gate, because its post could never be judged by the subscribers
+# it brought. A profile link carries from and src=bio.
+POST_TAGS = ('from', 'src', 'utm_content')
+PROFILE_TAGS = ('from', 'src')
+# src as the cover counter takes it (makeyourmindup apps/cover/lib/tally.ts SRC): anything else is counted as none.
+SRC = re.compile(r'^[a-z0-9][a-z0-9-]{0,31}$')
+# The hosts a counted link is credited on (specs/subscribe-route.json hosts): the bare host the page is built on, and
+# www, the cover's canonical host (makeyourmindup apps/cover/content/config.json siteUrl).
+COUNTED_HOSTS = ('makeyourmindup.ai', 'www.makeyourmindup.ai')
+# The legacy route on the publication's own host (the spec's legacy block): the four tags GA4 credits a link by, and
+# the two the approved profile links carry. Still credited, so a post drafted with one is never held for it.
+LEGACY_POST_TAGS = ('utm_source', 'utm_medium', 'utm_campaign', 'utm_content')
+LEGACY_PROFILE_TAGS = ('utm_source', 'utm_content')
 OUTREACH_MAX = 10
 
 
@@ -42,9 +53,14 @@ def bounds(root=ROOT):
             or not conversion['subscribe_url'].startswith('https://')
             or not isinstance(conversion.get('placements'), dict) or not conversion['placements']
             or set(conversion['placements']) - set(PLACEMENTS)
-            or not isinstance(conversion.get('profile_link_channels'), list)):
-        raise ValueError('intensity.json conversion needs applies_from_urgency 1 to 5, an https subscribe_url, '
-                         'placements from ' + ', '.join(PLACEMENTS) + ' and profile_link_channels')
+            or not isinstance(conversion.get('profile_link_channels'), list)
+            or not isinstance(conversion.get('legacy_subscribe_url'), str)
+            or not conversion['legacy_subscribe_url'].startswith('https://')
+            or not isinstance(conversion.get('counted_route_live'), bool)
+            or not isinstance(conversion.get('link_field_rules_live'), bool)):
+        raise ValueError('intensity.json conversion needs applies_from_urgency 1 to 5, an https subscribe_url and '
+                         'legacy_subscribe_url, counted_route_live and link_field_rules_live true or false, placements from '
+                         + ', '.join(PLACEMENTS) + ' and profile_link_channels')
     drafts = (value.get('outreach_drafts') or {}).get('by_urgency') if isinstance(value.get('outreach_drafts'), dict) else None
     if (not isinstance(drafts, dict) or sorted(drafts) != ['1', '2', '3', '4', '5']
             or any(type(v) is not int or not 0 <= v <= OUTREACH_MAX for v in drafts.values())):
@@ -163,6 +179,30 @@ def subscribe_required(urgency=None, root=ROOT):
 URL_IN_TEXT = re.compile(r'https?://[^\s<>"]+')
 
 
+def same_host(host, page_host):
+    """Whether host is page_host, counting either counted host as the other (COUNTED_HOSTS)."""
+    host = (host or '').lower()
+    return host == page_host or (page_host in COUNTED_HOSTS and host in COUNTED_HOSTS)
+
+
+def _same_page(url, page):
+    a, b = urlsplit(url), urlsplit(page)
+    return same_host(a.hostname, b.hostname) and a.path.rstrip('/') == b.path.rstrip('/')
+
+
+def page_of(url, root=ROOT):
+    """'counted' when url is the counted subscribe page, 'legacy' when it is the legacy one, else None."""
+    conversion = bounds(root)['conversion']
+    try:
+        if _same_page(url, conversion['subscribe_url']):
+            return 'counted'
+        if _same_page(url, conversion['legacy_subscribe_url']):
+            return 'legacy'
+    except ValueError:  # a URL that will not parse is no page
+        return None
+    return None
+
+
 def subscribe_errors(cta, channel, words, link_placement=None, urgency=None, root=ROOT):
     """Why a post has no usable subscribe route, or []. Nothing is required below the conversion urgency.
 
@@ -179,16 +219,24 @@ def subscribe_errors(cta, channel, words, link_placement=None, urgency=None, roo
     url, placement = cta.get('url'), cta.get('placement')
     if not isinstance(url, str) or not http_url(url) or not url.startswith('https://'):
         return ['the subscribe route needs an https URL']
-    page, parts = urlsplit(conversion['subscribe_url']), urlsplit(url)
-    if (parts.hostname or '').lower() != page.hostname or parts.path.rstrip('/') != page.path.rstrip('/'):
-        return [url + ' is not the subscribe page ' + conversion['subscribe_url']]
-    query = parse_qs(parts.query)
-    # The profile links are the exact URLs Krish approved (jobs/channel-audit.md: source, medium and content);
-    # a link in a post or a reply carries all four tags GA4 credits a post by.
-    needed = PROFILE_TAGS if placement == 'profile_link' else SOURCE_TAGS
+    page = page_of(url, root)
+    if page is None:
+        return [url + ' is not the subscribe page ' + conversion['subscribe_url'] + ' (or the legacy '
+                + conversion['legacy_subscribe_url'] + ')']
+    query = parse_qs(urlsplit(url).query)
+    # A profile link carries what the approved profile links carry (jobs/channel-audit.md for legacy: source and
+    # content; from and src=bio on the counted page); a link in a post or a reply carries every tag its post is
+    # credited by.
+    if page == 'counted':
+        needed = PROFILE_TAGS if placement == 'profile_link' else POST_TAGS
+    else:
+        needed = LEGACY_PROFILE_TAGS if placement == 'profile_link' else LEGACY_POST_TAGS
     missing = [t for t in needed if not (query.get(t) or [''])[0].strip()]
     if missing:
         return ['the subscribe URL needs its source tags (' + ', '.join(missing) + ') so Measurement can credit it']
+    if page == 'counted' and not SRC.match((query.get('src') or [''])[0]):
+        return ['the subscribe URL\'s src must be a post key the cover counter takes (lower case letters, digits '
+                'and -, at most 32), or it is counted as none']
     if placement not in conversion['placements']:
         return ['unknown subscribe placement ' + str(placement) + '; one of ' + ', '.join(conversion['placements'])]
     if placement == 'in_post':
@@ -201,6 +249,6 @@ def subscribe_errors(cta, channel, words, link_placement=None, urgency=None, roo
         if channel not in conversion['profile_link_channels']:
             return [str(channel) + ' can carry the link itself; profile_link is only for '
                     + ', '.join(conversion['profile_link_channels'])]
-        if not re.search(r'\b(?:link in (?:my |the )?(?:bio|profile)|profile link|subscribe)\b', words or '', re.I):
+        if not re.search(r'\b(?:link in (?:my |the |our )?(?:bio|profile)|profile link|subscribe)\b', words or '', re.I):
             return ['a profile_link subscribe route needs the words to point to the profile link']
     return []

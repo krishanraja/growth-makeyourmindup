@@ -3,6 +3,7 @@ builds a subscribe link from, so the code that builds and checks links here must
 import json
 from pathlib import Path
 import re
+import tempfile
 import unittest
 from urllib.parse import parse_qs, urlsplit
 
@@ -14,52 +15,239 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = json.loads((ROOT / 'specs' / 'subscribe-route.json').read_text(encoding='utf-8'))
 
 
+def live_root(tmp):
+    """A root whose intensity.json has the counted route live: the switch on, everything else as it stands."""
+    value = json.loads((ROOT / 'intensity.json').read_text(encoding='utf-8'))
+    value['conversion']['counted_route_live'] = True
+    (Path(tmp) / 'intensity.json').write_text(json.dumps(value), encoding='utf-8')
+    return Path(tmp)
+
+
 class SubscribeRouteSpecTests(unittest.TestCase):
     def test_the_spec_names_its_schema(self):
-        self.assertEqual(SPEC['schema'], 'mymu-subscribe-route/1')
+        self.assertEqual(SPEC['schema'], 'mymu-subscribe-route/2')
 
-    def test_the_page_tags_and_pattern_equal_the_code(self):
+    def test_the_counted_page_tags_and_pattern_equal_the_code(self):
         conversion = intensity.bounds()['conversion']
         self.assertEqual(SPEC['page'], conversion['subscribe_url'])
+        self.assertEqual(SPEC['page'], 'https://makeyourmindup.ai/go/subscribe')
         self.assertEqual(urlsplit(SPEC['page']).hostname, ga4.OWN_HOST)
-        self.assertEqual((SPEC['medium'], SPEC['campaign']), (route.MEDIUM, route.CAMPAIGN))
-        self.assertEqual(tuple(SPEC['post_tags']), intensity.SOURCE_TAGS)
-        self.assertEqual(tuple(SPEC['post_tags']), route.UTMS)
-        self.assertEqual(tuple(SPEC['post_tags']), ga4.UTMS)
+        self.assertIn(ga4.OWN_HOST, SPEC['hosts'])
+        self.assertEqual(tuple(SPEC['hosts']), intensity.COUNTED_HOSTS)
+        self.assertEqual(tuple(SPEC['hosts']), ga4.OWN_HOSTS)
+        self.assertEqual(urlsplit(SPEC['page']).path, ga4.GO_PATH)
+        self.assertEqual(tuple(SPEC['post_tags']), intensity.POST_TAGS)
+        self.assertEqual(tuple(SPEC['post_tags']), route.TAGS)
+        self.assertEqual(tuple(SPEC['post_tags']), ga4.COUNTED_TAGS)
         self.assertEqual(tuple(SPEC['profile_tags']), intensity.PROFILE_TAGS)
+        self.assertEqual(SPEC['profile_link'], {'src': route.PROFILE_SRC})
         self.assertEqual(SPEC['profile_link_channels'], conversion['profile_link_channels'])
         self.assertEqual(SPEC['utm_content_pattern'], route.CONTENT.pattern)
+        self.assertEqual(SPEC['src_pattern'], route.SRC.pattern)
+        self.assertEqual(SPEC['src_pattern'], intensity.SRC.pattern)
+        self.assertEqual(SPEC['live'], conversion['counted_route_live'])
+
+    def test_the_from_values_equal_the_code_and_name_pinned_channels(self):
+        self.assertEqual(SPEC['from'], route.FROM)
+        self.assertEqual(ga4.CHANNEL_BY_FROM, {code: channel for channel, code in SPEC['from'].items()})
+        self.assertTrue(set(SPEC['from']) <= set(BUFFER_CHANNEL_ID))
+        self.assertEqual(len(set(SPEC['from'].values())), len(SPEC['from']))
+        # The channels with no from value have no counted link: threads and x stay on legacy.
+        self.assertEqual(set(BUFFER_CHANNEL_ID) - set(SPEC['from']), {'threads', 'x'})
+
+    def test_the_link_fields_equal_the_code(self):
+        self.assertEqual(SPEC['link_field'], route.LINK_FIELD)
+        self.assertEqual(set(SPEC['link_field']), set(BUFFER_CHANNEL_ID))
+        self.assertEqual((SPEC['link_field']['facebook'], SPEC['link_field']['substack-notes'],
+                          SPEC['link_field']['youtube'], SPEC['link_field']['instagram']),
+                         ('firstComment', 'linkAttachment', 'description', 'profile_or_keyword'))
+
+    def test_the_legacy_block_equals_the_code(self):
+        legacy = SPEC['legacy']
+        conversion = intensity.bounds()['conversion']
+        self.assertEqual(legacy['page'], conversion['legacy_subscribe_url'])
+        self.assertEqual(urlsplit(legacy['page']).hostname, ga4.LEGACY_HOST)
+        self.assertEqual((legacy['medium'], legacy['campaign']), (route.MEDIUM, route.CAMPAIGN))
+        self.assertEqual(tuple(legacy['post_tags']), intensity.LEGACY_POST_TAGS)
+        self.assertEqual(tuple(legacy['post_tags']), route.UTMS)
+        self.assertEqual(tuple(legacy['post_tags']), ga4.UTMS)
+        self.assertEqual(tuple(legacy['profile_tags']), intensity.LEGACY_PROFILE_TAGS)
 
     def test_the_sources_equal_the_gate_and_the_pinned_channels(self):
         self.assertEqual(set(SPEC['sources']), set(BUFFER_CHANNEL_ID))
         for channel, names in SPEC['sources'].items():
             self.assertEqual(set(names), {channel, subscribe_gate.SERVICE.get(channel, channel)}, channel)
 
-    def test_a_link_built_from_the_spec_is_the_link_the_code_builds_and_passes_the_gate(self):
+    def test_the_counted_route_is_off_until_the_switch_is_on(self):
+        # Off: every link is built on the legacy page, exactly as before schema 2.
+        self.assertFalse(SPEC['live'])
+        self.assertFalse(intensity.bounds()['conversion']['counted_route_live'])
         for channel in SPEC['sources']:
-            content = 'slot-2026-11-14-' + channel
-            built = SPEC['page'] + '?' + '&'.join(t + '=' + v for t, v in zip(
-                SPEC['post_tags'], (channel, SPEC['medium'], SPEC['campaign'], content)))
-            self.assertEqual(built, route.subscribe_url(channel, content))
-            self.assertRegex(content, SPEC['utm_content_pattern'])
-            found, why = subscribe_gate._tagged(built, channel, intensity.ROOT)
-            self.assertEqual((found, why), (built, []), channel)
+            self.assertFalse(route.counted(channel))
+            self.assertTrue(route.subscribe_url(channel, 'slot-1').startswith(SPEC['legacy']['page'] + '?'))
 
-    def test_the_approved_profile_links_follow_the_spec(self):
+    def test_a_link_built_from_the_spec_is_the_link_the_code_builds_and_passes_the_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = live_root(tmp)
+            for channel in SPEC['sources']:
+                content = 'slot-2026-11-14-' + channel
+                if channel in SPEC['from']:
+                    built = SPEC['page'] + '?' + '&'.join(t + '=' + v for t, v in zip(
+                        SPEC['post_tags'], (SPEC['from'][channel], content, content)))
+                    self.assertTrue(route.counted(channel, root))
+                else:
+                    legacy = SPEC['legacy']
+                    built = legacy['page'] + '?' + '&'.join(t + '=' + v for t, v in zip(
+                        legacy['post_tags'], (channel, legacy['medium'], legacy['campaign'], content)))
+                    self.assertFalse(route.counted(channel, root))
+                self.assertEqual(built, route.subscribe_url(channel, content, root=root))
+                self.assertRegex(content, SPEC['utm_content_pattern'])
+                found, why = subscribe_gate._tagged(built, channel, root)
+                self.assertEqual((found, why), (built, []), channel)
+                self.assertEqual(subscribe_gate.credited_source(built, root), channel)
+                got = ga4.own_links(built)[0]
+                self.assertEqual((got['tracked'], got['utm_content'], got['credited_source']),
+                                 (True, content, channel), channel)
+
+    def test_a_board_items_link_is_the_form_the_plan_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = live_root(tmp)
+            url = route.item_url('engine:2026-12-14:x', 'instagram', root)
+            self.assertEqual(url, 'https://makeyourmindup.ai/go/subscribe?from=ig&src=engine-2026-12-14-x'
+                                  '&utm_content=engine-2026-12-14-x-instagram')
+            query = {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
+            self.assertRegex(query['src'], SPEC['src_pattern'])
+            self.assertRegex(query['utm_content'], SPEC['utm_content_pattern'])
+            self.assertEqual(intensity.subscribe_errors({'url': url, 'placement': 'in_post'}, 'instagram', url,
+                                                        None, 5, root), [])
+
+    def test_the_legacy_route_stays_credited_when_the_counted_one_is_live(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = live_root(tmp)
+            for channel in SPEC['sources']:
+                legacy = route.subscribe_url(channel, 'slot-old')  # built with the switch off
+                self.assertEqual(subscribe_gate._tagged('Old draft: ' + legacy, channel, root)[1], [], channel)
+
+    def test_a_counted_link_on_the_wrong_channel_or_with_a_bad_src_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = live_root(tmp)
+            ig = route.subscribe_url('instagram', 'slot-1', root=root)
+            found, why = subscribe_gate._tagged(ig, 'facebook', root)
+            self.assertIsNone(found)
+            self.assertTrue(why and 'from=ig does not name the channel facebook' in why[0], why)
+            threads = SPEC['page'] + '?from=ig&src=slot-1&utm_content=slot-1'
+            why = subscribe_gate._tagged(threads, 'threads', root)[1]
+            self.assertTrue(why and 'legacy route' in why[0], why)
+            for bad in ('?from=ig&src=Has_Underscore&utm_content=slot-1', '?from=ig&src=' + 'a' * 33 + '&utm_content=s',
+                        '?from=ig&utm_content=slot-1', '?from=ig&src=slot-1'):
+                self.assertTrue(intensity.subscribe_errors({'url': SPEC['page'] + bad, 'placement': 'in_post'},
+                                                           'instagram', SPEC['page'] + bad, None, 5, root), bad)
+            self.assertFalse(ga4.own_links(SPEC['page'] + '?from=ig&src=slot-1')[0]['tracked'])
+            # The cover's other pages are no subscribe route and no own link.
+            self.assertEqual(ga4.own_links('https://makeyourmindup.ai/q?from=ig'), [])
+
+    def test_a_counted_link_on_either_host_is_credited(self):
+        # Defect 2 of the 8 Dec review: the cover's canonical host is www, the page is built on the bare host.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = live_root(tmp)
+            for host in SPEC['hosts']:
+                url = 'https://' + host + '/go/subscribe?from=ig&src=slot-1&utm_content=slot-1'
+                self.assertEqual(intensity.page_of(url, root), 'counted', host)
+                self.assertEqual(intensity.subscribe_errors({'url': url, 'placement': 'in_post'}, 'instagram', url,
+                                                            None, 5, root), [], host)
+                self.assertEqual(subscribe_gate._tagged(url, 'instagram', root)[1], [], host)
+                [link] = ga4.own_links(url)
+                self.assertEqual((link['tracked'], link['credited_source'], link['utm_content']),
+                                 (True, 'instagram', 'slot-1'), host)
+                article = route.dm_article_url('https://' + host + '/p/test', 'instagram', 'dmb-1209', root)
+                self.assertEqual(article, 'https://' + host + '/p/test?from=ig&src=dmb-1209')
+            for other in ('https://evil.makeyourmindup.ai.example/go/subscribe?from=ig&src=s&utm_content=s',
+                          'https://app.makeyourmindup.ai/go/subscribe?from=ig&src=s&utm_content=s'):
+                self.assertIsNone(intensity.page_of(other, root), other)
+                self.assertEqual(ga4.own_links(other), [], other)
+            with self.assertRaises(ValueError):
+                route.dm_article_url('https://app.makeyourmindup.ai/p/test', 'instagram', 'dmb-1209', root)
+            # The legacy page keeps its one host.
+            self.assertIsNone(intensity.page_of('https://www.home.makeyourmindup.ai/subscribe?utm_source=x', root))
+
+    def test_a_routeless_post_is_told_the_route_its_channel_is_on(self):
+        call = {'channelId': BUFFER_CHANNEL_ID['facebook'], 'text': 'TEST FIXTURE ONLY. No route.'}
+        off = subscribe_gate.errors('create_post', call, 5)
+        self.assertIn(SPEC['legacy']['page'] + '?utm_source=facebook', off[0])
+        with tempfile.TemporaryDirectory() as tmp:
+            on = subscribe_gate.errors('create_post', call, 5, live_root(tmp), posts={})
+            self.assertIn(SPEC['page'] + '?from=fb&src=<post key>', on[0])
+
+    def test_the_approved_profile_links_follow_the_legacy_block(self):
+        legacy = SPEC['legacy']
         table = (ROOT / 'jobs' / 'channel-audit.md').read_text(encoding='utf-8')
-        links = re.findall(r'`(' + re.escape(SPEC['page']) + r'\?[^`]+)`', table)
+        links = re.findall(r'`(' + re.escape(legacy['page']) + r'\?[^`]+)`', table)
         self.assertTrue(links)
         for link in links:
             query = {k: v[0] for k, v in parse_qs(urlsplit(link).query).items()}
-            self.assertTrue(all(query.get(t) for t in SPEC['profile_tags']), link)
-            for key, value in SPEC['profile_link'].items():
+            self.assertTrue(all(query.get(t) for t in legacy['profile_tags']), link)
+            for key, value in legacy['profile_link'].items():
                 self.assertEqual(query.get(key), value, link)
+
+    def test_a_counted_profile_link_carries_from_and_src_bio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = live_root(tmp)
+            self.assertEqual(route.profile_url('instagram', root), SPEC['page'] + '?from=ig&src=bio')
+            self.assertEqual(route.profile_url('instagram'),
+                             SPEC['legacy']['page'] + '?utm_source=instagram&utm_medium=social&utm_content=bio')
+            self.assertEqual(intensity.subscribe_errors(
+                {'url': route.profile_url('instagram', root), 'placement': 'profile_link'}, 'instagram',
+                'TEST FIXTURE ONLY. Brain Food, free every Saturday: link in bio.', None, 5, root), [])
 
     def test_a_board_items_utm_content_is_the_rule_the_spec_states(self):
         self.assertIn('engine-2026-11-09-gitbroke-threads', SPEC['utm_content_rule'])
         content = route.item_content('engine:2026-11-09:gitbroke', 'threads')
         self.assertEqual(content, 'engine-2026-11-09-gitbroke-threads')
         self.assertRegex(content, SPEC['utm_content_pattern'])
+
+
+class SrcAndLinkFieldTests(unittest.TestCase):
+    def test_src_of_is_a_post_key_the_counter_takes_at_most_32(self):
+        self.assertEqual(route.src_of('engine:2026-12-14:x'), 'engine-2026-12-14-x')
+        self.assertEqual(route.src_of('  Slot_7 / Mon '), 'slot-7-mon')
+        long_key = 'engine:2026-12-14:a-very-long-board-item-name-indeed'
+        got = route.src_of(long_key)
+        self.assertEqual(len(got), 32)
+        self.assertRegex(got, SPEC['src_pattern'])
+        self.assertTrue(got.startswith('engine-2026-12-14-a-ver'))
+        self.assertNotEqual(got, route.src_of(long_key + '-two'))
+        self.assertEqual(got, route.src_of(long_key))
+        self.assertEqual(route.src_of('a' * 32), 'a' * 32)
+        self.assertEqual(len(route.src_of('a' * 33)), 32)
+        for bad in ('', '---', ':::'):
+            with self.assertRaises(ValueError):
+                route.src_of(bad)
+
+    def test_link_field_names_the_field_and_the_link(self):
+        item = 'engine:2026-12-14:x'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = live_root(tmp)
+            want = {
+                'facebook': ('firstComment', False, route.item_url(item, 'facebook', root)),
+                'substack-notes': ('linkAttachment', False, route.item_url(item, 'substack-notes', root)),
+                'youtube': ('description', True, route.item_url(item, 'youtube', root)),
+                'instagram': ('profile_or_keyword', False, SPEC['page'] + '?from=ig&src=bio'),
+                'tiktok': ('profile', False, SPEC['page'] + '?from=tt&src=bio'),
+                'threads': ('text', True, route.item_url(item, 'threads', root)),
+                'x': ('text', True, route.item_url(item, 'x', root)),
+            }
+            for channel, (field, in_words, url) in want.items():
+                got = route.link_field(channel, item, root)
+                self.assertEqual(got, {'channel': channel, 'field': field, 'url': url, 'in_words': in_words}, channel)
+            self.assertTrue(route.link_field('facebook', item, root)['url'].startswith(
+                SPEC['page'] + '?from=fb&src=engine-2026-12-14-x&utm_content=engine-2026-12-14-x-facebook'))
+            self.assertTrue(route.link_field('x', item, root)['url'].startswith(SPEC['legacy']['page'] + '?'))
+        # Off: the same fields, every link on legacy.
+        self.assertTrue(route.link_field('youtube', item)['url'].startswith(SPEC['legacy']['page'] + '?'))
+        with self.assertRaises(ValueError):
+            route.link_field('linkedin', item)
+        with self.assertRaises(ValueError):
+            route.link_field('instagram', ':::')
 
 
 # The weekly edition's own links (Krish, 2026-11-25: one email a week, Saturday 08:00 New York). The block is the one
@@ -83,10 +271,11 @@ class EditionRouteTests(unittest.TestCase):
     def test_the_edition_block_is_the_agreed_one_and_every_older_key_stands(self):
         self.assertEqual(SPEC['edition'], EDITION)
         self.assertEqual(list(SPEC['edition']), list(EDITION))
-        self.assertEqual(list(SPEC), ['schema', 'note', 'page', 'medium', 'campaign', 'post_tags', 'profile_tags',
-                                      'profile_link', 'profile_link_channels', 'utm_content_pattern',
-                                      'utm_content_rule', 'sources', 'sources_rule', 'content_of', 'edition'])
-        self.assertEqual(SPEC['schema'], 'mymu-subscribe-route/1')
+        self.assertEqual(list(SPEC), ['schema', 'note', 'live', 'page', 'hosts', 'hosts_rule', 'post_tags', 'profile_tags', 'profile_link',
+                                      'profile_link_channels', 'from', 'from_rule', 'src_pattern', 'src_rule',
+                                      'utm_content_pattern', 'utm_content_rule', 'link_field', 'link_field_rule',
+                                      'sources', 'sources_rule', 'content_of', 'legacy', 'edition'])
+        self.assertEqual(SPEC['schema'], 'mymu-subscribe-route/2')
         # newsletter is the edition's source, never a social one: the social sources stay the pinned channels.
         self.assertNotIn('newsletter', SPEC['sources'])
         self.assertFalse(any('newsletter' in names for names in SPEC['sources'].values()))
@@ -111,10 +300,10 @@ class EditionRouteTests(unittest.TestCase):
             content = 'edition-' + SATURDAY + '-' + place
             self.assertRegex(content, edition['utm_content_pattern'])
             self.assertEqual(route.edition_content(SATURDAY, place), content)
-            tags = '&'.join(t + '=' + v for t, v in zip(SPEC['post_tags'], (
+            tags = '&'.join(t + '=' + v for t, v in zip(SPEC['legacy']['post_tags'], (
                 edition['utm_source'], edition['utm_medium'], edition['utm_campaign'], content)))
             target = PIECE if place in route.EDITION_TARGET_PLACES else None
-            built = (target or SPEC['page']) + '?' + tags
+            built = (target or SPEC['legacy']['page']) + '?' + tags
             self.assertEqual(route.edition_url(SATURDAY, place, target), built)
             self.assertEqual(route.edition_tags(built), {'source': 'newsletter', 'content': content,
                                                          'edition_date': SATURDAY, 'place': place})

@@ -7,8 +7,21 @@ prepared by the daily job and a post scheduled by release are held to the same
 ids. The read-only readers (the measure job, the learn job, the ledger) read
 through read_channel instead, which also knows each handed-off channel for its
 history before the handover. Offline only: no network, no credentials.
+
+Two checks, one for reading and one for writing. channel_id_errors pins an id to its channel (handed-off and
+other ventures' ids refused) and is what a read path checks: the measure job, the learn job, the ledger and the
+pre-send check still read and judge a frozen channel's history. write_errors adds decision 20 and is what every
+write path checks (release's scheduling, social preflight, the Buffer drafts and autorelease).
+
+Decision 20 (the ManyChat and Buffer plan Krish approved on 8 Dec 2026, B1 and B5) keeps three channels
+(KEPT_CHANNELS), trials Facebook to a last day (TRIAL_CHANNELS) and freezes the rest (PROPOSED_FROZEN). It
+is built and off: until Krish signs decision 20, DECISION_20_SIGNED is None, frozen_channels() is empty and
+nothing here changes which posts can go out or what Control Center is told. Signing is one reviewed change:
+the date he signed goes in DECISION_20_SIGNED, and the test that pins it changes in the same commit. Signing stops
+new writes on a frozen channel only: its history is still read and measured (write_errors, below).
 """
 from . import owners
+from .core import today as ny_today
 
 # Channel id -> the one Buffer channelId this engine may act on, read with a
 # read-only list_channels of "My organization" on 2026-10-28. A channel is
@@ -31,8 +44,8 @@ HANDED_OFF_CHANNELS = {'6adccba0778b240e2fafc06d': 'linkedin'}
 # channel it handed to another engine, for history only: a post there made before the handover was this
 # engine's, so the read-only readers (the measure job, the learn job and the ledger) still read and judge it;
 # one made from the day of the handover on is the new owner's and is left out, with no hold
-# (read_channel). Reading stays and writing goes: no write route reads this map, and channel_id_errors, which
-# every write route checks, refuses a handed-off id.
+# (read_channel). Reading stays and writing goes: no write route reads this map, and write_errors, which every
+# write route checks (through channel_id_errors), refuses a handed-off id.
 READ_CHANNEL_ID = dict(BUFFER_CHANNEL_ID, **{channel: cid for cid, channel in HANDED_OFF_CHANNELS.items()})
 # The other ventures' channels in the same Buffer organisation. Never this
 # engine's, whatever a readback, a slot, a package or a hand-built call says
@@ -42,9 +55,43 @@ DENIED_CHANNELS = {'6ae09bba2f1f5ed648e9cbfc': 'fulltime.fm TikTok',
                    '6ae0973f2f1f5ed648e9a327': 'yourdoghasnotes TikTok',
                    '6ae096872f1f5ed648e99b6d': 'yourdoghasnotes Instagram'}
 
+# Decision 20, as proposed. The channel keys are this table's: Substack is 'substack-notes', Krish's
+# profile that carries Notes. Kept channels post; a trial channel posts through its last New York day
+# (inclusive) and is refused after it unless Krish extends the date here; every other pinned channel is
+# frozen. Krish has not signed it yet, so DECISION_20_SIGNED is None and none of it is in force.
+KEPT_CHANNELS = frozenset({'instagram', 'youtube', 'substack-notes'})
+TRIAL_CHANNELS = {'facebook': '2026-12-27'}
+PROPOSED_FROZEN = frozenset({'x', 'threads', 'tiktok'})
+DECISION_20_SIGNED = None  # 'YYYY-MM-DD', the day Krish signs decision 20; None while it is unsigned
+FROZEN_REASON = 'frozen by decision 20'
 
-def channel_id_errors(channel, channel_id):
-    """Why channel_id is not this engine's pinned Buffer channel for channel, if it is not."""
+
+def frozen_channels():
+    """The channels frozen now: PROPOSED_FROZEN once decision 20 is signed, none before."""
+    return PROPOSED_FROZEN if DECISION_20_SIGNED else frozenset()
+
+
+
+def trial_open(channel, day=None):
+    """Whether channel is a trial channel still inside its trial on New York day (YYYY-MM-DD, default today)."""
+    end = TRIAL_CHANNELS.get(channel)
+    return end is not None and (day or ny_today()) <= end
+
+
+def decision_20_errors(channel, day=None):
+    """Why decision 20 refuses a post on channel on New York day (default today), if it does. Nothing while
+    decision 20 is unsigned. Signed: a kept channel and an open trial post; a trial past its last day and
+    every other channel are refused."""
+    if not DECISION_20_SIGNED or channel in KEPT_CHANNELS or trial_open(channel, day):
+        return []
+    if channel in TRIAL_CHANNELS:
+        return [str(channel) + '\'s trial ended on ' + TRIAL_CHANNELS[channel]
+                + ' (decision 20); refused unless Krish extends it']
+    return [str(channel) + ' is ' + FROZEN_REASON]
+
+
+def _not_ours(channel_id, channel):
+    """Why channel_id is never this engine's to act on (not text, handed off, another venture's), if it is not."""
     if not isinstance(channel_id, str):
         return ['Buffer channelId must be text, not ' + type(channel_id).__name__]
     if channel_id in HANDED_OFF_CHANNELS or owners.owner(channel):
@@ -53,9 +100,35 @@ def channel_id_errors(channel, channel_id):
     if channel_id in DENIED_CHANNELS:
         return ['Buffer channel ' + channel_id + ' is ' + DENIED_CHANNELS[channel_id]
                 + ', another venture\'s; this engine never acts on it']
+    return []
+
+
+def _not_pinned(channel, channel_id):
     if channel_id != BUFFER_CHANNEL_ID.get(channel):
         return ['Buffer channel ' + str(channel_id) + ' is not this engine\'s pinned ' + str(channel) + ' channel']
     return []
+
+
+def channel_id_errors(channel, channel_id):
+    """Why channel_id is not this engine's pinned Buffer channel for channel, if it is not. Pinning only: a read
+    path checks this, so a frozen channel's history is still read and judged. A write path checks write_errors."""
+    return _not_ours(channel_id, channel) or _not_pinned(channel, channel_id)
+
+
+def write_errors(channel, channel_id, day=None):
+    """Why this engine may not write (create, edit or schedule) a post on channel_id as channel on New York day
+    (default today), if it may not: everything channel_id_errors refuses, and decision 20. Decision 20 reads both
+    the channel named and the channel the id is pinned to, so a frozen id is refused whatever name it is sent
+    under. Every write path checks this."""
+    refused = _not_ours(channel_id, channel)
+    if refused:
+        return refused
+    pinned_as = next((name for name, cid in BUFFER_CHANNEL_ID.items() if cid == channel_id), None)
+    for name in dict.fromkeys(c for c in (channel, pinned_as) if c in BUFFER_CHANNEL_ID):
+        refused = decision_20_errors(name, day)
+        if refused:
+            return ['Buffer channel ' + channel_id + ': ' + refused[0]]
+    return _not_pinned(channel, channel_id)
 
 
 def read_channel(channel_id, at=None):
@@ -70,8 +143,13 @@ def read_channel(channel_id, at=None):
     return next((channel for channel, cid in BUFFER_CHANNEL_ID.items() if cid == channel_id), None)
 
 
-def report_field():
+def report_field(day=None):
     """This engine's channels for Control Center (protocol 1.17.0 buffer_channels): a go-live of posts is
-    approved only when each post names exactly the id listed here for its channel."""
-    return {'allowed': dict(sorted(BUFFER_CHANNEL_ID.items())),
-            'denied': sorted(set(DENIED_CHANNELS) | set(HANDED_OFF_CHANNELS))}
+    approved only when each post names exactly the id listed here for its channel. Once decision 20 is
+    signed, allowed is the kept channels and each trial still open on New York day (default today), and the
+    frozen and ended ones join denied; the 1.17.0 field has no other key, so that is how they are reported.
+    Unsigned, every pinned channel is allowed, as before."""
+    allowed = {channel: cid for channel, cid in BUFFER_CHANNEL_ID.items() if not decision_20_errors(channel, day)}
+    refused = {cid for channel, cid in BUFFER_CHANNEL_ID.items() if channel not in allowed}
+    return {'allowed': dict(sorted(allowed.items())),
+            'denied': sorted(set(DENIED_CHANNELS) | set(HANDED_OFF_CHANNELS) | refused)}

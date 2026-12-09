@@ -69,7 +69,16 @@ CAPTURE_KEYS = {'kind', 'measurement_id', 'property_id', 'captured_at', 'date_ra
 EVENT_KEYS = ('sign_up', 'paid_subscription')
 CONFIG_KEYS = {'measurement_id', 'property_id_env', 'credentials_env', 'events', 'verified_at', 'verified_from',
                'note'}
-OWN_HOST = 'home.makeyourmindup.ai'
+# The counted route (specs/subscribe-route.json, schema 2): makeyourmindup's /go exit on the cover's host, a post's
+# link joined by utm_content and credited to the channel its from names.
+OWN_HOST = 'makeyourmindup.ai'
+# Either counted host is credited (specs/subscribe-route.json hosts): www is the cover's canonical host.
+OWN_HOSTS = ('makeyourmindup.ai', 'www.makeyourmindup.ai')
+GO_PATH = '/go/subscribe'
+COUNTED_TAGS = ('from', 'src', 'utm_content')
+CHANNEL_BY_FROM = {'ig': 'instagram', 'fb': 'facebook', 'yt': 'youtube', 'sn': 'substack-notes', 'tt': 'tiktok'}
+# The legacy route on the publication's own host, where this GA4 property reads (the spec's legacy block).
+LEGACY_HOST = 'home.makeyourmindup.ai'
 UTMS = ('utm_source', 'utm_medium', 'utm_campaign', 'utm_content')
 # The weekly edition's own links (specs/subscribe-route.json, edition), credited to the source newsletter.
 EDITION_SOURCE = 'newsletter'
@@ -615,9 +624,28 @@ def edition_row(row):
     return row.get('source') == EDITION_SOURCE and bool(EDITION_CONTENT.match(content))
 
 
+def _counted_link(parts):
+    """A link on the counted route: tracked when it is the /go subscribe exit with from, src and utm_content, and
+    credited to the channel its from names."""
+    tags = {}
+    for key, value in parse_qsl(parts.query, keep_blank_values=True):
+        if key.lower() in COUNTED_TAGS:
+            tags.setdefault(key.lower(), value)
+    exit_ = parts.path.rstrip('/') == GO_PATH
+    tracked = exit_ and all(tags.get(k) for k in COUNTED_TAGS)
+    channel = CHANNEL_BY_FROM.get((tags.get('from') or '').lower()) if exit_ else None
+    return {'utm_content': tags.get('utm_content') if tracked else None, 'tracked': tracked,
+            'utm_source': channel, 'utm_campaign': None, 'edition': False, 'credited_source': channel,
+            'route': 'counted'}
+
+
 def own_links(words):
-    """Own links in a slot's words: (utm_content or None, tracked with all four UTMs), whether it is a
-    weekly-edition link and the source it is credited to (newsletter for an edition link)."""
+    """Own links in a slot's words: (utm_content or None, tracked), whether it is a weekly-edition link, the source it
+    is credited to (newsletter for an edition link) and its route.
+
+    A link on the counted route (makeyourmindup.ai, or www.makeyourmindup.ai) is tracked when it is the /go subscribe exit with from, src and
+    utm_content, and is credited to the channel its from names. A link on the legacy host (home.makeyourmindup.ai) is
+    tracked with all four UTMs, as before."""
     out = []
     for match in URL.finditer(words if isinstance(words, str) else ''):
         url = match.group().rstrip('.,;!?)')
@@ -626,7 +654,11 @@ def own_links(words):
             host = (parts.hostname or '').lower()
         except ValueError:
             continue
-        if host != OWN_HOST:
+        if host in OWN_HOSTS:
+            if parts.path.startswith('/go/'):  # the cover's /go exits; its other pages are no subscribe route
+                out.append(_counted_link(parts))
+            continue
+        if host != LEGACY_HOST:
             continue
         tags = {}
         for key, value in parse_qsl(parts.query, keep_blank_values=True):
@@ -635,7 +667,7 @@ def own_links(words):
         tracked = all(tags.get(k) for k in UTMS)
         out.append({'utm_content': tags.get('utm_content') if tracked else None, 'tracked': tracked,
                     'utm_source': tags.get('utm_source'), 'utm_campaign': tags.get('utm_campaign'),
-                    'edition': edition_link(tags), 'credited_source': credited_source(tags)})
+                    'edition': edition_link(tags), 'credited_source': credited_source(tags), 'route': 'legacy'})
     return out
 
 
@@ -648,7 +680,7 @@ def _slot_contents(links):
 def _no_key_reason(links):
     if any(link['tracked'] and link['edition'] for link in links):
         return 'its only tracked links are the weekly edition\'s, credited to newsletter'
-    return 'no own link with all four UTMs in the slot words'
+    return 'no own link with its tracking tags (from, src and utm_content, or all four UTMs) in the slot words'
 
 
 def _sessions(rows):
@@ -855,7 +887,8 @@ def post_window(block, words, config, start, end):
     if not contents:
         reason = ('its only tracked links are the weekly edition\'s, credited to newsletter'
                   if any(link['tracked'] and link['edition'] for link in links)
-                  else 'no own link with all four UTMs in its words')
+                  else 'no own link with its tracking tags (from, src and utm_content, or all four UTMs) in its '
+                       'words')
     elif not isinstance(block, dict) or block.get('measurement_id') != config['measurement_id']:
         reason = "today's directive carried no web_analytics for " + config['measurement_id']
     else:

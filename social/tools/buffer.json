@@ -107,13 +107,17 @@
     {
       "channel": "tiktok",
       "format": "carousel",
-      "status": "verified",
+      "status": "held",
       "verified_at": "2026-10-26",
-      "evidence_ref": ".scratch/channel-audit/first-carousel-experiment-20261026/fresh-owner/CLOSEOUT.md",
+      "evidence_ref": "Buffer readback in the ManyChat and Buffer plan Krish approved on 8 Dec 2026 (B4): of 7 errors on this engine's TikTok channel, 5 were spam flags, on 14, 17 and 20 Nov 2026, and one was a media error on 19 Nov 2026. The verification of 26 Oct 2026 (.scratch/channel-audit/first-carousel-experiment-20261026/fresh-owner/CLOSEOUT.md) is kept beside it as history.",
       "verified_operations": [
         "draft",
         "publish"
-      ]
+      ],
+      "held_since": "2026-12-09",
+      "failure": "Krish's TikTok account, photo carousel through Buffer: Buffer flagged posts as spam on 14, 17 and 20 Nov 2026 (5 spam flags), and one failed with a media error on 19 Nov 2026.",
+      "recheck_when": "Buffer or TikTok explains or clears the spam flags; then one bounded check under Krish's approval, never a repeat attempt. Decision 20 proposes freezing Buffer TikTok altogether.",
+      "alternative": "Krish's own native TikTok upload, under the applicable approval"
     },
     {
       "channel": "tiktok",

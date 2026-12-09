@@ -23,7 +23,14 @@ Runs on GitHub Actions three times a day (.github/workflows/measure.yml):
    decisions, attempt end);
 6. then keeps every post's own counts, each Note's free subscriptions among
    them, as the source clock record (engine/run/source_clock.py), a report of
-   its own, so post_metrics stays schema-valid.
+   its own, so post_metrics stays schema-valid;
+7. keeps the keyword ledger (the plan Krish approved on 8 Dec 2026, M2): the
+   cover counter's go:subscribe and signup by from and src, served by Control
+   Center behind features.site_counts, joined to each armed post in
+   specs/keywords.json, to its Buffer views and comments and to GA4 by the
+   DM's utm_content (engine/run/measure.py keyword_ledger). One row per armed
+   post goes to the ignored .scratch/measure/keyword-ledger.json and a
+   counts-only summary to the report; a cell nobody read is unknown with why.
 
 The numbers go only into the Control Center report and the ignored local
 copy. The log carries counts per verdict, notes and the cost line. Without
@@ -38,10 +45,11 @@ import sys
 from .. import divergent, engine_state, intensity, meter
 from ..cc_loop import (STATE_DIR, count, WEB_ANALYTICS_FILE, keep_subscribers, keep_web_analytics, revision, run, summary,
                        web_analytics_activity, web_analytics_block, web_analytics_summary)
-from ..control_center import SLUG, build_report, iso, objective
+from ..control_center import SLUG, STATE_MAX, build_report, iso, objective
 from ..core import instant, ny_time, read_json, today, write_json
 from . import buffer_reads, outcome, reconcile, source_clock
 from .ga4 import days_covered, directive_rows, join_directive, load_config, post_window
+from . import measure
 from .measure import SUBSCRIBER_WINDOW_HOURS, judge, judge_subscribers, share_rates
 from ..buffer_channels import BUFFER_CHANNEL_ID
 
@@ -293,8 +301,13 @@ def ga4_part(block, posts, config):
     return lines, None, joined
 
 
-def build(posts_read, block, now, root, mode, config, directive_pulled, state=None):
-    """The report and its work error. posts_read is buffer_reads.sent_posts output, or a {'note'} or {'error'}."""
+def build(posts_read, block, now, root, mode, config, directive_pulled, state=None, counter=None, keep=None):
+    """The report and its work error. posts_read is buffer_reads.sent_posts output, or a {'note'} or {'error'}.
+
+    counter is (the cover counter block or None, why unknown), as measure.counter_block reads it; None reads as not
+    served. keep, a dict, receives the keyword ledger under 'ledger' for the caller to write locally, and the keyword
+    posts waiting to be armed under 'arm_steps': they go first in the report's next_steps (1.20.0), or, with no
+    state to carry them, in one hold, so the step reaches Krish through Control Center and never the public log."""
     activity, holds, work_error = [], [], None
     if directive_pulled:
         activity.append({'line': "Pulled today's directive before reading any source"})
@@ -370,6 +383,11 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
     if hold:
         holds.append(hold)
     activity.append({'line': web_analytics_activity(web_analytics_summary(block))})
+    keep = keep if keep is not None else {}
+    lines, hold = keyword_part(posts_read, counter, block, config, now, root, keep, len(activity))
+    activity += [{'line': line} for line in lines]
+    if hold:
+        holds.append(hold)
     activity.append({'line': meter.cost_line('before this report')})
     activity.append({'line': 'Posted, sent, published and spent nothing'})
     objectives = [objective('new_subscribers', reason=NOT_MEASURED), objective('paid_boosts_usd', reason=NO_SPEND)]
@@ -392,10 +410,46 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
                           + ' days and no GA4 rows joined')
     activity.append({'line': outcome.line(row)})
     # 1.20.0: the engine's state rides on this report too (engine/engine_state.py), so the newest live report
-    # always carries it; acks are the runner's and the workspace jobs'.
+    # always carries it; acks are the runner's and the workspace jobs'. A keyword post waiting to be armed goes first
+    # among its next steps: that is how the step reaches Krish, never the public log (measure.arm_steps).
+    steps = keep.get('arm_steps')
+    if steps and state is not None:
+        seen = {step['line'] for step in steps}
+        state = dict(state, next_steps=(steps + [step for step in state.get('next_steps') or []
+                                                 if step['line'] not in seen])[:STATE_MAX['next_steps']])
+    elif steps:
+        holds.append({'reason': 'A keyword post waits for Krish to arm in ManyChat',
+                      'detail': '; '.join(step['line'] for step in steps)[:900]})
     report = build_report(run_id(now), mode, now, revision(root), now, status, objectives, activity, [], [], holds,
                           post_metrics=post_metrics(posts, now) or None, state=state)
     return report, work_error, counts
+
+
+# The report holds at most 40 activity lines; these come after the ledger's.
+TAIL_LINES = 3
+MAX_ACTIVITY = 40
+
+
+def keyword_part(posts_read, counter, block, config, now, root, keep, used):
+    """(report lines, hold or None) for the cover counter and the keyword ledger. Counts only in the lines."""
+    counter_value, counter_why = counter if counter is not None else (None, measure.COUNTER_OFF)
+    lines = [measure.counter_line(counter_value, counter_why)]
+    try:
+        rows = measure.armed_posts(root)
+    except (ValueError, OSError) as exc:
+        return lines, {'reason': 'Keyword ledger not kept: specs/keywords.json armed_posts could not be read',
+                       'detail': str(exc)[:900]}
+    if 'note' in posts_read or 'error' in posts_read:
+        buffer_why = 'Buffer was not read this run (' + str(posts_read.get('note') or posts_read.get('error')) + ')'
+    else:
+        buffer_why = None
+    ledger = measure.keyword_ledger(rows, counter_value, counter_why, posts_read.get('posts') or [], buffer_why,
+                                    block, now, config)
+    if keep is not None:
+        keep['ledger'] = ledger
+        keep['arm_steps'] = measure.arm_steps(posts_read.get('posts') or [], rows, root)
+    room = MAX_ACTIVITY - used - TAIL_LINES  # never past the report's 40 lines, whatever came before
+    return (lines + measure.ledger_lines(ledger, room - len(lines)))[:max(0, room)], None
 
 
 def read_buffer(client, note, now):
@@ -436,13 +490,15 @@ def main(argv=None, make_client=None, buffer=None, out=print, root=ROOT, environ
 
     def work(directive, pulled):
         block = web_analytics_block(directive) if pulled else _local_block(root)
+        counter = measure.counter_block(directive) if pulled else _local_counter(root)
         if pulled:
             keep_web_analytics(root, directive)
             keep_subscribers(root, directive)
+            _keep_counter(root, counter[0])
         state = engine_state.fields(root, intensity.state(root, clock(), directive), directive) if pulled else None
         posts_read = read_buffer(client, note, clock())
         seen['posts'] = posts_read.get('posts') or []
-        report, error, counts = build(posts_read, block, clock(), root, args.mode, config, pulled, state)
+        report, error, counts = build(posts_read, block, clock(), root, args.mode, config, pulled, state, counter, seen)
         seen['counts'] = counts
         return report, error
 
@@ -453,6 +509,7 @@ def main(argv=None, make_client=None, buffer=None, out=print, root=ROOT, environ
         if seen['posts']:
             write_json(root / STATE_DIR / 'source-clock.json', source_clock.record(seen['posts'], now))
         out(_counts_line(seen['counts']))
+        _keep_ledger(root, seen.get('ledger'), out)
         out('Dry run: report ' + report['status'] + ', payload_sha256 ' + report['payload_sha256'] + '; written to '
             + str(STATE_DIR / 'report-measure.json') + '; no Control Center call')
         out(meter.cost_line('in all'))
@@ -472,6 +529,7 @@ def main(argv=None, make_client=None, buffer=None, out=print, root=ROOT, environ
     _keep_live(seen.get('posts'), now, root)
     if 'counts' in seen:
         out(_counts_line(seen['counts']))
+    _keep_ledger(root, seen.get('ledger'), out)
     for line in summary(outcome, public=True):
         out(line)
     out(meter.cost_line('in all'))
@@ -503,6 +561,35 @@ def _keep_live(posts, now, root):
     words = divergent.live_words(posts, now, LOOKBACK_DAYS)[:divergent.MAX_OBVIOUS]
     if words:
         write_json(root / divergent.LIVE_FILE, words)
+
+
+def _keep_counter(root, block):
+    """Keep today's counter reading in the ignored .scratch/cc/, replaced each pull and removed when none came, so
+    an old reading never stands in for today's on a dry run."""
+    path = Path(root) / STATE_DIR / measure.COUNTER_FILE
+    if block is not None:
+        write_json(path, block)
+    elif path.exists():
+        path.unlink()
+
+
+def _local_counter(root):
+    path = Path(root) / STATE_DIR / measure.COUNTER_FILE
+    if not path.is_file():
+        return None, measure.NO_DIRECTIVE
+    try:
+        kept = read_json(path)
+    except (ValueError, OSError):
+        return None, 'the kept counter reading could not be read'
+    return measure.counter_from(kept)
+
+
+def _keep_ledger(root, ledger, out):
+    """Write the keyword ledger to the ignored .scratch/measure/ and log its shape only, never a figure."""
+    if ledger is None:
+        return
+    write_json(Path(root) / measure.LEDGER_FILE, ledger)
+    out(measure.ledger_public_line(ledger))
 
 
 def _local_block(root):

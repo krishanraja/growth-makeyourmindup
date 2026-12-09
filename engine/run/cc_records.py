@@ -16,6 +16,9 @@ proposal unless it carries a plan part) whose run_id names what it holds:
   its concepts (growth-mix-part/1) beside the proposal;
 - `makeyourmindup:claimed:<32 hex>` a go-live autorelease finished acting on
   (growth-golive-claim/1), which seeds cc_loop.claim_golives' ledger;
+- `makeyourmindup:weekclaim:<32 hex>` one line of the week's signed set that
+  autorelease released (growth-week-line-claim/1), keyed by the Monday, the
+  set's payload_sha256 and the slot id: that line is only checked after;
 - `makeyourmindup:mixslots:<YYYY-Www>:<plan key>:<i>` the week's slots
   (growth-mix-slots/1): which concept goes on which channel at which time, as
   the plan the handoff checked laid them out, in numbered chunks; the plan key
@@ -50,6 +53,7 @@ CHUNK = re.compile(r'^record ([a-z0-9-]+/[0-9]+) ([0-9]{1,2})/([0-9]{1,2}) ([A-Z
 REVIEW, INDEX, VERSION, PART, CLAIM = ('growth-derived-review/1', 'growth-derived-index/1', 'growth-mix-version/1',
                                        'growth-mix-part/1', 'growth-golive-claim/1')
 SLOTS, MOCKS = 'growth-mix-slots/1', 'growth-mock-manifest/1'
+WEEK_CLAIM = 'growth-week-line-claim/1'
 MAX_CHUNKS = 24  # numbered chunks of one record read before a reader holds loudly
 MAX_MOCK_RECORDS = 48  # numbered mock manifest records (every version's chunks) read before a lane holds loudly
 NO_SPEND = 'this engine has no spend authority, bought no boosts and does not read platform ad spend'
@@ -158,6 +162,13 @@ def version_run_id(week_label, number):
 def claim_run_id(proposal_id):
     """One claim per go-live, whatever decision it acted under: a go-live acts once (review 3, S4)."""
     return SLUG + ':claimed:' + hashlib.sha256(proposal_id.encode('utf-8')).hexdigest()[:32]
+
+
+def week_claim_run_id(monday, payload_sha256, slot_id):
+    """One claim per line of a week's signed set (autorelease.week_schedule_lane): a line acts once, so a post he
+    or Buffer put back to draft is never scheduled again by the same yes."""
+    key = '|'.join((str(monday), str(payload_sha256), str(slot_id)))
+    return SLUG + ':weekclaim:' + hashlib.sha256(key.encode('utf-8')).hexdigest()[:32]
 
 
 def plan_key(parts):

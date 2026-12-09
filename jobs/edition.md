@@ -85,7 +85,8 @@ email to the publication owner, and scheduling that one post after his press. No
 
 One file per edition: `.scratch/edition/<edition_date>/record.json`, never committed. It holds `edition_date`,
 `package_sha256`, `draft_url`, each part's `at` (with its offset) and `outcome`, the scheduled time as the page
-showed it with its zone, that time in New York, and `post_url` once published. Outcome codes: `draft_built`,
+showed it with its zone, that time in New York, and `post_url` and `sent_at` (the send time Substack shows, with
+its offset) once published. Outcome codes: `draft_built`,
 `draft_changed`, `images_pending`, `images_missing`, `branding_not_v5`, `not_ready`, `no_package`, `package_refused`,
 `no_press`, `press_mismatch`, `press_unreadable`, `too_late`, `scheduled`, `schedule_mismatch`, `wrong_audience`,
 `published`, `not_published`, `editor_changed`, `signed_out`, `browser_unavailable`. Every part ends with a final
@@ -156,7 +157,8 @@ in part B step 2.
    or is "Good news", which comes last; every claim (`thread.evidence`, `numbers.items` and every news item) carries
    `source_name`, an https `source_url` and its `quote`; every link of the edition's own carries all four edition tags
    with utm_content `edition-<edition_date>-<place>` (`specs/subscribe-route.json`, `edition`; `engine/route.py`
-   `edition_tags` reads one); the subject starts "Brain Food: " and never contains "AI Brain" (Ruling, Krish,
+   `edition_tags` reads one), except a `save_url`, which is `https://www.makeyourmindup.ai/?save=<id>&from=bf&src=edition-<edition_date>`
+   exactly (content-engine `config/weekly-edition.json` `save_links`; it lands on the site, which counts by from and src); the subject starts "Brain Food: " and never contains "AI Brain" (Ruling, Krish,
    2026-12-01); no em dash and no exclamation mark.
 4. **Open Substack** in the worker's Chromium (`https://home.makeyourmindup.ai/publish/home`). Signed out:
    record `signed_out` and stop. If a draft for this `edition_date` already exists, open it instead of starting a
@@ -177,13 +179,17 @@ in part B step 2.
    - "This week's pieces" as a heading, then each `piece`: `label` as a small heading, then `title` and `summary` as
      text, then the tagged `url` pasted on a line of its own so Substack makes its post card, which shows the cover.
      If it stays a plain link, keep it as a link whose text is `title`; never upload the cover. If `video_url` is not
-     null, one line "Watch the video" linked to it.
+     null, one line "Watch the video" linked to it. If the piece carries `save_url`, one line "Save" linked to it.
    - `numbers`: "The week in numbers" as a heading, then each item as one line: its `figure` in bold, then its `text`,
      then its `source_name` linked to its `source_url`. Then one line from `counts`, exactly as content-engine's
      preview writes it: "The daily editions carried <stories> stories this week: <industry> <stories>, ..." listing
      only the industries above zero, in the package's order, ending in a full stop.
    - `news` (only when the package has it): "Also worth knowing" as a heading, then each group's `topic` as a small
-     heading, then each item's `text`, with `source_name` linked to its `source_url`.
+     heading, then each item's `text`, with `source_name` linked to its `source_url`, then, when the item carries
+     `save_url`, " · " and the word "Save" linked to it.
+   - **Save links** (format change of 8 Dec 2026, makeyourmindup Build 4): a package carries `save_url` only once
+     Krish has approved the Save link in the edition's format (content-engine `config/weekly-edition.json`
+     `save_links.on`, with his words in `approved_by`). Never add one the package does not carry, and never change one.
    - **Figures are left out, for now.** `thread.figure`, each piece's `figure` and `numbers.card` are not placed and are
      not picture slots: `docs/V5-REBRAND.md` section 5 says the email's only images are the photos and the sign-off,
      and the format 2 figures wait on Krish's call (content-engine PR 1080). Record each one left out, with its alt
@@ -248,7 +254,8 @@ holds.
 2. Open the post's public address and the publication's posts list. Check that it is published, dated
    `edition_date`, and that Substack shows it was sent by email to all subscribers (its audience is Everyone and its
    stats show recipients, or the post says it was emailed). Read only: never edit it.
-3. Record `published` with `post_url`, or `not_published` with what the page showed. Do nothing else: never
+3. Record `published` with `post_url` and `sent_at`, the time Substack shows the email went out, with its offset,
+   or `not_published` with what the page showed. Do nothing else: never
    publish now, never resend. The Claude session reads the record, ticks the board, and schedules the Saturday
    Note in Buffer once Krish has signed it. The Monday read (`jobs/subscribers.md`, step 6b) takes its numbers.
 

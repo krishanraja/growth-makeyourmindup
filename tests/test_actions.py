@@ -239,7 +239,11 @@ class WorkflowTests(unittest.TestCase):
                        'python growth.py run measure auto --deliver'):
             self.assertIn(needle, text)
         self.assertLess(text.index('python growth.py run keys'), text.index('python growth.py run measure auto'))
-        self.assertEqual(re.findall(r'^\s+(\w+): (?:read|write)$', text, re.M), ['contents'])
+        # The measure job reads; only the capabilities job beside it writes, one file, once decision 20 is signed
+        # (tests/test_capability_refresh.py).
+        measure = text.split('\n  capabilities:\n')[0]
+        self.assertEqual(re.findall(r'^\s+(\w+): (?:read|write)$', measure, re.M), ['contents'])
+        self.assertEqual(re.findall(r'^\s+contents: (read|write)$', text, re.M), ['read', 'write'])
 
 
     def test_learn_runs_on_sunday_before_the_plan_and_commits_only_its_learn_file(self):

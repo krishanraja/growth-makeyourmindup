@@ -93,6 +93,14 @@ HANDLED_MEDIA = {'image': {'altText', 'userTags'}, 'video': {'title', 'thumbnail
 # The services whose grid or player shows a video's cover (engine/run/cover_gate.py COVER_SERVICES, kept here so
 # this client imports nothing of the engine's).
 COVER_SERVICES = ('instagram', 'tiktok', 'youtube', 'facebook', 'threads', 'twitter')
+# Where a post's one subscribe link is written in PostInputMetaData (specs/subscribe-route.json link_field, the
+# plan Krish approved on 8 Dec 2026, B2): Buffer's metadata key and field for each channel whose link sits outside
+# the words. The other fields are never written here: a YouTube description (and the words on threads and x) is the
+# post's text, which Krish signs, and Instagram and TikTok carry their link on the profile. Field names in
+# PostInputMetaData are inferred from the read selection above, not read with introspect_schema: read them before
+# intensity.json conversion link_field_rules_live is turned on.
+LINK_INPUT = {'facebook': ('facebook', 'firstComment'), 'substack-notes': ('substack', 'linkAttachment')}
+LINK_ELSEWHERE = ('description', 'text', 'profile', 'profile_or_keyword')
 
 
 def _offset_ok(value):
@@ -360,8 +368,12 @@ def _has_link(meta):
     return bool((meta.get('linkAttachment') or {}).get('url')) if isinstance(meta.get('linkAttachment'), dict) else False
 
 
-def _metadata_input(post):
-    """The draft's stored metadata as PostInputMetaData, or a CarryHold."""
+def _metadata_input(post, link_card=None):
+    """The draft's stored metadata as PostInputMetaData, or a CarryHold.
+
+    link_card is the one link card a Substack Note may carry forward: its post's counted subscribe link
+    (engine/route.py link_field, field linkAttachment), passed only while the gate's per-channel rules are on. Any
+    other card, and every card when link_card is None, holds as link_preview_held, as before (F03)."""
     meta = post.get('metadata')
     if meta is None:
         return None
@@ -423,14 +435,17 @@ def _metadata_input(post):
         return {'youtube': out}
     if kind == 'SubstackPostMetadata':
         if _has_link(meta):
-            raise CarryHold('link_preview_held')
+            if link_card is None or meta['linkAttachment']['url'] != link_card:
+                raise CarryHold('link_preview_held')
+            return {'substack': {'linkAttachment': {'url': link_card}}}
         return None
     raise CarryHold('unknown_metadata')
 
 
-def carried(post):
+def carried(post, link_card=None):
     """Everything an edit sends besides the post id, words, dueAt and mode:
-    every asset with its metadata, the post metadata and the fixed flags."""
+    every asset with its metadata, the post metadata and the fixed flags.
+    link_card: _metadata_input's one Substack link card, or None."""
     out = {'assets': [_asset_input(a) for a in post.get('assets') or []],
            'schedulingType': 'automatic', 'saveToDraft': False}
     if post.get('channelService') in COVER_SERVICES and any(
@@ -439,14 +454,56 @@ def carried(post):
         # F133 (Ruling, Krish, 2026-11-15): a video with no cover frame shows frame 0 on the grid. Never carried
         # forward with a null offset: content-engine names the cover frame first (engine/run/cover_gate.py).
         raise CarryHold('video_without_cover_offset')
-    meta = _metadata_input(post)
+    meta = _metadata_input(post, link_card)
     if meta:
         out['metadata'] = meta
     return out
 
 
-def edit_input(post, due_at, text=None):
+def with_link(channel, metadata, link, line=None):
+    """metadata (PostInputMetaData, or None) with the post's one subscribe link written in its channel's field,
+    never into the text (specs/subscribe-route.json link_field; the plan Krish approved on 8 Dec 2026, B2).
+
+    link is engine/route.py link_field's answer for this post, {channel, field, url, in_words}. On Facebook the first
+    comment is line (its words, which carry url exactly) or url alone; on Substack Notes the link card is {url}. A
+    field that is the words (a YouTube description; threads and x) or the profile (Instagram, TikTok) is not written
+    here and metadata comes back unchanged: the words carry it as Krish signed them, the profile as its owner set
+    it, and the subscribe gate checks both. CarryHold when the link is for another channel or is not https
+    (link_refused), when line does not carry url (link_line_without_link), or when the field already holds something
+    else (first_comment_set, link_card_set): a field is never overwritten. Returns a new dict; metadata is not
+    changed."""
+    if (not isinstance(link, dict) or link.get('channel') != channel or not isinstance(link.get('url'), str)
+            or not link['url'].startswith('https://')):
+        raise CarryHold('link_refused')
+    if link.get('field') in LINK_ELSEWHERE:
+        return metadata
+    if channel not in LINK_INPUT or LINK_INPUT[channel][1] != link.get('field'):
+        raise CarryHold('link_refused')
+    key, field = LINK_INPUT[channel]
+    out = {name: dict(value) if isinstance(value, dict) else value for name, value in (metadata or {}).items()}
+    service = out.setdefault(key, {})
+    if field == 'firstComment':
+        words = link['url'] if line is None else line
+        if not isinstance(words, str) or link['url'] not in words.split():
+            raise CarryHold('link_line_without_link')
+        if service.get('firstComment') not in (None, '', words):
+            raise CarryHold('first_comment_set')
+        service['firstComment'] = words
+    else:
+        card = service.get('linkAttachment')
+        if card not in (None, {}) and card != {'url': link['url']}:
+            raise CarryHold('link_card_set')
+        service['linkAttachment'] = {'url': link['url']}
+    return out
+
+
+def edit_input(post, due_at, text=None, link=None, line=None):
     """EditPostInput for one draft: id, words, every asset, metadata, exact time.
+
+    link (engine/route.py link_field's answer, with line for a Facebook first comment) writes the post's one
+    subscribe link in its field through with_link, never into the words; a Substack link card already on the draft
+    is carried when it is that link. The caller passes link only while intensity.json conversion
+    link_field_rules_live is on; with link None the edit is exactly what it was.
 
     Every word it would schedule (the text, carried alt text, titles and first
     comments) runs content-engine's copy lint the way release does
@@ -460,7 +517,13 @@ def edit_input(post, due_at, text=None):
     if not isinstance(words, str) or not words.strip():
         raise CarryHold('no_words')
     payload = {'id': post['id'], 'text': words, 'mode': SCHEDULE_MODE, 'dueAt': due_at}
-    payload.update(carried(post))
+    card = link['url'] if isinstance(link, dict) and link.get('field') == 'linkAttachment' else None
+    payload.update(carried(post, card))
+    if link is not None:
+        channel = {'substack': 'substack-notes', 'twitter': 'x'}.get(post.get('channelService'), post.get('channelService'))
+        metadata = with_link(channel, payload.get('metadata'), link, line)
+        if metadata:
+            payload['metadata'] = metadata
     if copy_errors(payload['text']) or media_copy_errors(payload):
         raise CarryHold('copy_lint_refused')
     return payload

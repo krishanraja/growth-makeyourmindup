@@ -25,6 +25,16 @@ class ReconcileTests(unittest.TestCase):
                                                      '?utm_source=x&utm_content=slot')))
         self.assertFalse(reconcile.routed(post('threads', 'TEST FIXTURE ONLY. No link.')))
 
+    def test_the_planned_instagram_line_points_to_the_profile_link(self):
+        # Defect 7 of the 8 Dec review: "...is on the link in our profile." is a profile pointer, for reconcile and
+        # for the gate alike, so approving it never raises the no-route alarm.
+        from engine import intensity, subscribe_gate
+        [planned] = [e['line'] for e in subscribe_gate.keywords()['profile_lines'] if e['status'] == 'proposed']
+        self.assertIn('link in our profile', planned)
+        self.assertTrue(reconcile.routed(post('instagram', 'TEST FIXTURE ONLY. A synthetic reel.\n' + planned)))
+        cta = {'url': route.profile_url('instagram'), 'placement': 'profile_link'}
+        self.assertEqual(intensity.subscribe_errors(cta, 'instagram', 'TEST FIXTURE ONLY.\n' + planned, None, 5), [])
+
     def test_a_route_in_the_first_comment_counts_and_an_article_link_does_not(self):
         from engine.run.buffer_reads import _words
         url = route.subscribe_url('instagram', 'slot-3')

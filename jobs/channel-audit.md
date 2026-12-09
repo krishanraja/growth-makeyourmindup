@@ -114,3 +114,36 @@ LinkedIn is Krish's alone (`KRISH_ONLY`): the engine never saves it, and it keep
 2026: "LinkedIn won't let me add that link as a feature, so I'm just going to keep it as it is." Never list a LinkedIn
 profile link for him again, and never report its missing link as an alignment problem.
 Substack has no profile link target: its subscribe button is the publication's own.
+
+## Proposed, off until Krish says yes: every bio points at the week's question card (Build 5, plan of 8 Dec 2026)
+
+The plan Krish approved on 8 Dec 2026 points each social bio at one page, makeyourmindup.ai/q: the week's Brain Food
+question over its three stories, each with Save, and the sign-up. An arrival there is counted as `q_open` by the
+channel's `from`, and a sign-up as `signup` with `src=q` (makeyourmindup `apps/cover/lib/utm.ts`). The links are
+content-engine `config/subscribe-links.json` `bio_route`, the one place they are written, and this job reads them
+from there.
+
+While `bio_route.on` is false this section does nothing, and the approved table above stands. It turns on only when
+Krish says yes to the bio change and his words are written into `bio_route.approved_by`. From then, at each audit,
+each account's profile link is set to its `bio_route.links` value with `link_purpose: align_subscription`, through
+`audit begin` and `audit reconcile` exactly as above, and the table above no longer applies to those accounts:
+
+| Account | Profile link once on |
+|---|---|
+| instagram | `https://www.makeyourmindup.ai/q?from=ig` |
+| youtube | `https://www.makeyourmindup.ai/q?from=yt` |
+| facebook | `https://www.makeyourmindup.ai/q?from=fb` |
+| tiktok | `https://www.makeyourmindup.ai/q?from=tt` |
+| x | `https://www.makeyourmindup.ai/q` (frozen: no `from`, counted as `mym`) |
+
+Three profile link targets are written down today, and only one can be the bios' link: the approved legacy table
+above, the counted `/go/subscribe?from=<code>&src=bio` that `engine/route.py` `profile_url` builds once
+`counted_route_live` is on, and this section's `/q` card. The audit's code reads one source, `intensity.json`
+`conversion` (`engine/channel_audit.py` through `intensity.page_of`), so it accepts the first two and refuses `/q`.
+When Krish picks the target, that page goes into `intensity.json` `conversion` and `route.profile_url` in the same
+change, and `tests/test_channel_audit.py` proves the audit accepts what `profile_url` builds.
+
+Threads closes and gets no link. LinkedIn stays Krish's alone: he sets his own profile, and the weekly LinkedIn post
+that carries `https://www.makeyourmindup.ai/q/<Saturday>?from=li` is his to post (makeyourmindup `npm run q-draft`).
+The seven-day test is read with makeyourmindup `npm run tally -- --days 7`: under 10 `q_open` from the social
+channels, or no sign-up from them, and the bios go back to the table above.

@@ -326,6 +326,29 @@ class MeasureJobTests(unittest.TestCase):
             self.assertIn('Before it goes out: 2 posts Buffer has scheduled', lines)
             self.assertNotIn('TEST FIXTURE', json.dumps(report['holds']))
 
+    def test_signing_decision_20_never_stops_reading_a_frozen_channel(self):
+        # Defect 1 of the 8 Dec review: decision 20 stops writes only. Signed, the measure job still reads and judges
+        # threads (frozen) history, and the pre-send check still holds an X post scheduled with no route.
+        from engine import buffer_channels
+        scheduled = post(900, 'x', 0, with_metrics=False, text='TEST FIXTURE ONLY. No link.')
+        scheduled.update(status='scheduled', dueAt='2026-11-05T20:00:00.000Z')
+        with patch.object(buffer_channels, 'DECISION_20_SIGNED', '2026-11-01'), \
+                tempfile.TemporaryDirectory() as folder:
+            self.workspace(folder)
+            (Path(folder) / 'docs').mkdir()
+            shutil.copy(ROOT / 'docs' / 'NORTH_STAR.md', Path(folder) / 'docs' / 'NORTH_STAR.md')
+            shutil.copy(ROOT / 'intensity.json', Path(folder) / 'intensity.json')
+            code, text = self.run_main(['--now', NOW, '--mode', 'synthetic'], folder,
+                                       (FakeBuffer(self.posts() + [scheduled]), None))
+            self.assertEqual(code, 0, text)
+            self.assertIn('measure: works=0 neutral=0 fails=0 insufficient=9', text)
+            report = validate_report(read_json(Path(folder) / '.scratch/cc/report-measure.json'))
+            lines = ' | '.join(a['line'] for a in report['activity'])
+            self.assertIn('Read 9 sent posts from Buffer on 2 of 7 pinned channels', lines)
+            self.assertNotIn('Buffer channel not pinned', json.dumps(report['holds']))
+            held = [h for h in report['holds'] if h['reason'].startswith('Scheduled post with no tracked')]
+            self.assertEqual(len(held), 1, report['holds'])
+
     def test_without_buffer_it_still_runs_the_ga4_part(self):
         with tempfile.TemporaryDirectory() as folder:
             self.workspace(folder)

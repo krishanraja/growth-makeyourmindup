@@ -1,0 +1,389 @@
+{
+  "_note": "Synthetic Buffer posts for tests/test_capability_refresh.py. Every post id, asset url and word is made up; the channel ids are this engine's own pinned table (engine/buffer_channels.py) and one other venture's denied id, never a person.",
+  "now": "2026-12-09T15:00:00Z",
+  "sent": [
+    {
+      "id": "f00d00000000000000000001",
+      "status": "sent",
+      "via": "buffer",
+      "sentAt": "2026-12-05T14:00:00Z",
+      "channel": {
+        "id": "6adccb3a778b240e2fafbb63",
+        "name": "synthetic",
+        "service": "instagram",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "image",
+          "source": "https://example.invalid/i0.png",
+          "mimeType": "image/png"
+        },
+        {
+          "type": "image",
+          "source": "https://example.invalid/i1.png",
+          "mimeType": "image/png"
+        },
+        {
+          "type": "image",
+          "source": "https://example.invalid/i2.png",
+          "mimeType": "image/png"
+        }
+      ],
+      "metadata": {
+        "type": "post"
+      }
+    },
+    {
+      "id": "f00d00000000000000000002",
+      "status": "sent",
+      "via": "buffer",
+      "sentAt": "2026-12-07T15:00:00Z",
+      "channel": {
+        "id": "6adccb3a778b240e2fafbb63",
+        "name": "synthetic",
+        "service": "instagram",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "video",
+          "source": "https://example.invalid/v.mp4",
+          "mimeType": "video/mp4",
+          "video": {
+            "title": null,
+            "thumbnailOffset": 1200
+          }
+        }
+      ],
+      "metadata": {
+        "type": "reel"
+      }
+    },
+    {
+      "id": "f00d00000000000000000003",
+      "status": "sent",
+      "via": "api",
+      "sentAt": "2026-12-08T16:00:00Z",
+      "channel": {
+        "id": "6adccf83778b240e2fafe7af",
+        "name": "synthetic",
+        "service": "youtube",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "video",
+          "source": "https://example.invalid/v.mp4",
+          "mimeType": "video/mp4",
+          "video": {
+            "title": null,
+            "thumbnailOffset": 1200
+          }
+        }
+      ],
+      "metadata": {
+        "title": "Synthetic"
+      }
+    },
+    {
+      "id": "f00d00000000000000000004",
+      "status": "sent",
+      "via": "buffer",
+      "sentAt": "2026-12-06T13:00:00Z",
+      "channel": {
+        "id": "6ae09edc2f1f5ed648e9e48c",
+        "name": "synthetic",
+        "service": "substack",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [],
+      "metadata": {}
+    },
+    {
+      "id": "f00d00000000000000000005",
+      "status": "sent",
+      "via": "buffer",
+      "sentAt": "2026-11-20T13:00:00Z",
+      "channel": {
+        "id": "6adccbf5778b240e2fafc457",
+        "name": "synthetic",
+        "service": "twitter",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [],
+      "metadata": {}
+    },
+    {
+      "id": "f00d00000000000000000006",
+      "status": "sent",
+      "via": "buffer",
+      "sentAt": "2026-12-01T13:00:00Z",
+      "channel": {
+        "id": "6adccbdd778b240e2fafc32e",
+        "name": "synthetic",
+        "service": "tiktok",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "image",
+          "source": "https://example.invalid/i0.png",
+          "mimeType": "image/png"
+        },
+        {
+          "type": "image",
+          "source": "https://example.invalid/i1.png",
+          "mimeType": "image/png"
+        },
+        {
+          "type": "image",
+          "source": "https://example.invalid/i2.png",
+          "mimeType": "image/png"
+        },
+        {
+          "type": "image",
+          "source": "https://example.invalid/i3.png",
+          "mimeType": "image/png"
+        }
+      ],
+      "metadata": {
+        "type": "carousel"
+      }
+    },
+    {
+      "id": "f00d00000000000000000007",
+      "status": "sent",
+      "via": "network",
+      "sentAt": "2026-12-02T13:00:00Z",
+      "channel": {
+        "id": "6adccb3a778b240e2fafbb63",
+        "name": "synthetic",
+        "service": "instagram",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "image",
+          "source": "https://example.invalid/i0.png",
+          "mimeType": "image/png"
+        }
+      ],
+      "metadata": {
+        "type": "post"
+      }
+    },
+    {
+      "id": "f00d00000000000000000008",
+      "status": "sent",
+      "via": "buffer",
+      "sentAt": "2026-12-03T13:00:00Z",
+      "channel": {
+        "id": "6ae096d32f1f5ed648e99e98",
+        "name": "synthetic",
+        "service": "facebook",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "image",
+          "source": "https://example.invalid/i0.png",
+          "mimeType": "image/png"
+        }
+      ],
+      "metadata": {
+        "type": "post"
+      }
+    },
+    {
+      "id": "f00d00000000000000000009",
+      "status": "sent",
+      "via": "buffer",
+      "sentAt": "2026-12-04T13:00:00Z",
+      "channel": {
+        "id": "6adccb3a778b240e2fafbb63",
+        "name": "synthetic",
+        "service": "instagram",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "video",
+          "source": "https://example.invalid/v.mp4",
+          "mimeType": "video/mp4",
+          "video": {
+            "title": null,
+            "thumbnailOffset": 1200
+          }
+        },
+        {
+          "type": "image",
+          "source": "https://example.invalid/i0.png",
+          "mimeType": "image/png"
+        }
+      ],
+      "metadata": {
+        "type": "post"
+      }
+    },
+    {
+      "id": "f00d0000000000000000000a",
+      "status": "sent",
+      "via": "buffer",
+      "sentAt": "2026-12-08T13:00:00Z",
+      "channel": {
+        "id": "6adccc1e778b240e2fafc615",
+        "name": "synthetic",
+        "service": "facebook",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "image",
+          "source": "https://example.invalid/i0.png",
+          "mimeType": "image/png"
+        }
+      ],
+      "metadata": {
+        "type": "story"
+      }
+    },
+    {
+      "id": "f00d0000000000000000000b",
+      "status": "sent",
+      "via": "buffer",
+      "sentAt": "2026-12-04T13:00:00Z",
+      "channel": {
+        "id": "6adccc1e778b240e2fafc615",
+        "name": "synthetic",
+        "service": "facebook",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "video",
+          "source": "https://example.invalid/v.mp4",
+          "mimeType": "video/mp4",
+          "video": {
+            "title": null,
+            "thumbnailOffset": 1200
+          }
+        }
+      ],
+      "metadata": {
+        "type": "reel"
+      }
+    }
+  ],
+  "errored": [
+    {
+      "id": "f00d00000000000000000015",
+      "status": "error",
+      "dueAt": "2026-12-03T13:00:00Z",
+      "channel": {
+        "id": "6adccc1e778b240e2fafc615",
+        "name": "synthetic",
+        "service": "facebook",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "image",
+          "source": "https://example.invalid/i0.png",
+          "mimeType": "image/png"
+        }
+      ],
+      "metadata": {
+        "type": "post"
+      },
+      "error": {
+        "message": "The platform flagged this post as spam"
+      }
+    },
+    {
+      "id": "f00d00000000000000000016",
+      "status": "error",
+      "dueAt": "2026-12-03T13:00:00Z",
+      "channel": {
+        "id": "6af6cf0f62b70b94b017c3b0",
+        "name": "synthetic",
+        "service": "threads",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [],
+      "metadata": {
+        "type": "post"
+      },
+      "error": {
+        "message": "Media processing failed"
+      }
+    },
+    {
+      "id": "f00d00000000000000000017",
+      "status": "error",
+      "dueAt": "2026-12-02T13:00:00Z",
+      "channel": {
+        "id": "6adccc1e778b240e2fafc615",
+        "name": "synthetic",
+        "service": "facebook",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "video",
+          "source": "https://example.invalid/v.mp4",
+          "mimeType": "video/mp4",
+          "video": {
+            "title": null,
+            "thumbnailOffset": 1200
+          }
+        }
+      ],
+      "metadata": {
+        "type": "reel"
+      },
+      "errorMessage": "Rejected: spam"
+    },
+    {
+      "id": "f00d00000000000000000018",
+      "status": "error",
+      "dueAt": "2026-12-05T13:00:00Z",
+      "channel": {
+        "id": "6adccc1e778b240e2fafc615",
+        "name": "synthetic",
+        "service": "facebook",
+        "isDisconnected": false,
+        "isLocked": false
+      },
+      "assets": [
+        {
+          "type": "video",
+          "source": "https://example.invalid/v.mp4",
+          "mimeType": "video/mp4",
+          "video": {
+            "title": null,
+            "thumbnailOffset": 1200
+          }
+        }
+      ],
+      "metadata": {
+        "type": "reel"
+      },
+      "errorMessage": "Spam filter"
+    }
+  ]
+}
