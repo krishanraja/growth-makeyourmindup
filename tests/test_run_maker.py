@@ -41,6 +41,7 @@ from engine.buffer_channels import BUFFER_CHANNEL_ID
 from engine.control_center import ProtocolError
 from engine.run import anthropic_api, autorelease, buffer_api, buffer_drafts, cc_records, handoff, maker
 from engine.run.buffer_api import BufferError
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 ROOT = Path(__file__).resolve().parents[1]
 PID = 'makeyourmindup:mix:2026-W46'

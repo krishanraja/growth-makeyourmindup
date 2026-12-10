@@ -1,5 +1,12 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-10: Krish signed decision 20. Asked "Do you want to sign decision 20 now?", he chose "Sign it today
+  (Recommended)". `engine/buffer_channels.py` DECISION_20_SIGNED is now 2026-12-10. In force from merge: Threads,
+  Instagram, YouTube and Substack Notes are kept; Facebook's trial runs to 2026-12-27; X takes only unscheduled drafts
+  that wait for his approval in Buffer (release and autorelease never schedule it); TikTok takes no Buffer write, since
+  he uploads natively. The capability refresh (`growth.py run capabilities`) now writes social/tools/buffer.json. Tests
+  of release mechanics on X and TikTok fixtures pin it unsigned (`tests/decision20.py`). Nothing was sent, posted,
+  scheduled or spent.
 - 2026-12-10: Ruling (Krish, 2026-12-10): "A, use that week's news" (his words, relayed by the coordinating session).
   The option he chose: while makeyourmindup is quiet, each week's story for his own X, TikTok and LinkedIn comes from
   that week's news, sourced and checked the same way, and his personal TikTok ends on his bio link to Brain Food. That

@@ -26,6 +26,7 @@ from engine import concepts, mix
 from engine.control_center import amended_digest
 from engine.run import autorelease, cc_records, handoff
 from engine.run.autorelease import draft_line, spec_digest
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 
 class Base(unittest.TestCase):

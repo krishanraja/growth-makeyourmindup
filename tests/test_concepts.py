@@ -15,6 +15,7 @@ from engine import concepts
 from engine.core import write_json
 from engine.run import release, spec as spec_module
 from engine.share import compare_send_test, slot_send_test_request
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / 'tests' / 'fixtures' / 'release'

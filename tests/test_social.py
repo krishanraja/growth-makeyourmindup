@@ -13,6 +13,7 @@ from unittest import mock
 from engine.buffer_channels import BUFFER_CHANNEL_ID, DENIED_CHANNELS, HANDED_OFF_CHANNELS
 from engine.social import (ROOT, command, draft_target_errors, inventory, package_digest, preflight, route,
                            validate)
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 # A realistic share block (Krish, 2026-10-28: every snackable package says why one person sends it to another).
 SHARE = {'sender': 'a head of marketing at a mid-size retailer',

@@ -19,6 +19,7 @@ except ImportError:  # run as tests.test_board_mix
 
 from engine import offday
 from engine.run import autorelease, board_tick
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 WEEK = '2026-11-09'
 # A growth-offdays/1 file as `growth.py mix offdays` writes it. Its hash below was computed by content-engine's own

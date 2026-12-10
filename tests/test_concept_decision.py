@@ -20,6 +20,7 @@ from engine.run import decision as decide, release, spec as spec_module
 from engine.social import validate
 from tests import test_concepts
 from tests.test_mix import WEEK, full_plan, ideas, inventory_of
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = '2026-11-08T18:00:00-05:00'
