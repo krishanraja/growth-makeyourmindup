@@ -1,5 +1,10 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-10: Ruling (Krish, 2026-12-10): "A, use that week's news" (his words, relayed by the coordinating session).
+  The option he chose: while makeyourmindup is quiet, each week's story for his own X, TikTok and LinkedIn comes from
+  that week's news, sourced and checked the same way, and his personal TikTok ends on his bio link to Brain Food. That
+  ending replaces "The full story is free at makeyourmindup.ai." on his personal TikTok only. Nothing was sent, posted,
+  scheduled or spent.
 - 2026-12-10: Decision 20 follows the personal social media plan Krish locked on 10 December 2026
   (https://claude.ai/artifact/HkL8VC7PM3nnBD9iCwB4JN). His answers there, 9 and 10 December: keep Threads open and fed
   by Buffer (question 1, yes); post on X as himself, one a day, each post approved by him in Buffer, with the 28 weekly
