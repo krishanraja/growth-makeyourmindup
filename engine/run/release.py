@@ -445,7 +445,8 @@ def resolve_channel(slot, channels, for_write=False):
     channel = found[0]
     if not (isinstance(channel.get('id'), str) and BUFFER_ID.match(channel['id'])):
         raise ValueError('Buffer channelId is malformed in the list_channels readback')
-    errors = (write_errors(slot['channel'], channel['id'], slot_day(slot)) if for_write
+    errors = (write_errors(slot['channel'], channel['id'], slot_day(slot),
+                            slot.get('publish_mode') == 'krish_click' or slot.get('due_at') is None) if for_write
               else channel_id_errors(slot['channel'], channel['id']))
     if errors:
         raise ValueError(errors[0] + '; never guess')
@@ -584,7 +585,7 @@ def call_arguments(slot, channel, now=None, target=None, formats=None):
     if not isinstance(channel, dict) or channel.get('service') != service \
             or not (isinstance(channel.get('id'), str) and BUFFER_ID.match(channel['id'])):
         raise ValueError('Buffer channel must be the live ' + service + ' entry from list_channels')
-    pinned = write_errors(slot['channel'], channel['id'], slot_day(slot))
+    pinned = write_errors(slot['channel'], channel['id'], slot_day(slot), is_draft(slot))
     if pinned:
         raise ValueError(pinned[0])
     if slot['buffer_channel_id'] is not None and channel['id'] != slot['buffer_channel_id']:
@@ -737,7 +738,7 @@ def argument_errors(call, slot, formats=None):
         out.append('the call names no Buffer channel; release only acts on a pinned channel')
     for i, channel_id in enumerate(named):
         if channel_id not in named[:i]:
-            out += write_errors(slot['channel'], channel_id, slot_day(slot))
+            out += write_errors(slot['channel'], channel_id, slot_day(slot), args.get('saveToDraft') is True)
     if 'text' in args:
         out += copy_errors(args['text'])
         out += share_ask_errors(slot, args['text'], formats)

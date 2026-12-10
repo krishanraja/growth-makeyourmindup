@@ -80,7 +80,7 @@ class DraftBuffer(Buffer):
         link and line: the post's one subscribe link (engine/route.py link_field) and, for a first comment, its
         words, written by buffer_api.with_link while the gate's per-channel rules are on. urgency (None reads it) and
         root are the subscribe gate's: the whole call is gated by subscribe_gate.errors before it is sent."""
-        if channel not in DRAFT_CHANNELS or write_errors(channel, channel_id):
+        if channel not in DRAFT_CHANNELS or write_errors(channel, channel_id, draft=True):
             raise BufferError('draft_channel_refused')
         if not isinstance(text, str) or not text.strip():
             raise BufferError('no_words')

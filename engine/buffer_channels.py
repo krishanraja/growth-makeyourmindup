@@ -13,9 +13,11 @@ other ventures' ids refused) and is what a read path checks: the measure job, th
 pre-send check still read and judge a frozen channel's history. write_errors adds decision 20 and is what every
 write path checks (release's scheduling, social preflight, the Buffer drafts and autorelease).
 
-Decision 20 (the ManyChat and Buffer plan Krish approved on 8 Dec 2026, B1 and B5) keeps three channels
-(KEPT_CHANNELS), trials Facebook to a last day (TRIAL_CHANNELS) and freezes the rest (PROPOSED_FROZEN). It
-is built and off: until Krish signs decision 20, DECISION_20_SIGNED is None, frozen_channels() is empty and
+Decision 20 (the ManyChat and Buffer plan Krish approved on 8 Dec 2026, B1 and B5, as changed by the personal
+social media plan he locked on 10 Dec 2026) keeps four channels (KEPT_CHANNELS: Threads stays open and fed by
+Buffer), trials Facebook to a last day (TRIAL_CHANNELS), lets Krish's X take only drafts that wait for his approval
+in seven weekly slots (APPROVAL_ONLY_CHANNELS) and freezes TikTok in Buffer, because he uploads it natively
+(PROPOSED_FROZEN). It is built and off: until Krish signs decision 20, DECISION_20_SIGNED is None, frozen_channels() is empty and
 nothing here changes which posts can go out or what Control Center is told. Signing is one reviewed change:
 the date he signed goes in DECISION_20_SIGNED, and the test that pins it changes in the same commit. Signing stops
 new writes on a frozen channel only: its history is still read and measured (write_errors, below).
@@ -57,13 +59,23 @@ DENIED_CHANNELS = {'6ae09bba2f1f5ed648e9cbfc': 'fulltime.fm TikTok',
 
 # Decision 20, as proposed. The channel keys are this table's: Substack is 'substack-notes', Krish's
 # profile that carries Notes. Kept channels post; a trial channel posts through its last New York day
-# (inclusive) and is refused after it unless Krish extends the date here; every other pinned channel is
-# frozen. Krish has not signed it yet, so DECISION_20_SIGNED is None and none of it is in force.
-KEPT_CHANNELS = frozenset({'instagram', 'youtube', 'substack-notes'})
+# (inclusive) and is refused after it unless Krish extends the date here; an approval-only channel takes
+# only an unscheduled draft, which waits in Buffer for Krish's yes, and never a scheduled post; a frozen
+# channel takes no write at all. Krish has not signed it yet, so DECISION_20_SIGNED is None and none of it
+# is in force.
+# Personal social media plan, locked 10 Dec 2026 (https://claude.ai/artifact/HkL8VC7PM3nnBD9iCwB4JN,
+# questions 1, 3 and 4): Threads is kept and fed by Buffer; X @TheRealKrisho posts as Krish, one a day,
+# each post saved as a draft that needs his approval, with Buffer's 28 weekly X slots cut to 7; TikTok
+# @therealkrisho is uploaded by hand in TikTok, with no Buffer slots.
+KEPT_CHANNELS = frozenset({'instagram', 'youtube', 'substack-notes', 'threads'})
 TRIAL_CHANNELS = {'facebook': '2026-12-27'}
-PROPOSED_FROZEN = frozenset({'x', 'threads', 'tiktok'})
+APPROVAL_ONLY_CHANNELS = {'x': 7}  # channel -> Buffer posting slots a week; drafts only, each approved by Krish
+PROPOSED_FROZEN = frozenset({'tiktok'})
 DECISION_20_SIGNED = None  # 'YYYY-MM-DD', the day Krish signs decision 20; None while it is unsigned
 FROZEN_REASON = 'frozen by decision 20'
+NATIVE_ONLY = {'tiktok': 'Krish uploads it natively in TikTok, never through Buffer'}
+APPROVAL_ONLY_REASON = ('approval-only by decision 20: it takes only an unscheduled draft that waits for '
+                        'Krish\'s approval, never a scheduled post')
 
 
 def frozen_channels():
@@ -78,16 +90,20 @@ def trial_open(channel, day=None):
     return end is not None and (day or ny_today()) <= end
 
 
-def decision_20_errors(channel, day=None):
+def decision_20_errors(channel, day=None, draft=False):
     """Why decision 20 refuses a post on channel on New York day (default today), if it does. Nothing while
-    decision 20 is unsigned. Signed: a kept channel and an open trial post; a trial past its last day and
-    every other channel are refused."""
+    decision 20 is unsigned. Signed: a kept channel and an open trial post; an approval-only channel takes a
+    draft (draft True: saveToDraft, no dueAt) and refuses anything scheduled; a trial past its last day and
+    every frozen channel are refused."""
     if not DECISION_20_SIGNED or channel in KEPT_CHANNELS or trial_open(channel, day):
         return []
+    if channel in APPROVAL_ONLY_CHANNELS:
+        return [] if draft is True else [str(channel) + ' is ' + APPROVAL_ONLY_REASON]
     if channel in TRIAL_CHANNELS:
         return [str(channel) + '\'s trial ended on ' + TRIAL_CHANNELS[channel]
                 + ' (decision 20); refused unless Krish extends it']
-    return [str(channel) + ' is ' + FROZEN_REASON]
+    why = NATIVE_ONLY.get(channel)
+    return [str(channel) + ' is ' + FROZEN_REASON + (': ' + why if why else '')]
 
 
 def _not_ours(channel_id, channel):
@@ -115,17 +131,18 @@ def channel_id_errors(channel, channel_id):
     return _not_ours(channel_id, channel) or _not_pinned(channel, channel_id)
 
 
-def write_errors(channel, channel_id, day=None):
+def write_errors(channel, channel_id, day=None, draft=False):
     """Why this engine may not write (create, edit or schedule) a post on channel_id as channel on New York day
     (default today), if it may not: everything channel_id_errors refuses, and decision 20. Decision 20 reads both
     the channel named and the channel the id is pinned to, so a frozen id is refused whatever name it is sent
-    under. Every write path checks this."""
+    under. draft is True only for an unscheduled draft save (saveToDraft, no dueAt): the one write an
+    approval-only channel takes. Every write path checks this."""
     refused = _not_ours(channel_id, channel)
     if refused:
         return refused
     pinned_as = next((name for name, cid in BUFFER_CHANNEL_ID.items() if cid == channel_id), None)
     for name in dict.fromkeys(c for c in (channel, pinned_as) if c in BUFFER_CHANNEL_ID):
-        refused = decision_20_errors(name, day)
+        refused = decision_20_errors(name, day, draft)
         if refused:
             return ['Buffer channel ' + channel_id + ': ' + refused[0]]
     return _not_pinned(channel, channel_id)
@@ -146,10 +163,10 @@ def read_channel(channel_id, at=None):
 def report_field(day=None):
     """This engine's channels for Control Center (protocol 1.17.0 buffer_channels): a go-live of posts is
     approved only when each post names exactly the id listed here for its channel. Once decision 20 is
-    signed, allowed is the kept channels and each trial still open on New York day (default today), and the
-    frozen and ended ones join denied; the 1.17.0 field has no other key, so that is how they are reported.
+    signed, allowed is the kept channels, the approval-only channels (a post there is a draft Krish approves in
+    Buffer) and each trial still open on New York day (default today), and the frozen and ended ones join denied; the 1.17.0 field has no other key, so that is how they are reported.
     Unsigned, every pinned channel is allowed, as before."""
-    allowed = {channel: cid for channel, cid in BUFFER_CHANNEL_ID.items() if not decision_20_errors(channel, day)}
+    allowed = {channel: cid for channel, cid in BUFFER_CHANNEL_ID.items() if not decision_20_errors(channel, day, draft=True)}
     refused = {cid for channel, cid in BUFFER_CHANNEL_ID.items() if channel not in allowed}
     return {'allowed': dict(sorted(allowed.items())),
             'denied': sorted(set(DENIED_CHANNELS) | set(HANDED_OFF_CHANNELS) | refused)}
