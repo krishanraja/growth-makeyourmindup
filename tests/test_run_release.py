@@ -12,6 +12,7 @@ import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / 'tests' / 'fixtures' / 'release'

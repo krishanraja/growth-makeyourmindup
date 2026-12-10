@@ -16,6 +16,7 @@ except ImportError:
 from engine import buffer_channels, cc_loop
 from engine.control_center import CHANNELS_VERSION, build_report, objective
 from engine.core import write_json
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 NOW = dt.datetime.fromisoformat(WEEK + 'T15:00:00+00:00')
 

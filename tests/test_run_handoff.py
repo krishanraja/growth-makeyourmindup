@@ -31,6 +31,7 @@ from engine.run.handoff import GO_LIVE, MAKE_PIECE, OFFDAY_TOPUP, PAYLOAD_CAP, W
 from engine.buffer_channels import BUFFER_CHANNEL_ID, HANDED_OFF_CHANNELS
 from engine import buffer_channels, owners
 from engine.run.release import BUFFER_NAME, CHANNELS
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = '2026-11-03T15:00:00Z'

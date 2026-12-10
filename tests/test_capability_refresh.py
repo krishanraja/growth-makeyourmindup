@@ -100,9 +100,9 @@ class TheTikTokCarouselIsHeldNow(unittest.TestCase):
         social.inventory(ROOT)
 
 
-class ShippedOff(unittest.TestCase):
+@mock.patch.object(buffer_channels, 'DECISION_20_SIGNED', None)
+class WhileUnsigned(unittest.TestCase):
     def test_writes_wait_on_decision_20(self):
-        self.assertIsNone(buffer_channels.DECISION_20_SIGNED)
         self.assertFalse(cr.writes_live())
         with SIGNED:
             self.assertTrue(cr.writes_live())

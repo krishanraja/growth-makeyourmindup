@@ -29,6 +29,7 @@ from engine.buffer_channels import BUFFER_CHANNEL_ID
 from engine.control_center import ProtocolError, amended_digest, proposal
 from engine.run import autorelease, cc_records, decision as decide, handoff, release
 from engine.run.autorelease import draft_line, spec_digest
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 ROOT = Path(__file__).resolve().parents[1]
 PID = 'makeyourmindup:mix:2026-W46'

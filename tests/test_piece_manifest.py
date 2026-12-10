@@ -22,6 +22,7 @@ except ImportError:  # run as tests.test_piece_manifest
 from engine.run import autorelease, handoff, piece_manifest
 from engine.run.autorelease import parse_manifest
 from engine.run.handoff import GO_LIVE
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 URL = 'https://drive.example.invalid/synthetic-manifest-download'
 

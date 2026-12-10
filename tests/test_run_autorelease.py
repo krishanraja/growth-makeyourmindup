@@ -31,6 +31,7 @@ from engine.run.autorelease import (line_digest, may_release, parse_manifest, sh
 from engine.run.buffer_api import Buffer, BufferAuthError, BufferError, CarryHold
 from engine.buffer_channels import BUFFER_CHANNEL_ID, HANDED_OFF_CHANNELS
 from engine.run.release import BUFFER_NAME, CHANNELS
+from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = '2026-11-04T13:00:00Z'  # an hour before DUE: inside the release window

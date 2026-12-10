@@ -1,7 +1,6 @@
 """Decision 20's kept, trial, approval-only and frozen channels (engine/buffer_channels.py), offline only.
 
-Built and off: until Krish signs decision 20, nothing here changes which posts can go out or what Control
-Center is told. The signed state is proved by patching DECISION_20_SIGNED; the ids are this engine's own
+Signed by Krish on 10 Dec 2026 (DECISION_20_SIGNED). The unsigned state is still proved by patching it to None; the ids are this engine's own
 pinned table, never a person's.
 """
 import datetime as dt
@@ -16,10 +15,26 @@ IN_TRIAL, LAST_DAY, AFTER = '2026-12-20', '2026-12-27', '2026-12-28'
 NOW = dt.datetime.fromisoformat('2026-12-20T15:00:00+00:00')
 
 
-class ShippedOff(unittest.TestCase):
-    def test_decision_20_is_unsigned_and_freezes_nothing(self):
-        # Signing is one reviewed change: this test changes in the same commit as the date.
-        self.assertIsNone(bc.DECISION_20_SIGNED)
+class SignedOn10Dec(unittest.TestCase):
+    def test_decision_20_is_signed_and_freezes_only_tiktok(self):
+        # Ruling (Krish, 2026-12-10): signed. This test changed in the same commit as the date.
+        self.assertEqual(bc.DECISION_20_SIGNED, '2026-12-10')
+        self.assertEqual(bc.frozen_channels(), frozenset({'tiktok'}))
+        self.assertEqual(bc.write_errors('x', bc.BUFFER_CHANNEL_ID['x'], IN_TRIAL, draft=True), [])
+        self.assertTrue(bc.write_errors('x', bc.BUFFER_CHANNEL_ID['x'], IN_TRIAL))
+        self.assertEqual(bc.write_errors('threads', bc.BUFFER_CHANNEL_ID['threads'], AFTER), [])
+
+
+UNSIGNED = mock.patch.object(bc, 'DECISION_20_SIGNED', None)
+
+
+class UnsignedChangesNothing(unittest.TestCase):
+    """What the switch did while it was off: kept as proof that signing alone moved the channels."""
+    def setUp(self):
+        UNSIGNED.start()
+        self.addCleanup(UNSIGNED.stop)
+
+    def test_unsigned_freezes_nothing(self):
         self.assertEqual(bc.frozen_channels(), frozenset())
 
     def test_every_pinned_channel_is_still_accepted_on_any_day(self):
