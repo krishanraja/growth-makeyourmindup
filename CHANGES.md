@@ -5,9 +5,9 @@
   by Buffer (question 1, yes); post on X as himself, one a day, each post approved by him in Buffer, with the 28 weekly
   slots cut to 7 (question 3, yes); TikTok by hand only, with Buffer's TikTok slots taken out (question 4, yes).
   `engine/buffer_channels.py` now keeps Threads, makes X approval-only (an unscheduled draft, never a scheduled post,
-  7 slots a week) and freezes only TikTok, still unsigned (DECISION_20_SIGNED None) until he signs it. The gate for
-  drafts in his name is `docs/PERSONAL-ACCOUNTS-GATE.md`: content-engine drafts his X and TikTok, growth-mindmake his
-  LinkedIn, and this engine runs the channels. Nothing was sent, posted, scheduled or spent.
+  7 slots a week) and freezes only TikTok, still unsigned (DECISION_20_SIGNED None) until he signs it. `docs/PERSONAL-ACCOUNTS-GATE.md` says who
+  drafts in his name (content-engine his X and TikTok, growth-mindmake his LinkedIn) and points to check_voice and his
+  approval; his voice rules stay in ai-harness krish-voice while he decides where the channel rules live. Nothing was sent, posted, scheduled or spent.
 - 2026-12-03: A series piece is never emailed. Substack has no setting that stops section emails or makes a new post
   skip email, so the Monday, Wednesday and Friday pieces are kept out of inboxes by unticking "Send via email and the
   Substack app" at publish. Asked whether to add that as a required step, his words were: "yes to all, go". R133 now
