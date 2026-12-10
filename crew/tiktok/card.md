@@ -16,3 +16,5 @@ Owns photo posts, video and memes on @therealkrisho, Krish's personal account wi
 | A post is in the top tenth of the channel baseline at 24 hours | Hand it to P8 breakout amplification | P8 |
 | A publication caption is to hand | Write a personal wrapper; never copy the publication caption | R54 |
 | No approved native edition exists for a slot | Leave the slot empty and record the gap | R37 |
+| A script or caption for Krish's TikTok arrives | content-engine wrote it, and it passed check_voice and waits for Krish's approval (docs/PERSONAL-ACCOUNTS-GATE.md); this card writes none | R01, R04, R54 |
+| A TikTok video is ready | Krish uploads it natively in TikTok; never Buffer (decision 20) | R01, R95 |

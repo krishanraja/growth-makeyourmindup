@@ -326,15 +326,16 @@ class AutoreleaseTests(unittest.TestCase):
         # The media download never carries a key.
         self.assertTrue(all(c['auth'] is None for c in self.buf.calls if c['op'] == 'media'))
 
-    def test_a_frozen_channel_holds_once_decision_20_is_signed(self):
+    def test_x_holds_and_threads_still_schedules_once_decision_20_is_signed(self):
         # Built and off: the fixture's Threads and X lines schedule as before (the happy path above). Once
-        # Krish signs decision 20 both channels are frozen, so each signed line holds before any read or edit.
+        # Krish signs decision 20, Threads is kept and still schedules, while X is approval-only: autorelease
+        # never schedules it, so its signed line holds before any read or edit (plan locked 10 Dec 2026).
         with mock.patch.object(buffer_channels, 'DECISION_20_SIGNED', '2026-11-01'):
             summary, code = self.run_once()
         self.assertEqual(code, 0, summary)
-        self.assertEqual(summary['holds'], {'channel_frozen': 2})
-        self.assertEqual(self.buf.mutations(), [])
-        self.assertEqual([c for c in self.buf.calls if c['op'] == 'GetPost'], [])
+        self.assertEqual(summary['holds'], {'channel_frozen': 1})
+        self.assertEqual([c['variables']['input']['id'] for c in self.buf.mutations()], [P_THREADS])
+        self.assertEqual(self.buf.posts[P_THREADS]['status'], 'scheduled')
 
     def test_a_second_run_is_a_no_op(self):
         self.run_once()

@@ -1,4 +1,4 @@
-"""Decision 20's kept, trial and frozen channels (engine/buffer_channels.py), offline only.
+"""Decision 20's kept, trial, approval-only and frozen channels (engine/buffer_channels.py), offline only.
 
 Built and off: until Krish signs decision 20, nothing here changes which posts can go out or what Control
 Center is told. The signed state is proved by patching DECISION_20_SIGNED; the ids are this engine's own
@@ -37,11 +37,14 @@ class ShippedOff(unittest.TestCase):
 
 
 class TheProposal(unittest.TestCase):
-    def test_kept_trial_and_frozen_split_the_pinned_channels_once_each(self):
-        self.assertEqual(bc.KEPT_CHANNELS, {'instagram', 'youtube', 'substack-notes'})
+    def test_kept_trial_approval_only_and_frozen_split_the_pinned_channels_once_each(self):
+        # Personal social media plan, locked 10 Dec 2026: Threads kept, X approval-only in 7 slots, TikTok native.
+        self.assertEqual(bc.KEPT_CHANNELS, {'instagram', 'youtube', 'substack-notes', 'threads'})
         self.assertEqual(bc.TRIAL_CHANNELS, {'facebook': '2026-12-27'})
-        self.assertEqual(bc.PROPOSED_FROZEN, {'x', 'threads', 'tiktok'})
-        groups = [set(bc.KEPT_CHANNELS), set(bc.TRIAL_CHANNELS), set(bc.PROPOSED_FROZEN)]
+        self.assertEqual(bc.APPROVAL_ONLY_CHANNELS, {'x': 7})
+        self.assertEqual(bc.PROPOSED_FROZEN, {'tiktok'})
+        groups = [set(bc.KEPT_CHANNELS), set(bc.TRIAL_CHANNELS), set(bc.APPROVAL_ONLY_CHANNELS),
+                  set(bc.PROPOSED_FROZEN)]
         self.assertEqual(sum(len(g) for g in groups), len(bc.BUFFER_CHANNEL_ID))
         self.assertEqual(set().union(*groups), set(bc.BUFFER_CHANNEL_ID))
 
@@ -51,17 +54,33 @@ class Signed(unittest.TestCase):
         SIGNED.start()
         self.addCleanup(SIGNED.stop)
 
-    def test_a_frozen_id_is_refused_by_decision_20(self):
-        self.assertEqual(bc.frozen_channels(), {'x', 'threads', 'tiktok'})
-        for channel in ('x', 'threads', 'tiktok'):
-            cid = bc.BUFFER_CHANNEL_ID[channel]
-            [error] = bc.write_errors(channel, cid, IN_TRIAL)
+    def test_a_frozen_id_is_refused_by_decision_20_even_as_a_draft(self):
+        self.assertEqual(bc.frozen_channels(), {'tiktok'})
+        cid = bc.BUFFER_CHANNEL_ID['tiktok']
+        for draft in (False, True):
+            [error] = bc.write_errors('tiktok', cid, IN_TRIAL, draft)
             self.assertIn('frozen by decision 20', error)
+            self.assertIn('natively', error)
             self.assertIn(cid, error)
 
     def test_a_frozen_id_is_refused_under_any_channel_name(self):
-        [error] = bc.write_errors('instagram', bc.BUFFER_CHANNEL_ID['x'], IN_TRIAL)
-        self.assertIn('x is frozen by decision 20', error)
+        [error] = bc.write_errors('instagram', bc.BUFFER_CHANNEL_ID['tiktok'], IN_TRIAL)
+        self.assertIn('tiktok is frozen by decision 20', error)
+
+    def test_x_takes_a_draft_for_krish_to_approve_and_never_a_scheduled_post(self):
+        cid = bc.BUFFER_CHANNEL_ID['x']
+        for day in (IN_TRIAL, AFTER, None):
+            self.assertEqual(bc.write_errors('x', cid, day, draft=True), [], day)
+            [error] = bc.write_errors('x', cid, day)
+            self.assertIn('approval-only by decision 20', error)
+            self.assertIn(cid, error)
+        [error] = bc.write_errors('instagram', cid, IN_TRIAL)  # under any name
+        self.assertIn('x is approval-only', error)
+
+    def test_threads_is_kept(self):
+        cid = bc.BUFFER_CHANNEL_ID['threads']
+        for day in (IN_TRIAL, AFTER):
+            self.assertEqual(bc.write_errors('threads', cid, day), [])
 
     def test_kept_channels_post_on_any_day(self):
         for channel in bc.KEPT_CHANNELS:
@@ -97,11 +116,12 @@ class Signed(unittest.TestCase):
 
     def test_release_resolves_a_frozen_channel_for_reading_and_refuses_it_for_writing(self):
         from engine.run.release import BUFFER_NAME, CHANNELS, resolve_channel
-        listed = [{'id': bc.BUFFER_CHANNEL_ID['x'], 'name': BUFFER_NAME['x'], 'service': CHANNELS['x'][0],
-                   'isDisconnected': False, 'isLocked': False}]
-        self.assertEqual(resolve_channel({'channel': 'x'}, listed)['id'], bc.BUFFER_CHANNEL_ID['x'])
+        listed = [{'id': bc.BUFFER_CHANNEL_ID['tiktok'], 'name': BUFFER_NAME['tiktok'],
+                   'service': CHANNELS['tiktok'][0], 'isDisconnected': False, 'isLocked': False}]
+        self.assertEqual(resolve_channel({'channel': 'tiktok'}, listed)['id'], bc.BUFFER_CHANNEL_ID['tiktok'])
         with self.assertRaisesRegex(ValueError, 'frozen by decision 20'):
-            resolve_channel({'channel': 'x', 'due_at': '2026-12-20T15:00:00Z'}, listed, for_write=True)
+            resolve_channel({'channel': 'tiktok', 'due_at': '2026-12-20T15:00:00Z', 'publish_mode': 'engine'},
+                            listed, for_write=True)
 
     def test_a_write_is_judged_on_the_day_it_goes_out(self):
         from engine.run.release import slot_day
@@ -110,13 +130,13 @@ class Signed(unittest.TestCase):
         self.assertTrue(bc.write_errors('facebook', bc.BUFFER_CHANNEL_ID['facebook'],
                                         slot_day({'due_at': '2026-12-28T15:00:00Z'})))
 
-    def test_control_center_is_told_the_kept_and_open_trial_channels(self):
+    def test_control_center_is_told_the_kept_approval_only_and_open_trial_channels(self):
         frozen_ids = {bc.BUFFER_CHANNEL_ID[c] for c in bc.PROPOSED_FROZEN}
         field = bc.report_field(IN_TRIAL)
-        self.assertEqual(set(field['allowed']), set(bc.KEPT_CHANNELS) | {'facebook'})
+        self.assertEqual(set(field['allowed']), set(bc.KEPT_CHANNELS) | {'facebook', 'x'})
         self.assertTrue(frozen_ids <= set(field['denied']))
         ended = bc.report_field(AFTER)
-        self.assertEqual(set(ended['allowed']), set(bc.KEPT_CHANNELS))
+        self.assertEqual(set(ended['allowed']), set(bc.KEPT_CHANNELS) | {'x'})
         self.assertIn(bc.BUFFER_CHANNEL_ID['facebook'], ended['denied'])
         for chans in (field, ended):
             self.assertEqual(set(chans), {'allowed', 'denied'})  # the 1.17.0 field takes no other key

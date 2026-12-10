@@ -14,3 +14,5 @@ Owns receipt posts on @therealkrisho, Krish's personal account with delegated ca
 | A post reaches 48 hours | Read replies, profile clicks, link clicks and follows against its own median | P5, R08 |
 | A post is in the top tenth of the channel baseline at 24 hours | Hand it to P8 breakout amplification | P8 |
 | A reply to someone else is wanted | The Engagement engine drafts it (jobs/engagement.md); Krish sends it, or approves the exact text in a session he drives | R01 |
+| Words for a post on Krish's X arrive | content-engine wrote them, and they passed check_voice and wait for Krish's approval (docs/PERSONAL-ACCOUNTS-GATE.md); this card writes none | R01, R04, R54 |
+| An X post goes into Buffer | Save it as a draft that waits for Krish's approval, in the 7 weekly slots; never schedule it (decision 20) | R01 |
