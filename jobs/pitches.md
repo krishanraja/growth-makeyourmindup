@@ -15,7 +15,13 @@ Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
 
 1. Read recent published pieces. Find at most three genuinely relevant shows
    or newsletters taking guests, with a recent episode or article read in
-   full. Preserve the host's source and a literal excerpt, plus the MYMU
+   full. Candidate sources include the `pitches` candidates in the ignored
+   `.scratch/cc/ai-answers.txt` (AEO's win kits; `docs/DISCOVERABILITY.md`,
+   "Off-site citation routes"): a page assistants cite first
+   whose editor could include the publication (`comparison_inclusion`) or
+   take a guest piece (`guest_piece`: house-bylined, unbylined or data-led,
+   never bylined by Krish, R100). Each is still one named person, citing
+   something they made, read in full first (rule 5). Preserve the host's source and a literal excerpt, plus the MYMU
    finding offered. No invented subscriber counts or warm introductions.
 2. Check partner and pitches lists. Suppress confirmed sends within 90 days
    using `growth.py relationship EVENTS.json PERSON_ID --cooldown-days 90`.

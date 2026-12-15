@@ -46,6 +46,15 @@ protocol 1.23.0, `features.ai_answers_detail`), and only then:
   the engine) goes with every request, and on its own (`mode: append`) once
   each time the shipped list changes, recorded in that file as `shipped_sent`.
 
+Ruling (Krish, 2026-12-15): off-site citation routes prepared up to the send. A kit's off_site[] move may carry
+`url` (the third-party page cited first for a question the publication loses), `route` (comparison_inclusion,
+listing, guest_piece, correction, answer_thread or none) and `why` (AEO's deterministic reason, at most 200
+characters). candidate_targets turns the kits' moves into candidate targets for Acquisition, each with the job that
+drafts it (desk_for); block writes them into the ignored .scratch/cc/ai-answers.txt, never anywhere public. An
+older kit with none of the three falls back to its host and source type. A candidate is a source to research, never
+a list to send to: rule 5 (one named person, citing something they made, no chasing) and R100 (no placement
+bylined by Krish: house-bylined, unbylined or data-led only) bind every draft made from one.
+
 Wherever the request on file carries a `digest` (flag or none, as Heartside's
 and Mindmake's engines read it), it is compared with request_digest of the
 file's own valid questions, and a different one asks again, once per list: the
@@ -95,6 +104,24 @@ AUTHOR_WORK = re.compile(
 SETTLED = ("AEO-Engine's request on file still reads otherwise than the file's questions, which were already asked for, "
            'so they were not asked again.')
 SHIPPED_AT = re.compile(r'^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2}))?$')
+# AEO's off-site routes (kits, 2026-12-15). `none` means AEO found no route that wins: listed nowhere.
+ROUTES = ('comparison_inclusion', 'listing', 'guest_piece', 'correction', 'answer_thread', 'none')
+WHY_MAX = 200
+NEWSLETTER_HOSTS = ('substack.com', 'beehiiv.com', 'buttondown.com', 'buttondown.email', 'ghost.io', 'kit.com',
+                    'convertkit.com', 'mailchimp.com')
+# The job that drafts each route, and the words the local block uses for it. A newsletter's page goes to swaps
+# (a recommendation or swap) whatever its route, but for a correction, a listing or an answer thread.
+ROUTE_DESK = {'comparison_inclusion': 'pitches', 'guest_piece': 'pitches', 'listing': 'acquisition',
+              'correction': 'acquisition', 'answer_thread': 'engagement'}
+ROUTE_WORDS = {
+    'comparison_inclusion': 'comparison inclusion: ask the page\'s editor to include the publication',
+    'listing': 'listing: a directory or list entry for the publication, Krish submits it',
+    'guest_piece': 'guest piece: credited to the house, uncredited or data-led only, never under Krish\'s name (R100)',
+    'correction': 'correction: a factual correction about the publication to the page\'s owner',
+    'answer_thread': 'answer thread: hand to Engagement with commission_comment, in the publication\'s voice',
+    'newsletter': 'newsletter recommendation or swap',
+    None: 'no route given (older kit): judge from its host and source type',
+}
 HOST = re.compile(r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$')
 
 
@@ -222,9 +249,13 @@ def _off_site(value):
     dropped (R100). Its host and address are where, never what is asked, so only they skip the author-work test."""
     if not isinstance(value, dict) or not _text(value.get('host'), 253):
         return None, False
-    move = {'host': _text(value.get('host'), 253), 'url': _text(value.get('url'), 2000),
+    route = value.get('route') if value.get('route') in ROUTES else None
+    url = _text(value.get('url'), 2000)
+    move = {'host': _text(value.get('host'), 253), 'url': url if url and re.match(r'^https?://', url) else None,
             'source_type': _text(value.get('source_type'), 100), 'engines': _texts(value.get('engines'), 40, 8),
-            'why': _text(value.get('why'), 600)}
+            'why': _text(value.get('why'), WHY_MAX), 'route': route,
+            'mention': value.get('mention') if isinstance(value.get('mention'), bool) else None,
+            'mention_ok': value.get('mention_ok') if isinstance(value.get('mention_ok'), bool) else None}
     asks = ' '.join(v for v in (move['source_type'], move['why']) if v)
     if AUTHOR_WORK.search(asks) or _names_him(' '.join(v for v in (move['host'], move['url'], asks) if v)):
         return None, True
@@ -307,6 +338,45 @@ def kits(s):
     return read_kits(s)[0]
 
 
+def _newsletter(move):
+    host = (move.get('host') or '').lower()
+    return 'newsletter' in (move.get('source_type') or '').lower() or any(
+        host == h or host.endswith('.' + h) for h in NEWSLETTER_HOSTS)
+
+
+def desk_for(move):
+    """The job that drafts a candidate: pitches, swaps, acquisition or engagement. Without a route (an older kit),
+    a newsletter goes to swaps and anything else to Acquisition to judge from its host and source type."""
+    route = move.get('route')
+    if route in ('correction', 'listing', 'answer_thread'):
+        return ROUTE_DESK[route]
+    if _newsletter(move):
+        return 'swaps'
+    return ROUTE_DESK.get(route, 'acquisition')
+
+
+def candidate_targets(found):
+    """(candidates, no_route): the kits' off-site moves as candidate targets for Acquisition, highest-priority kit
+    first, each page once (by its url, else its host and source type), with the job that drafts it. A move AEO marked
+    `route: none` wins nowhere and is only counted. Moves under Krish's name were already dropped (R100)."""
+    out, seen, no_route = [], set(), 0
+    for kit in found or ():
+        for move in kit.get('off_site') or ():
+            if move.get('route') == 'none':
+                no_route += 1
+                continue
+            key = (move.get('url') or '').lower() or (move.get('host', '').lower(), move.get('source_type') or '')
+            if key in seen:
+                continue
+            seen.add(key)
+            desk = desk_for(move)
+            words = ROUTE_WORDS['newsletter'] if desk == 'swaps' and move.get('route') in (None, 'comparison_inclusion',
+                                                                                            'guest_piece') \
+                else ROUTE_WORDS[move.get('route')]
+            out.append(dict(move, desk=desk, route_words=words, question=kit.get('question') or kit.get('title')))
+    return out, no_route
+
+
 def kit_lines(s):
     """The report's kit line, counts only: kit words never leave the run's memory and the ignored local file."""
     found, counts = read_kits(s)
@@ -320,6 +390,11 @@ def kit_lines(s):
     if counts['unreadable']:
         u = counts['unreadable']
         lines.append(f'{u} kit{"" if u == 1 else "s"} could not be read and {"was" if u == 1 else "were"} left out.')
+    candidates = candidate_targets(found)[0]
+    if candidates:
+        c = len(candidates)
+        lines.append(f'{c} off-site candidate target{"" if c == 1 else "s"} from the kits written locally for '
+                     'Acquisition (counts only here).')
     return lines
 
 
@@ -599,10 +674,42 @@ def block(directive):
                                                                verify['recheck'] and 'recheck ' + verify['recheck']) if x))
     if counts and counts['dropped']:
         lines.append(f'Left out {counts["dropped"]} kit fix(es) that would put author or Person work under Krish\'s name (R100).')
+    lines += candidate_block(found)
     misses = misses_and_moves({'misses': s.get('misses')}) if isinstance(s, dict) and isinstance(s.get('misses'), list) else []
     moves = misses_and_moves({'moves': s.get('moves')}) if isinstance(s, dict) and isinstance(s.get('moves'), list) else []
     lines += ['', 'Misses (another site is cited first):'] + [f'  {q}' for q in misses] if misses else []
     lines += ['', "AEO's moves:"] + [f'  {q}' for q in moves] if moves else []
+    return lines
+
+
+CANDIDATE_HEAD = (
+    'Off-site candidate targets for Acquisition (candidate sources for jobs/acquisition.md, jobs/pitches.md and '
+    'jobs/swaps.md; a source to research, never a list to send to). Each becomes at most one draft for one named '
+    'person who made or edits that page, citing something they made, with no follow chasing (rule 5). No placement '
+    'goes under Krish\'s name (R100): credited to the house, uncredited or data-led only. Nothing is sent without '
+    'his yes on the exact draft.')
+
+
+def candidate_block(found):
+    """The local block's candidate targets, one entry each; none when the kits carry no off-site move."""
+    candidates, no_route = candidate_targets(found)
+    if not candidates and not no_route:
+        return []
+    lines = ['', CANDIDATE_HEAD]
+    for i, c in enumerate(candidates, 1):
+        lines.append(f'  Candidate {i} for {c["desk"]}: {c["route_words"]}')
+        lines.append(f'    Page: {c["url"] or c["host"]}' + (f' ({c["source_type"]})' if c['source_type'] else ''))
+        if c['why']:
+            lines.append(f'    Why it wins: {c["why"]}')
+        if c['engines']:
+            lines.append('    Cited first by: ' + ', '.join(c['engines']))
+        if c['mention'] is not None:
+            lines.append('    Mentions the publication: ' + ('no' if not c['mention'] else 'yes' + (
+                '' if c['mention_ok'] is None else ', accurately' if c['mention_ok'] else ', not accurately')))
+        if c['question']:
+            lines.append(f'    For the question: {c["question"]}')
+    if no_route:
+        lines.append(f'  Left out {no_route} off-site move(s) AEO marked route none (no route that wins).')
     return lines
 
 

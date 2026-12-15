@@ -27,6 +27,7 @@ Growth owns this from 26 November 2026. The site itself lives in the `makeyourmi
 | AI citations by engine | `ai_questions_asked`, `ai_cited_first`, `ai_cited_any`, by-engine activity line | AEO-Engine's research, the directive's `ai_answers` | once AEO asks the publication's questions |
 | New subscribers from search, AI and the site | `subscribers_from_search`, `subscribers_from_ai`, `subscribers_from_site` | the directive's `subscribers`, by Substack's own label | yes, when Control Center has read Substack's notices |
 | AI assistant visits | `ai_visits` | GA4 source rows in `web_analytics` (the Substack host) | yes |
+| Markdown copies and llms.txt | activity line only: desk and newest edition pages with a `text/markdown` alternate, and with an `llms.txt` entry | public GET of each page and of `/llms.txt` (`markdown_part`) | yes, counts only |
 
 A part that is not served is unknown with its reason, never zero. The numbers live in Control Center only: this repository is public, so its log says which parts were read and never a number. Read a past week with `GET reports/<run id>`.
 
@@ -39,6 +40,26 @@ Each is a proposal to Krish or a pull request in the repository that owns the pa
 3. **Earned links to `/creative-24`.** The index is the site's one citable data asset. Offer it, with its method, to writers who cover creative-industry stocks; a draft goes to Krish and nothing is sent without his yes.
 4. **`llms.txt` current.** It carries the day's stories from the hub, so it stays current as long as the edition runs. The weekly reading flags the sitemap's newest edition when it is more than two days old; check `llms.txt` against it.
 5. **AEO-Engine.** Its research runs fortnightly. Each run audits the publication's hosts and asks the questions Krish approved (`config/ai-answer-questions.json`). Its site fixes are acted on here or in the site repository; a win kit is a strategy ask and needs Krish's yes before a page ships for it.
+
+## Off-site citation routes (Ruling, Krish, 2026-12-15)
+
+`cc start` writes AEO-Engine's win kits into the ignored `.scratch/cc/ai-answers.txt`. Its section
+"Off-site candidate targets for Acquisition" lists the third-party pages assistants cite first for
+a buyer question the publication loses, each with its route and the job that drafts it
+(`engine/ai_answers.py`, `candidate_targets` and `desk_for`):
+
+- `comparison_inclusion` and `guest_piece` go to `jobs/pitches.md`; on a newsletter, to
+  `jobs/swaps.md` as a newsletter recommendation or swap.
+- `listing` and `correction` stay with Acquisition (`jobs/acquisition.md`): a directory entry Krish submits, or a factual correction
+  to the page's owner.
+- `answer_thread` goes to Engagement with `commission_comment`, in the publication's voice.
+- An older kit with no route is judged by Acquisition from its host and source type.
+
+A candidate is a source to research, never a list to send to. Each becomes at most one draft for
+one named person who made or edits that page, citing something they made, with no follow chasing
+(rule 5). No placement is bylined by Krish (R100): a guest piece is house-bylined, unbylined or
+data-led. The route, the page and the reason it wins are evidence for `fit_evidence`, never proof
+of access. Candidate words stay in `.scratch/`; committed records carry counts and digests only.
 
 ## Rules
 
