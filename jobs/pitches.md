@@ -21,7 +21,7 @@ Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
    whose editor could include the publication (`comparison_inclusion`) or
    take a guest piece (`guest_piece`: house-bylined, unbylined or data-led,
    never bylined by Krish, R100). Each is still one named person, citing
-   something they made, read in full first (rule 5). Preserve the host's source and a literal excerpt, plus the MYMU
+   something they made, read in full first (rule 5). The ignored `.scratch/cc/placement-notes.json` lists the candidates a one-person placement note can serve; a note drafted from one goes in the envelope as placement `aeo-placement-note` and `growth.py check` holds it to outreach_errors, rule 5 and R100 (`docs/DISCOVERABILITY.md`, "Placement notes, prepared for his send"). Preserve the host's source and a literal excerpt, plus the MYMU
    finding offered. No invented subscriber counts or warm introductions.
 2. Check partner and pitches lists. Suppress confirmed sends within 90 days
    using `growth.py relationship EVENTS.json PERSON_ID --cooldown-days 90`.

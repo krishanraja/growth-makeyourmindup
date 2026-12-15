@@ -32,6 +32,9 @@ EXPERIMENTS = ['makeyourmindup:experiment:' + e['experiment_id']
 ROOT = Path(__file__).resolve().parents[1]
 # The proposed AI-answer questions, one more standing ask (Ruling, Krish, 2026-11-13).
 QUESTIONS_ID = 'makeyourmindup:ai-answer-questions:2026-11-13'
+# These tests pin the runner's dedup of its own asks, the AI-answer questions among them, as they stood before Krish's
+# ruling of 2026-12-15 decided that set (tests/test_ai_answers.py pins the decided set, never proposed again).
+_UNDECIDED = patch('engine.ai_answers.decided', lambda root, item=None: False)
 YESTERDAY = run_id_for('runner', instant(NOW).replace(day=16))
 
 
@@ -58,10 +61,12 @@ def setUpModule():
     from engine import backlog
     _OFFLINE = patch.object(backlog, 'read_feed', side_effect=OSError('offline test'))
     _OFFLINE.start()
+    _UNDECIDED.start()
 
 
 def tearDownModule():
     _OFFLINE.stop()
+    _UNDECIDED.stop()
 
 class FakeClient:
     """Answers decisions and report reads from memory; any listed failure raises."""

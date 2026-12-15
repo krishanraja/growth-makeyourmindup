@@ -141,6 +141,8 @@ def problems(item, kind=None):
 
 
 ANSWER_PLACEMENT = 'answer-piece'
+# A one-person placement note from AEO's off-site candidates (engine/ai_answers.py, Ruling, Krish, 2026-12-15).
+NOTE_PLACEMENT = 'aeo-placement-note'
 ANSWER_WORDS = 60
 QUESTION_SOURCES = ('source_thread', 'dashboard', 'audit')
 
@@ -263,7 +265,7 @@ def seal(pack, evidence, metadata, now=None, observations=None):
         if source.get('snapshot') is not None and source['excerpt'] not in source['snapshot']:
             raise ValueError('literal excerpt is absent from source snapshot')
         evidence_map[uid] = source
-    stamped = []
+    stamped, noted = [], set()
     for index, (item, meta) in enumerate(zip(pack.get('items', []), metadata)):
         required = ('asset_id', 'placement', 'variant', 'evidence_ids', 'priority', 'minutes', 'why_now', 'success_check')
         if any(not meta.get(key) for key in required):
@@ -286,6 +288,15 @@ def seal(pack, evidence, metadata, now=None, observations=None):
             if 'published_piece' not in kinds or not kinds.intersection(QUESTION_SOURCES):
                 raise ValueError('draft ' + str(index + 1) + ': an answer piece cites its published piece and '
                                  'the record of the real reader question')
+        if meta['placement'] == NOTE_PLACEMENT:
+            from .engines.acquisition import placement_note_errors
+            found = placement_note_errors(pack['kind'], item, meta, [evidence_map[ref] for ref in refs])
+            if found:
+                raise ValueError('draft ' + str(index + 1) + ': ' + '; '.join(found))
+            page = canonical(meta['aeo_candidate']['url'])
+            if page in noted:
+                raise ValueError('draft ' + str(index + 1) + ': one placement note per page (rule 5)')
+            noted.add(page)
         if pack['kind'] == 'radar' and (not meta.get('expires_at') or not any(evidence_map[ref]['kind'] == 'source_thread' for ref in refs)):
             raise ValueError('radar needs thread evidence and an expiry')
         if pack['kind'] == 'radar':

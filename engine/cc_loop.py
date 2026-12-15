@@ -633,6 +633,8 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
     questions, questions_hold = ai_answers.proposal_or_hold(root)
     if questions_hold:
         holds.append(questions_hold)
+    # A set he already approved (Ruling, Krish, 2026-12-15) is never sent again; one already on his list still waits.
+    settled = {questions['proposal_id']} if questions and ai_answers.decided(root, questions) else set()
     withdrawn = []
     if sent is None:
         holds.append({'reason': UNREAD, 'detail': 'decisions or earlier runner reports could not be read'})
@@ -641,7 +643,8 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
         for item in ([plan] if plan else []) + asks + ([questions] if questions else []):
             pid = item['proposal_id']
             if pid not in sent:
-                proposals.append(item)
+                if pid not in settled:
+                    proposals.append(item)
             elif sent[pid] == 'pending':
                 waiting.append(pid)
             else:
@@ -1142,6 +1145,8 @@ VOICE_RULES_FILE = 'voice-rules.txt'
 INSPIRATION_FILE = 'inspiration.txt'
 # AEO-Engine's win kits and misses for the answer job (proposed 1.23.0); local and ignored, never a public log.
 AI_ANSWERS_FILE = 'ai-answers.txt'
+# The off-site candidates a one-person placement note can serve (Ruling, Krish, 2026-12-15); local and ignored too.
+PLACEMENT_NOTES_FILE = 'placement-notes.json'
 WEB_ANALYTICS_FILE = 'web-analytics.json'
 
 
@@ -1603,6 +1608,8 @@ def describe(directive, ledger=None):
     if ai_answers.detail_served(directive):
         n = len(ai_answers.kits(ai_answers.standing(directive)))
         lines.append('AI-answer kits: ' + str(n) + ' from AEO-Engine in ' + state_label(AI_ANSWERS_FILE))
+        notes = len(ai_answers.placement_notes(directive)['candidates'])
+        lines.append('Placement-note candidates: ' + str(notes) + ' in ' + state_label(PLACEMENT_NOTES_FILE))
     lines.append(subscribers_line(subscribers_block(directive)))
     return lines + voice_block(directive)
 
@@ -1791,6 +1798,9 @@ def cli(args, root, make_client, out=print, checks=None):
         answers_file = state_path(root, AI_ANSWERS_FILE)
         if answers_file.exists():
             answers_file.unlink()  # And today's AI-answer kits.
+        notes_file = state_path(root, PLACEMENT_NOTES_FILE)
+        if notes_file.exists():
+            notes_file.unlink()  # And today's placement-note candidates.
         try:
             write_json(saved, loop.start())
         except ProtocolError as error:
@@ -1806,6 +1816,9 @@ def cli(args, root, make_client, out=print, checks=None):
         # ignored like the rules, since they hold question and kit words.
         from . import ai_answers
         answers_file.write_text('\n'.join(ai_answers.block(loop.directive)) + '\n', encoding='utf-8')
+        # The candidates a one-person placement note can serve, for the pitches, swaps and acquisition jobs (Ruling,
+        # Krish, 2026-12-15): prepared, never sent; local and ignored like the kits.
+        write_json(notes_file, ai_answers.placement_notes(loop.directive))
         # His instruction (1.20.0), which the job acts on first; local and ignored, never a public log.
         ledger = engine_state.read_ledger(ledger_file)
         instruction_file.write_text('\n'.join(engine_state.block(loop.directive, ledger)) + '\n', encoding='utf-8')

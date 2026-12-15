@@ -201,6 +201,45 @@ def outreach_errors(draft):
     return errors
 
 
+def placement_note_errors(kind, item, meta, sources):
+    """A one-person placement note to the editor of a page AI assistants cite for a buyer question (Ruling, Krish,
+    2026-12-15), as growth.py check reads it from a pitches or swaps envelope: outreach_errors on its parts, each
+    part in the draft word for word, the candidate page as its target, rule 5 (one named person, citing something
+    they made on that site) and R100 (house-bylined, unbylined or data-led, never under Krish's name). sources are
+    the evidence the draft cites. It prepares; nothing here sends."""
+    from engine import ai_answers
+    from engine.core import canonical, http_url
+    from urllib.parse import urlsplit
+    errors = []
+    if kind not in ('pitches', 'swaps'):
+        errors.append('a placement note goes in a pitches or swaps envelope, the outreach Krish sends himself')
+    cand = meta.get('aeo_candidate')
+    if not (isinstance(cand, dict) and http_url(cand.get('url')) and cand.get('route') in ai_answers.NOTE_ROUTES):
+        return errors + ['aeo_candidate must be copied from the placement-notes file: {url, host, route}, a route of '
+                         + ', '.join(ai_answers.NOTE_ROUTES)]
+    if not (http_url(item.get('target_url')) and canonical(item['target_url']) == canonical(cand['url'])):
+        errors.append("target_url is the candidate page: the note goes to that page's editor")
+    if meta.get('byline') not in ai_answers.NOTE_BYLINES:
+        errors.append('byline must be house, unbylined or data_led: no placement goes under Krish\'s name (R100)')
+    if not HEX.match(str(meta.get('recipient_key'))):
+        errors.append('recipient_key is one digest: one named person who edits the page (rule 5)')
+    parts = meta.get('parts')
+    if not isinstance(parts, dict):
+        return errors + ['parts must carry intro, reason, contribution, ask and links']
+    errors += outreach_errors(parts)
+    text = item.get('text') if isinstance(item.get('text'), str) else ''
+    errors += ['the ' + p + ' outreach_errors checked is not in the draft word for word' for p in PARTS[:4]
+               if isinstance(parts.get(p), str) and parts[p].strip() and parts[p].strip() not in text]
+    errors += ['the ' + p + ' names Krish: the placement is never his (R100)' for p in ('reason', 'contribution', 'ask')
+               if isinstance(parts.get(p), str) and parts[p].strip() and ai_answers._names_him(parts[p])]
+    host = (cand.get('host') or urlsplit(cand['url']).hostname or '').lower()
+    cited = [urlsplit(s.get('url') or '').hostname or '' for s in sources
+             if s.get('kind') in ('published_piece', 'source_thread')]
+    if not any(h.lower() == host or h.lower().endswith('.' + host) for h in cited):
+        errors.append('the note cites something its recipient made: evidence from ' + host + ' (rule 5)')
+    return errors
+
+
 def approval_digest(sender, recipient, channel, subject, body, links):
     """The digest an approval binds. Any change to any of the six fields needs a fresh decision."""
     canonical = json.dumps({'sender': sender, 'recipient': recipient, 'channel': channel, 'subject': subject,

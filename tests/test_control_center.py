@@ -371,6 +371,7 @@ class ReportTests(unittest.TestCase):
         report = workspace_report('numbers', 'r1', NOW, rev='fixture')[0]
         self.assertEqual(report['status'], 'degraded')
 
+    @patch('engine.ai_answers.decided', lambda root, item=None: False)  # the set as it stood before his ruling
     def test_runner_report_is_honest_about_what_it_cannot_measure(self):
         report, error = runner_report(ROOT, 'makeyourmindup:2026-10-17:runner', NOW, checks(), 'synthetic', True, 'fixture',
                                       sent={})

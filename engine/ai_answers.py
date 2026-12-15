@@ -25,6 +25,13 @@ AI-answer questions for his approval. So the runner also:
 - asks AEO for the file's questions while that ask is pending, even with an
   older request on file (a newer request replaces it), and records the ask.
 
+Ruling (Krish, 2026-12-15): "do all the rest" approved the proposed set exactly as
+proposed. ruled_write wrote it the way approved_write writes a yes, naming the
+ruling in approved.source; a set whose own words the file already holds as
+approved (decided) is never proposed again. A ruling is not a press in Control
+Center: the proposal still waiting there closes only when he presses yes on it,
+which approved_write answers with the close, writing nothing new.
+
 The weekly answer piece (jobs/answer.md) reads AEO's misses and moves for the
 publication from the same block. Never fatal: a failure is one line.
 
@@ -713,6 +720,43 @@ def candidate_block(found):
     return lines
 
 
+# One-person placement notes from the off-site candidates (Ruling, Krish, 2026-12-15)
+
+NOTE_ROUTES = ('comparison_inclusion', 'listing', 'guest_piece', 'correction')
+NOTE_BYLINES = ('house', 'unbylined', 'data_led')
+NOTE_PLACEMENT = 'aeo-placement-note'
+NOTES_SCHEMA = 'growth-placement-notes/1'
+NOTES_RULE = (
+    'Prepare, never send: at most one note per page, to the one named person who edits it, citing something they '
+    'made, in a pitches or swaps envelope (metadata placement ' + NOTE_PLACEMENT + ', aeo_candidate copied from here, '
+    'byline house, unbylined or data_led, never Krish; parts intro, reason, contribution, ask, links). growth.py '
+    'check runs outreach_errors and these rules; check_voice on channel email comes before the envelope '
+    '(jobs/pitches.md). Krish sends from his own session, on the exact draft he approves.')
+
+
+def placement_candidates(found):
+    """The off-site candidates a one-person placement note can serve: a page AEO names by address (its editor is
+    the one recipient) on a route a note to that editor wins (NOTE_ROUTES). An answer thread is Engagement's
+    comment, never a note; an older kit with no route or no address is Acquisition's to judge, never a note."""
+    out = []
+    for c in candidate_targets(found)[0]:
+        if c.get('route') not in NOTE_ROUTES or not c.get('url'):
+            continue
+        out.append({'note_id': 'note_' + hashlib.sha256(c['url'].lower().encode('utf-8')).hexdigest()[:20],
+                    'aeo_candidate': {'url': c['url'], 'host': c['host'], 'route': c['route']},
+                    'desk': c['desk'], 'route_words': c['route_words'], 'question': c.get('question'),
+                    'why': c.get('why'), 'source_type': c.get('source_type'), 'engines': c.get('engines') or [],
+                    'bylines': list(NOTE_BYLINES)})
+    return out
+
+
+def placement_notes(directive):
+    """The local placement-notes file `cc start` writes beside ai-answers.txt: the candidates a note can serve, with
+    the rules every note passes. Local and ignored: it holds candidate pages and question words."""
+    found = kits(standing(directive)) if detail_served(directive) and readable(directive) else []
+    return {'schema': NOTES_SCHEMA, 'rule': NOTES_RULE, 'candidates': placement_candidates(found)}
+
+
 # Proposing the questions for his approval (Ruling, Krish, 2026-11-13)
 
 def _clean(text):
@@ -796,7 +840,8 @@ def questions_proposal(root):
 
 
 def proposal_or_hold(root):
-    """(proposal or None, hold or None) for the runner's report."""
+    """(proposal or None, hold or None) for the runner's report. The runner never proposes a set decided() says he
+    already approved, on his list or in a ruling; one already on his list still waits there for his press."""
     try:
         return questions_proposal(root), None
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
@@ -842,12 +887,20 @@ def approved_write(root, decisions, now=None):
     approved, refused = parse_payload(words)
     if not approved:
         return ['No question could be read from the AI-answer questions Krish approved, so nothing was written.'], None
-    data = _read(root)
-    held = data.get('approved') or {}
     event = {'event': CLOSE_EVENT, 'proposal_id': pid, 'at': iso(now), 'evidence_url': FILE_URL}
+    held = _read(root).get('approved') or {}
     if held.get('proposal_id') == pid and held.get('sha256') == digest:
-        # Already written. The close is sent again until Control Center has it (a replay changes nothing).
+        # Already written, on this yes or on his ruling over the same words. The close is sent again until Control
+        # Center has it (a replay changes nothing).
         return [], (event if decision.get('decision') == 'approved' else None)
+    lines = _write_approved(root, pid, approved, refused, digest, amended, decision.get('decided_at'))
+    return lines, event
+
+
+def _write_approved(root, pid, approved, refused, digest, amended, decided_at, source=None):
+    """Write his approved questions into the questions file, his first, and mark the ask pending: the one write
+    approved_write and ruled_write share. Returns the report's lines."""
+    data = _read(root)
     mine = {_key(q) for q in approved}
     kept = [q for q in data.get('questions') or []
             if _key(_clean(q.get('question') if isinstance(q, dict) else q)) not in mine]
@@ -857,7 +910,7 @@ def approved_write(root, decisions, now=None):
     data['questions'] = [dict({'question': q, 'from': 'krish_approved'},
                               **({'shipped': marks[_key(q)]} if _key(q) in marks else {})) for q in approved] + kept
     data['approved'] = {'proposal_id': pid, 'sha256': digest, 'amended': amended,
-                        'decided_at': decision.get('decided_at'), 'questions': len(approved)}
+                        'decided_at': decided_at, 'questions': len(approved), **({'source': source} if source else {})}
     data['ask'] = 'pending'
     write_json(Path(root) / QUESTIONS, data)
     n = len(approved)
@@ -868,4 +921,30 @@ def approved_write(root, decisions, now=None):
                      'an address, a link or a number).')
     if n + len(kept) > MAX_QUESTIONS:
         lines.append(f'The file holds {n + len(kept)} questions; AEO takes the first {MAX_QUESTIONS}.')
-    return lines, event
+    return lines
+
+
+def ruled_write(root, decided_at, source):
+    """(lines): his yes given as a ruling outside Control Center, on exactly the words proposed, written the way
+    approved_write writes a yes, with the ruling named in approved.source.
+
+    Ruling (Krish, 2026-12-15): "do all the rest", approving the proposed set as proposed. It writes nothing his
+    ruling did not approve: only the proposal's own words (its payload_sha256), never an amendment, and nothing when
+    the same words are already written. It records no decision in Control Center and closes nothing there: a walled
+    proposal closes only on his press there, which approved_write answers with the close (decided())."""
+    item = questions_proposal(root)
+    if item is None:
+        raise ValueError('no proposed AI-answer questions on file')
+    if decided(root, item):
+        return []
+    approved, refused = parse_payload(item['exact_payload'])
+    return _write_approved(root, item['proposal_id'], approved, refused, item['payload_sha256'], False, decided_at,
+                           source)
+
+
+def decided(root, item=None):
+    """Whether the questions file already holds his yes on the proposed set's own words (payload_sha256), from
+    Control Center or a ruling. The runner never proposes a decided set again (cc_loop.runner_report)."""
+    item = item if item is not None else questions_proposal(root)
+    held = _read(root).get('approved') or {}
+    return bool(item) and held.get('proposal_id') == item['proposal_id'] and held.get('sha256') == item['payload_sha256']
