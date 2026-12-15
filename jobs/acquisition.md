@@ -33,12 +33,12 @@ Individual conversations come later, and Engagement prepares them.
 
     python growth.py engine start acquisition --session LINK
 
-Pass `--session` with this session's link when Krish has given it: the one write start makes, into
-the private `.scratch/engines/sessions.json`, so other sessions can report back here. Otherwise it
-only reads. Its `recover` block names the best open opportunity, the evidence of access, the
-outstanding approvals, the closed and declined routes with what is suppressed, the active
-experiment, the rules and any conflicts. Act first on `krish_instruction` (his instruction; its own lines say how to act on it and ack it), then on `next_action`. With no qualified
-route, it says to find one, or at U3 to U5 to draft `recover.daily_outreach` (docs/ENGINE.md, "The subscriber push").
+Pass `--session` with this session's link when Krish has given it: the one write start makes, into the private `.scratch/engines/sessions.json`, so
+other sessions can report back here. Otherwise it only reads. Its `recover` block names the best open opportunity, the evidence of access, the
+outstanding approvals, the closed and declined routes with what is suppressed, the active experiment, the rules and any conflicts. Act first on
+`krish_instruction` (his instruction; its own lines say how to act on it and ack it), then on `next_action`. With no qualified route, it says to find
+one, or at U3 to U5 to draft `recover.daily_outreach` (docs/ENGINE.md, "The subscriber push"). AEO's off-site candidate targets in the ignored
+`.scratch/cc/ai-answers.txt` are candidate sources too (docs/DISCOVERABILITY.md, "Off-site citation routes": rule 5 and R100 bind).
 
 ## Ranking a route
 

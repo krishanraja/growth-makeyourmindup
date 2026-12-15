@@ -198,6 +198,63 @@ class ReadingTests(unittest.TestCase):
         self.assertIsNone(d.group_of('https://elsewhere.example/music'))
 
 
+class MarkdownTests(unittest.TestCase):
+    """Desk and edition pages with a text/markdown alternate and an llms.txt entry: public GETs, counts only."""
+
+    PAGE_WITH = ('<html><head><link rel="canonical" href="/music">'
+                 '<link rel="alternate" type="text/markdown" href="/music.md"></head></html>')
+    PAGE_WITHOUT = '<html><head><link rel="alternate" type="application/rss+xml" href="/feed.xml"></head></html>'
+    LLMS = ('# Make Your Mind Up\n- [Music](https://www.makeyourmindup.ai/music.md)\n'
+            '- [Gaming](/gaming)\n- [Edition](https://makeyourmindup.ai/edition/2026-11-27)\n'
+            '- [Elsewhere](https://elsewhere.example/sport)\n')
+
+    def site(self, llms=True):
+        def fetch_(url):
+            if url.endswith('.xml'):
+                return fetch(url)
+            if url.endswith('/llms.txt'):
+                if llms:
+                    return self.LLMS
+                raise OSError('missing')
+            if url.endswith('/music') or url.endswith('/edition/2026-11-27'):
+                return self.PAGE_WITH
+            if url.endswith('/sport'):
+                raise OSError('offline')
+            return self.PAGE_WITHOUT
+        return fetch_
+
+    def test_alternates_and_llms_entries_are_counted(self):
+        f = self.site()
+        part = d.markdown_part(f, d.sitemap_part(f))
+        self.assertEqual((part['measured'], part['llms_txt_present'], part['checked'], part['read'], part['unread']),
+                         (True, True, 7, 6, 1))
+        self.assertEqual((part['desks'], part['editions'], part['with_alternate'], part['in_llms_txt']), (6, 1, 2, 3))
+
+    def test_an_unread_llms_txt_is_not_counted_as_missing_entries(self):
+        f = self.site(llms=False)
+        part = d.markdown_part(f, d.sitemap_part(f))
+        self.assertFalse(part['llms_txt_present'])
+        self.assertIsNone(part['in_llms_txt'])
+        line = '\n'.join(r['line'] for r in d.activity(d.reading(directive(), f)))
+        self.assertIn('llms.txt could not be read', line)
+
+    def test_nothing_read_is_unknown_with_its_reason(self):
+        part = d.markdown_part(broken, {'measured': False})
+        self.assertFalse(part['measured'])
+        self.assertIn('could be read', part['reason'])
+
+    def test_only_a_markdown_alternate_with_an_address_counts(self):
+        self.assertTrue(d.has_markdown_alternate("<LINK type='text/markdown; charset=utf-8' rel='Alternate' href=/a.md>"))
+        self.assertFalse(d.has_markdown_alternate('<link rel="alternate" type="text/markdown">'))
+        self.assertFalse(d.has_markdown_alternate('<link rel="stylesheet" type="text/markdown" href="/a.md">'))
+        self.assertFalse(d.has_markdown_alternate(None))
+
+    def test_the_log_says_read_never_a_count(self):
+        f = self.site()
+        lines = d.log_lines(d.reading(directive(), f))
+        self.assertIn('discoverability markdown: read', lines)
+
+
 class RunTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())

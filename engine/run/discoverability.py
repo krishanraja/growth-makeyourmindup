@@ -18,7 +18,13 @@ records, once a week:
    makeyourmindup.ai itself, by Substack's own source label, from the
    directive's `subscribers` block (1.32.0);
 5. visits from AI assistants to the publication, from the GA4 source rows in
-   `web_analytics` (1.10.0), as supporting evidence only.
+   `web_analytics` (1.10.0), as supporting evidence only;
+6. whether each desk page and the newest edition pages carry a text/markdown
+   alternate (`<link rel="alternate" type="text/markdown">`) and an entry in the
+   site's llms.txt, read by public GET, counts only (Ruling, Krish, 2026-12-15:
+   Markdown copies and llms.txt carrying the same words as the live page). AEO's
+   kits name the same gates (page_markdown_alternate, page_in_llms_txt,
+   llms_txt_present); this reading only counts them and changes no page.
 
 Search signals are what Control Center already reads each day into
 growth_search_signals (Search Console, Bing). Until it serves them to this
@@ -71,6 +77,13 @@ NOT_SERVED = ('Control Center does not serve search_signals to this engine yet '
 NOT_MEASURED = 'The discoverability job reads sources by label, not the North Star; the numbers job measures it'
 LOC = re.compile(r'<loc>\s*([^<\s]+)\s*</loc>')
 TALLY = ('impressions', 'clicks')
+LLMS_TXT = '/llms.txt'
+# The newest edition pages checked for a markdown alternate each week: enough to see the daily pipeline, few GETs.
+MARKDOWN_EDITIONS = 7
+LINK_TAG = re.compile(r'<link\b[^>]*>', re.I)
+ATTR = re.compile(r'([a-z-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))', re.I)
+LLMS_URL = re.compile(r'https?://[^\s)\]>"\'<]+')
+LLMS_RELATIVE = re.compile(r'\]\((/[^)\s]*)\)')
 
 
 def run_id(now):
@@ -78,7 +91,8 @@ def run_id(now):
 
 
 def read_url(url):
-    request = urllib.request.Request(url, headers={'User-Agent': 'makeyourmindup-growth/1.0', 'Accept': 'application/xml'})
+    accept = 'application/xml' if url.endswith('.xml') else 'text/html, text/plain;q=0.9'
+    request = urllib.request.Request(url, headers={'User-Agent': 'makeyourmindup-growth/1.0', 'Accept': accept})
     with urllib.request.urlopen(request, timeout=FETCH_SECONDS) as response:  # noqa: S310 (a fixed https URL)
         return response.read(2_000_000).decode('utf-8', 'replace')
 
@@ -133,6 +147,55 @@ def sitemap_part(fetch, now=None):
         stale = latest is None or (now.date() - dt.date.fromisoformat(latest)).days > STALE_DAYS
     return {'measured': True, 'pages': sorted(pages), 'count': len(pages), 'editions': editions, 'errors': errors,
             'latest_edition': latest, 'stale': stale}
+
+
+def has_markdown_alternate(html):
+    """Whether a page's HTML declares a text/markdown alternate: <link rel="alternate" type="text/markdown" href>."""
+    for tag in LINK_TAG.findall(html or ''):
+        attrs = {m.group(1).lower(): next(v for v in m.groups()[1:] if v is not None) for m in ATTR.finditer(tag)}
+        rel = attrs.get('rel', '').lower().split()
+        kind = attrs.get('type', '').split(';')[0].strip().lower()
+        if 'alternate' in rel and kind == 'text/markdown' and attrs.get('href', '').strip():
+            return True
+    return False
+
+
+def llms_paths(text):
+    """The site's page paths llms.txt names, absolute or as a relative Markdown link, a .md copy read as its page."""
+    out = set()
+    for url in LLMS_URL.findall(text or '') + [SITE + p for p in LLMS_RELATIVE.findall(text or '')]:
+        host, path = _path(url.rstrip('.,;:'))
+        if host in SITE_HOSTS and path:
+            if path.endswith('.md'):
+                path = path[:-3].rstrip('/') or '/'
+            out.add(path)
+    return out
+
+
+def markdown_part(fetch, sitemap):
+    """Each desk page and the newest edition pages: how many carry a text/markdown alternate and an llms.txt entry.
+    Public GETs, counts only; a page that could not be read is counted as unread, never as missing."""
+    days = sorted((m.group(1) for m in (EDITION_DAY.match(p) for p in sitemap.get('pages') or []) if m), reverse=True)
+    pages = ['/' + desk for desk in DESKS] + ['/edition/' + day for day in days[:MARKDOWN_EDITIONS]]
+    try:
+        listed = llms_paths(fetch(SITE + LLMS_TXT))
+        llms_present = True
+    except (OSError, ValueError):
+        listed, llms_present = set(), False
+    read, alternate, unread = 0, 0, 0
+    for path in pages:
+        try:
+            html = fetch(SITE + path)
+        except (OSError, ValueError):
+            unread += 1
+            continue
+        read += 1
+        alternate += has_markdown_alternate(html)
+    if not read and not llms_present:
+        return {'measured': False, 'reason': 'neither llms.txt nor any desk or edition page could be read'}
+    return {'measured': True, 'llms_txt_present': llms_present, 'checked': len(pages), 'read': read, 'unread': unread,
+            'desks': len(DESKS), 'editions': len(pages) - len(DESKS),
+            'with_alternate': alternate, 'in_llms_txt': sum(1 for p in pages if p in listed) if llms_present else None}
 
 
 def search_block(directive):
@@ -270,7 +333,7 @@ def reading(directive, fetch, now=None):
     sitemap = sitemap_part(fetch, now)
     return {'sitemap': sitemap, 'search': search_part(search_block(directive), sitemap),
             'answers': answers_part(directive), 'subscribers': subscribers_part(directive),
-            'visits': visits_part(directive)}
+            'visits': visits_part(directive), 'markdown': markdown_part(fetch, sitemap)}
 
 
 def _measured(key, value, unit_window):
@@ -353,6 +416,15 @@ def activity(read):
     lines.append('AI assistant visits (GA4, supporting): ' + (', '.join(k + ' ' + str(c) for k, c in
                                                                          sorted(v['by_source'].items())) or 'none seen')
                  if v['measured'] else 'AI assistant visits: unknown, ' + v['reason'])
+    m = read['markdown']
+    if m['measured']:
+        lines.append('Markdown copies and llms.txt (' + str(m['desks']) + ' desks, ' + str(m['editions'])
+                     + ' newest editions): ' + str(m['with_alternate']) + ' of ' + str(m['read'])
+                     + ' pages read carry a text/markdown alternate; '
+                     + ('llms.txt names ' + str(m['in_llms_txt']) + ' of ' + str(m['checked']) if m['llms_txt_present']
+                        else 'llms.txt could not be read') + (('; unread pages: ' + str(m['unread'])) if m['unread'] else ''))
+    else:
+        lines.append('Markdown copies and llms.txt: unknown, ' + m['reason'])
     return [{'line': line} for line in lines]
 
 

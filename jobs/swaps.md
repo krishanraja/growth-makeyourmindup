@@ -18,7 +18,12 @@ Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
    60-day cooldown for confirmed asks, not for unsent drafts. Respect a
    decline and avoid duplicating an unresolved conversation.
 2. Research up to three publications across peers, category leaders and
-   adjacent bridges. Read one recent post in full. Record writer, source
+   adjacent bridges. Candidate sources include the `swaps` candidates in the
+   ignored `.scratch/cc/ai-answers.txt` (AEO's win kits; `docs/DISCOVERABILITY.md`,
+   "Off-site citation routes"): newsletters assistants cite first
+   for a reader question the publication loses, for a newsletter
+   recommendation or swap. Each is still one named writer, citing something
+   they made, with no follow chasing (rule 5). Read one recent post in full. Record writer, source
    URL, literal excerpt, overlap and observed date; audience size only when
    actually shown. Skip low-fit accounts even when a quota is unfilled.
 3. Write it under Krish's approved voice rules (`.scratch/cc/voice-rules.txt`, "His approved voice rules" in `AGENTS.md`): how it is written only, never what it is about, and never in a score or review.

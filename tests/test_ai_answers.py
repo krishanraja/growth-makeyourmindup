@@ -657,5 +657,70 @@ class KitsCliTest(unittest.TestCase):
                 self.assertNotIn(words, report)
 
 
+class OffSiteCandidatesTest(unittest.TestCase):
+    """Kits' off-site moves as candidate targets for Acquisition (Ruling, Krish, 2026-12-15). Every host is synthetic."""
+
+    KIT = {'kit_id': 'kit-off', 'question': 'Synthetic buyer question?', 'priority': 3, 'off_site': [
+        {'host': 'compare.example', 'url': 'https://compare.example/best', 'route': 'comparison_inclusion',
+         'source_type': 'listicle', 'engines': ['grok', 'perplexity'], 'why': 'x' * 300, 'mention': False},
+        {'host': 'letter.substack.com', 'source_type': 'newsletter', 'route': 'guest_piece', 'engines': ['chatgpt']},
+        {'host': 'dir.example', 'route': 'listing', 'mention': True, 'mention_ok': False},
+        {'host': 'wiki.example', 'route': 'correction'},
+        {'host': 'forum.example', 'route': 'answer_thread', 'source_type': 'forum'},
+        {'host': 'old.example', 'source_type': 'blog'},
+        {'host': 'none.example', 'route': 'none'},
+        {'host': 'odd.example', 'route': 'bribe', 'url': 'javascript:alert(1)'},
+        {'host': 'compare.example', 'url': 'https://compare.example/best', 'route': 'listing'},
+        {'host': 'guest.example', 'route': 'guest_piece', 'why': 'A guest piece with a byline from the founder'},
+    ]}
+
+    def test_routes_go_to_the_job_that_drafts_them(self):
+        found = ai_answers.kits({'kits': [self.KIT]})
+        candidates, no_route = ai_answers.candidate_targets(found)
+        self.assertEqual(no_route, 1)
+        self.assertEqual([(c['host'], c['route'], c['desk']) for c in candidates], [
+            ('compare.example', 'comparison_inclusion', 'pitches'),
+            ('letter.substack.com', 'guest_piece', 'swaps'),
+            ('dir.example', 'listing', 'acquisition'),
+            ('wiki.example', 'correction', 'acquisition'),
+            ('forum.example', 'answer_thread', 'engagement'),
+            ('old.example', None, 'acquisition'),
+            ('odd.example', None, 'acquisition')])
+        self.assertEqual(len(candidates[0]['why']), ai_answers.WHY_MAX)
+        self.assertIsNone(candidates[-1]['url'])
+        self.assertEqual(candidates[0]['question'], 'Synthetic buyer question?')
+
+    def test_an_older_kit_falls_back_to_host_and_source_type(self):
+        old = {'kit_id': 'old', 'question': 'Synthetic older question?', 'off_site': [
+            {'host': 'reddit.example', 'source_type': 'forum', 'engines': ['perplexity']},
+            {'host': 'letter.example', 'source_type': 'Newsletter'}]}
+        candidates, _ = ai_answers.candidate_targets(ai_answers.kits({'kits': [old]}))
+        self.assertEqual([(c['desk'], c['route_words']) for c in candidates], [
+            ('acquisition', ai_answers.ROUTE_WORDS[None]), ('swaps', ai_answers.ROUTE_WORDS['newsletter'])])
+
+    def test_a_bylined_guest_piece_is_dropped_under_r100(self):
+        found, counts = ai_answers.read_kits({'kits': [self.KIT]})
+        self.assertNotIn('guest.example', [m['host'] for m in found[0]['off_site']])
+        self.assertEqual(counts['dropped'], 1)
+
+    def test_the_block_carries_candidates_and_the_report_only_their_count(self):
+        standing = {'tracked': True, 'latest': None, 'request': {'id': 'r0', 'state': 'served', 'questions': 1},
+                    'kits': [self.KIT]}
+        served = {'ok': True, 'directive': {'features': {'ai_answers': True, 'ai_answers_detail': True},
+                                            'ai_answers': {'standing': standing}}}
+        block = '\n'.join(ai_answers.block(served))
+        for words in ('Off-site candidate targets for Acquisition', 'rule 5', 'R100',
+                      'Candidate 1 for pitches: comparison inclusion', 'Page: https://compare.example/best (listicle)',
+                      'Candidate 2 for swaps: newsletter recommendation or swap', 'Mentions the publication: no',
+                      'Mentions the publication: yes, not accurately', 'Candidate 5 for engagement: answer thread',
+                      'Cited first by: grok, perplexity', 'Left out 1 off-site move(s) AEO marked route none'):
+            self.assertIn(words, block)
+        lines = ai_answers.kit_lines(standing)
+        self.assertIn('7 off-site candidate targets from the kits written locally for Acquisition (counts only here).',
+                      lines)
+        for words in ('compare.example', 'substack', 'Synthetic buyer'):
+            self.assertNotIn(words, '\n'.join(lines))
+
+
 if __name__ == '__main__':
     unittest.main()
