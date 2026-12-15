@@ -38,7 +38,7 @@ other sessions can report back here. Otherwise it only reads. Its `recover` bloc
 outstanding approvals, the closed and declined routes with what is suppressed, the active experiment, the rules and any conflicts. Act first on
 `krish_instruction` (his instruction; its own lines say how to act on it and ack it), then on `next_action`. With no qualified route, it says to find
 one, or at U3 to U5 to draft `recover.daily_outreach` (docs/ENGINE.md, "The subscriber push"). AEO's off-site candidate targets in the ignored
-`.scratch/cc/ai-answers.txt` are candidate sources too (docs/DISCOVERABILITY.md, "Off-site citation routes": rule 5 and R100 bind).
+`.scratch/cc/ai-answers.txt` are candidate sources too (docs/DISCOVERABILITY.md, "Off-site citation routes": rule 5 and R100 bind). The ignored `.scratch/cc/placement-notes.json` lists the candidates a one-person placement note can serve; a note drafted from one goes in the envelope as placement `aeo-placement-note` and `growth.py check` holds it to outreach_errors, rule 5 and R100 (`docs/DISCOVERABILITY.md`, "Placement notes, prepared for his send").
 
 ## Ranking a route
 

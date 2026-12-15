@@ -23,7 +23,7 @@ Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
    "Off-site citation routes"): newsletters assistants cite first
    for a reader question the publication loses, for a newsletter
    recommendation or swap. Each is still one named writer, citing something
-   they made, with no follow chasing (rule 5). Read one recent post in full. Record writer, source
+   they made, with no follow chasing (rule 5). The ignored `.scratch/cc/placement-notes.json` lists the candidates a one-person placement note can serve; a note drafted from one goes in the envelope as placement `aeo-placement-note` and `growth.py check` holds it to outreach_errors, rule 5 and R100 (`docs/DISCOVERABILITY.md`, "Placement notes, prepared for his send"). Read one recent post in full. Record writer, source
    URL, literal excerpt, overlap and observed date; audience size only when
    actually shown. Skip low-fit accounts even when a quota is unfilled.
 3. Write it under Krish's approved voice rules (`.scratch/cc/voice-rules.txt`, "His approved voice rules" in `AGENTS.md`): how it is written only, never what it is about, and never in a score or review.

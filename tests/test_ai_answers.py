@@ -4,6 +4,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from engine import ai_answers, cc_loop
 from engine.control_center import amended_digest
@@ -37,7 +38,9 @@ class AiAnswersTest(unittest.TestCase):
 
     def test_with_no_reader_question_on_file_it_asks_nothing_and_says_so(self):
         client = FakeClient()
-        lines = ai_answers.sync(client, directive(None), ROOT)
+        tmp = folder()
+        self.addCleanup(shutil.rmtree, tmp)
+        lines = ai_answers.sync(client, directive(None), tmp)
         self.assertEqual(client.posted, [])
         self.assertEqual(lines[0], 'AI answers: not tracked yet.')
         self.assertIn('No real reader question is on file', lines[1])
@@ -56,9 +59,11 @@ class AiAnswersTest(unittest.TestCase):
         client = FakeClient()
         standing = {'tracked': True, 'latest': {'as_of': '2026-11-22', 'asked': 12, 'cited_first': 0}, 'request': {'state': 'served'},
                     'misses': [{'question': 'Q one?', 'first': 'x.example'}], 'moves': [{'title': 'M', 'target_query': 'Q one?'}]}
-        self.assertEqual(ai_answers.sync(client, directive(standing), ROOT), ['AI answers: cited first on 0 of 12 questions, 22 Nov.'])
+        tmp = folder()
+        self.addCleanup(shutil.rmtree, tmp)
+        self.assertEqual(ai_answers.sync(client, directive(standing), tmp), ['AI answers: cited first on 0 of 12 questions, 22 Nov.'])
         self.assertEqual(ai_answers.misses_and_moves(standing), ['Q one?'])
-        self.assertEqual(ai_answers.sync(client, directive(features=False), ROOT), [])
+        self.assertEqual(ai_answers.sync(client, directive(features=False), tmp), [])
         self.assertEqual(client.posted, [])
 
 
@@ -67,11 +72,14 @@ NOW = '2026-11-14T05:10:00Z'
 
 
 def folder():
-    """A temporary root holding the committed proposed set and the committed questions file."""
+    """A temporary root holding the committed proposed set and the questions file as it stood before any yes: the
+    committed file's hosts with no question, no approval and no ask (the committed file holds his 2026-12-15 ruling)."""
     tmp = tempfile.mkdtemp()
     (Path(tmp) / 'config').mkdir()
-    for name in (ai_answers.PROPOSED, ai_answers.QUESTIONS):
-        shutil.copy(ROOT / name, Path(tmp) / name)
+    shutil.copy(ROOT / ai_answers.PROPOSED, Path(tmp) / ai_answers.PROPOSED)
+    committed = json.loads((ROOT / ai_answers.QUESTIONS).read_text(encoding='utf-8'))
+    before = {'_about': committed['_about'], 'domains': committed['domains'], 'questions': []}
+    (Path(tmp) / ai_answers.QUESTIONS).write_text(json.dumps(before), encoding='utf-8')
     return tmp
 
 
@@ -203,7 +211,8 @@ class ProposedQuestionsTest(unittest.TestCase):
         self.assertIn('Could not ask AEO-Engine', lines[-1])
         self.assertEqual(self.file()['ask'], 'pending')
 
-    def test_the_runner_sends_the_set_once_and_carries_the_close(self):
+    @mock.patch.object(ai_answers, 'decided', return_value=False)  # as the set stood before his ruling
+    def test_the_runner_sends_the_set_once_and_carries_the_close(self, _):
         checks = [{'name': 'self_test', 'ok': True, 'stdout': '', 'stderr': 'Ran 1 test'}]
         report = cc_loop.runner_report(ROOT, 'r1', NOW, checks, 'synthetic', True, 'fixture', sent={})[0]
         sent = [p for p in report['proposals'] if p['proposal_id'] == PID]
@@ -217,6 +226,49 @@ class ProposedQuestionsTest(unittest.TestCase):
                                        events=[event])[0]
         self.assertEqual(closed['events'], [event])
         self.assertNotIn(PID, {p['proposal_id'] for p in closed['proposals']})
+
+    def test_his_ruling_is_written_as_his_yes_on_the_words_proposed_and_never_proposed_again(self):
+        """Ruling (Krish, 2026-12-15): "do all the rest" approved the set exactly as proposed."""
+        source = 'Ruling (Krish, 2026-12-15): do all the rest'
+        lines = ai_answers.ruled_write(self.tmp, '2026-12-15', source)
+        data = self.file()
+        self.assertEqual([q['question'] for q in data['questions']], ai_answers.parse_payload(self.item['exact_payload'])[0])
+        self.assertEqual({q['from'] for q in data['questions']}, {'krish_approved'})
+        self.assertEqual(data['approved'], {'proposal_id': PID, 'sha256': self.item['payload_sha256'], 'amended': False,
+                                            'decided_at': '2026-12-15', 'questions': 20, 'source': source})
+        self.assertEqual(data['ask'], 'pending')
+        self.assertIn('Krish approved 20 AI-answer questions', lines[0])
+        self.assertTrue(ai_answers.decided(self.tmp))
+        # Written once: the same ruling again, or no decision on his list, writes nothing and closes nothing.
+        self.assertEqual(ai_answers.ruled_write(self.tmp, '2026-12-15', source), [])
+        self.assertEqual(ai_answers.approved_write(self.tmp, [], NOW), ([], None))
+        self.assertEqual(self.file(), data)
+        # His press on the same words in Control Center closes the proposal there and writes nothing new.
+        event = {'event': 'questions_written', 'proposal_id': PID, 'at': NOW, 'evidence_url': ai_answers.FILE_URL}
+        self.assertEqual(ai_answers.approved_write(self.tmp, [decision(self.item)], NOW), ([], event))
+        self.assertEqual(self.file(), data)
+        # His own version pressed there still wins: his words, never the engine's.
+        words = self.item['exact_payload'].replace('Will AI cure cancer?', 'Can AI help find a cure for cancer?')
+        lines, event = ai_answers.approved_write(self.tmp, [decision(self.item, words=words)], NOW)
+        self.assertIn('Can AI help find a cure for cancer?', [q['question'] for q in self.file()['questions']])
+        self.assertTrue(self.file()['approved']['amended'])
+
+    def test_the_committed_file_holds_his_ruling_exactly_as_the_engine_writes_it(self):
+        committed = json.loads((ROOT / ai_answers.QUESTIONS).read_text(encoding='utf-8'))
+        approved = committed['approved']
+        self.assertEqual((approved['decided_at'], approved['source'][:26]), ('2026-12-15', 'Ruling (Krish, 2026-12-15)'))
+        ai_answers.ruled_write(self.tmp, approved['decided_at'], approved['source'])
+        mine = self.file()
+        # The ask is the runner's own record once it has asked AEO; everything else is the ruling's write, word for word.
+        self.assertEqual({k: v for k, v in mine.items() if k != 'ask'}, {k: v for k, v in committed.items() if k != 'ask'})
+        self.assertEqual(ai_answers.problems(committed), [])
+        self.assertTrue(ai_answers.decided(ROOT))
+        checks = [{'name': 'self_test', 'ok': True, 'stdout': '', 'stderr': 'Ran 1 test'}]
+        for sent in ({}, {PID: 'pending'}):
+            report = cc_loop.runner_report(ROOT, 'r1', NOW, checks, 'synthetic', True, 'fixture', sent=sent)[0]
+            self.assertNotIn(PID, {p['proposal_id'] for p in report['proposals']})
+        # The card already on his list still waits there for his press, which closes it (approved_write).
+        self.assertTrue(any(h['reason'] == cc_loop.WAITING and PID in h['detail'] for h in report['holds']))
 
     def test_an_unreadable_set_is_a_hold_never_a_partial_ask(self):
         (Path(self.tmp) / ai_answers.PROPOSED).write_text('{"proposal_id": "x", "questions": ["Call 020 7946 0958?"]}')
@@ -289,6 +341,11 @@ PLAIN = {'question': 'Will AI take my job before the decade is out?'}
 class KitsTest(unittest.TestCase):
     """AEO's win kits reach Krish through this engine (Ruling, Krish, 2026-11-13), read loosely and never committed."""
 
+    def setUp(self):
+        # sync records its ask in the file it reads, so never on the committed one.
+        self.root = folder()
+        self.addCleanup(shutil.rmtree, self.root)
+
     def test_request_digest_matches_control_centers_definition_on_a_fixed_vector(self):
         # Computed with JavaScript: q.trim().replace(/\s+/g, ' '), sorted by code point, JSON.stringify, SHA-256.
         vector = ['  Will AI\ttake my   job? ', 'Is the AI bubble going to burst?', 'État de l’IA en 2026?',
@@ -339,7 +396,7 @@ class KitsTest(unittest.TestCase):
         self.assertEqual(ai_answers.kits({'kits': [dict(KIT_B, priority=10 ** 15)]})[0]['priority'], 10 ** 15)
         standing = {'tracked': True, 'latest': None, 'request': {'id': 'r0', 'state': 'served', 'questions': 1}, 'kits': [kit]}
         self.assertIn('Kit 1: Synthetic big question?', ai_answers.block(detailed(standing)))
-        self.assertTrue(ai_answers.sync(FakeClient(), detailed(standing), ROOT))
+        self.assertTrue(ai_answers.sync(FakeClient(), detailed(standing), self.root))
 
     def test_a_malformed_features_or_directive_body_is_read_as_none_never_an_error(self):
         for body in ({'features': ['x']}, {'features': 'x', 'ai_answers': {'standing': None}}, {'features': 5}):
@@ -347,10 +404,10 @@ class KitsTest(unittest.TestCase):
             self.assertFalse(ai_answers.detail_served(d))
             self.assertEqual(ai_answers.served(d), 'ai_answers' in body)
             self.assertTrue(ai_answers.block(d))
-            self.assertIsInstance(ai_answers.sync(FakeClient(), d, ROOT), list)
+            self.assertIsInstance(ai_answers.sync(FakeClient(), d, self.root), list)
         for d in ({'ok': True, 'directive': ['x']}, {'ok': True, 'directive': 'x'}, ['x'], None, 'x'):
             self.assertEqual((ai_answers.served(d), ai_answers.readable(d), ai_answers.standing(d)), (False, False, None))
-            self.assertEqual(ai_answers.sync(FakeClient(), d, ROOT), [])
+            self.assertEqual(ai_answers.sync(FakeClient(), d, self.root), [])
             self.assertEqual(ai_answers.block(d)[1], "Not served by today's directive.")
 
     def test_a_kit_fix_for_author_or_person_work_under_his_name_is_dropped_and_counted(self):
@@ -403,7 +460,7 @@ class KitsTest(unittest.TestCase):
     def test_the_report_lines_carry_counts_only_and_the_local_block_carries_the_kit(self):
         standing = {'tracked': True, 'latest': None, 'request': {'id': 'r0', 'state': 'served', 'questions': 1},
                     'kits': [KIT_A, KIT_B, KIT_C, 'x'], 'misses': [{'question': 'Synthetic miss question?'}]}
-        lines = ai_answers.sync(FakeClient(), detailed(standing), ROOT)
+        lines = ai_answers.sync(FakeClient(), detailed(standing), self.root)
         self.assertIn('AEO-Engine serves 3 win kits for the publication; the answer job reads them first.', lines)
         self.assertTrue(any(l.startswith('Left out 4 kit fixes that would put author or Person work') for l in lines))
         self.assertIn('1 kit could not be read and was left out.', lines)
@@ -422,7 +479,7 @@ class KitsTest(unittest.TestCase):
             self.assertNotIn(gone, block)
         self.assertIn("not served by today's directive yet", '\n'.join(ai_answers.block(detailed(standing, detail=False))))
         self.assertNotIn('Synthetic kit', '\n'.join(ai_answers.block(detailed(standing, detail=False))))
-        self.assertEqual(ai_answers.sync(FakeClient(), detailed(standing, detail=False), ROOT),
+        self.assertEqual(ai_answers.sync(FakeClient(), detailed(standing, detail=False), self.root),
                          ['AI answers: tracked, not asked yet.'])
 
     def test_the_digest_on_file_re_asks_only_when_it_differs(self):
@@ -621,6 +678,12 @@ class KitsCliTest(unittest.TestCase):
             self.assertIn('Synthetic kit title alpha', saved)
             for words in KIT_WORDS:
                 self.assertNotIn(words, text)
+            # The placement-note candidates beside them (Ruling, Krish, 2026-12-15): local, counted in the output.
+            notes = json.loads((Path(tmp) / '.scratch/cc/placement-notes.json').read_text(encoding='utf-8'))
+            self.assertEqual(notes['schema'], 'growth-placement-notes/1')
+            self.assertEqual(notes['candidates'], ai_answers.placement_candidates(ai_answers.kits({'kits': [KIT_A, KIT_B]})))
+            self.assertIn('Placement-note candidates: ' + str(len(notes['candidates'])) + ' in '
+                          + str(Path('.scratch/cc/placement-notes.json')), text)
 
     def test_cc_start_survives_a_malformed_features_and_says_nothing_is_served(self):
         CC_NOW = self.now

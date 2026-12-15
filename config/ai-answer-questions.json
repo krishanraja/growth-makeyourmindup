@@ -1,8 +1,98 @@
 {
-  "_about": "Real reader questions makeyourmindup's pieces answer, and the questions Krish approved from this engine's proposal, which this engine asks AEO-Engine, the one AI-answers specialist, to track (protocol 1.22.0; Ruling, Krish, 2026-11-12). Only real ones, each with a record (docs/CHANNEL_PLAYBOOK.md, Where questions come from): jobs/answer.md adds a question here when it finds one. The runner adds the questions Krish approved, word for word in his version, from config/ai-answer-questions-proposed.json (Ruling, Krish, 2026-11-13: Make Your Mind Up's growth engine proposes its AI-answer questions for his approval), marked from krish_approved, and records his yes in approved; never a question he has not approved. Never invented, never a keyword variant. The engine asks AEO once when none is on file with Control Center, and again when ask is pending (his approved questions were written since the last ask); ask then records that request. Wherever the request on file carries a digest, it also asks again when that digest differs from these questions', once per list (ask then keeps the digest asked for); a day Control Center could not read the standing asks nothing and records nothing. An answer-piece session marks a question shipped, {url, shipped_at}, only once it has read the published answer piece live on one of the domains (jobs/answer.md); the engine never sets it, tells AEO of the shipped list once each time it changes, and records that in shipped_sent.",
+  "_about": "Real reader questions makeyourmindup's pieces answer, and the questions Krish approved from this engine's proposal, which this engine asks AEO-Engine, the one AI-answers specialist, to track (protocol 1.22.0; Ruling, Krish, 2026-11-12). Only real ones, each with a record (docs/CHANNEL_PLAYBOOK.md, Where questions come from): jobs/answer.md adds a question here when it finds one. The runner adds the questions Krish approved, word for word in his version, from config/ai-answer-questions-proposed.json (Ruling, Krish, 2026-11-13: Make Your Mind Up's growth engine proposes its AI-answer questions for his approval), marked from krish_approved, and records his yes in approved; never a question he has not approved. Never invented, never a keyword variant. The engine asks AEO once when none is on file with Control Center, and again when ask is pending (his approved questions were written since the last ask); ask then records that request. Wherever the request on file carries a digest, it also asks again when that digest differs from these questions', once per list (ask then keeps the digest asked for); a day Control Center could not read the standing asks nothing and records nothing. An answer-piece session marks a question shipped, {url, shipped_at}, only once it has read the published answer piece live on one of the domains (jobs/answer.md); the engine never sets it, tells AEO of the shipped list once each time it changes, and records that in shipped_sent. Ruling (Krish, 2026-12-15): his \"do all the rest\" approved the proposed set exactly as proposed (proposal makeyourmindup:ai-answer-questions:2026-11-13); the 20 questions were written as his yes is written, approved.source names the ruling, and a set whose own words are approved here is never proposed again (engine/ai_answers.py ruled_write, decided).",
   "domains": [
     "home.makeyourmindup.ai",
     "makeyourmindup.ai"
   ],
-  "questions": []
+  "questions": [
+    {
+      "question": "Is the AI bubble going to burst?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "How do AI companies make money?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Why is AI getting more expensive?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Why is Amazon blocking AI shopping agents?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Do artists get paid when AI music is trained on their songs?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Which is best for business, ChatGPT, Claude or Gemini?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Does it matter which ChatGPT model I use?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "What is the difference between an AI agent and a chatbot?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Can an AI assistant actually manage my email and calendar?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "How can you tell if a song is AI?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Is it safe to put company data into ChatGPT?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Is it safe to use Chinese AI models like DeepSeek for work?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Will AI take my job?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Is AI replacing entry-level jobs?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Why does every country want its own AI?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "What happens to my business if the AI company we rely on goes bust?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "How will AI change the world in the next 10 years?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Will AI cure cancer?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Is there any good news about AI?",
+      "from": "krish_approved"
+    },
+    {
+      "question": "Where can I find positive AI news?",
+      "from": "krish_approved"
+    }
+  ],
+  "approved": {
+    "proposal_id": "makeyourmindup:ai-answer-questions:2026-11-13",
+    "sha256": "aa765554e54b3bd26f79f4a2766bc9fe8624696322eea896ee3203a2f17e6232",
+    "amended": false,
+    "decided_at": "2026-12-15",
+    "questions": 20,
+    "source": "Ruling (Krish, 2026-12-15): do all the rest (approving the open AI-answer decisions, this set exactly as proposed)"
+  },
+  "ask": "pending"
 }

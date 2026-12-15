@@ -27,7 +27,8 @@
     "create a Codex session for another engine with the Codex tools available, only when Krish says to, start it with the handoff message and record its link",
     "send a report-back from python growth.py engine done to the session that sent the handoff, and record a report-back that arrives",
     "close each session with python growth.py engine close acquisition --learnings FILE, after writing the learnings file in .scratch/engines/",
-    "close one of this engine's own records, an inbound handoff included, with python growth.py engine done acquisition ID --note TEXT"
+    "close one of this engine's own records, an inbound handoff included, with python growth.py engine done acquisition ID --note TEXT",
+    "prepare, never send, one placement note to the one person who edits a page AI assistants cite for a buyer question, from .scratch/cc/placement-notes.json, house-bylined, unbylined or data-led (R100), checked by growth.py check as placement aeo-placement-note (Ruling, Krish, 2026-12-15)"
   ],
   "forbidden_actions": [
     "post, publish or schedule anything",

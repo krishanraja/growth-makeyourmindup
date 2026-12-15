@@ -1,5 +1,15 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-15: Ruling (Krish, 2026-12-15): do all the rest (approving the open AI-answers decisions). Three
+  decisions. (1) The 20 AI-answer questions proposed on 13 November (proposal
+  makeyourmindup:ai-answer-questions:2026-11-13) are approved exactly as proposed and written into
+  `config/ai-answer-questions.json` as his yes is written, `approved.source` naming the ruling; the next runner asks
+  AEO-Engine to track them and never proposes the set again. The card on his list closes when he presses yes on it.
+  (2) AGENTS.md rule 7 now allows pull requests in krishanraja/makeyourmindup for AEO site fixes only (a Markdown copy
+  with the same words, an llms.txt entry, an alternate link), which `docs/DISCOVERABILITY.md` says too; he merges
+  them. (3) The engine prepares, never sends, one-person placement notes to the editor of a page assistants cite,
+  house-bylined, unbylined or data-led, checked by `growth.py check` (placement `aeo-placement-note`). Nothing was
+  sent, posted, scheduled or spent.
 - 2026-12-10: Krish signed decision 20. Asked "Do you want to sign decision 20 now?", he chose "Sign it today
   (Recommended)". `engine/buffer_channels.py` DECISION_20_SIGNED is now 2026-12-10. In force from merge: Threads,
   Instagram, YouTube and Substack Notes are kept; Facebook's trial runs to 2026-12-27; X takes only unscheduled drafts

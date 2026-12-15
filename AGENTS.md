@@ -670,6 +670,12 @@ that it runs there:
    `docs/CONTROL_CENTER_HANDOFF.md`. Scheduled jobs can update `lists/` and ignored `.scratch/` local records;
    code and job changes require an interactive instruction. Never publish,
    deploy, create automations or rotate credentials as an incidental step.
+   One exception (Ruling, Krish, 2026-12-15: "do all the rest"): Growth may
+   open pull requests in `krishanraja/makeyourmindup` for AEO site fixes
+   only, a Markdown copy of a page with the same words, an `llms.txt` entry
+   and an alternate link, and nothing else outside this repository
+   (`docs/DISCOVERABILITY.md`, "Site fixes by pull request"). Merging one
+   publishes the site, so the merge stays Krish's decision.
 
 `python3 growth.py check PACK.json` checks rules 2 and 3 as far
 as code can. Control Center refuses a pack with an em dash or a percentage.
