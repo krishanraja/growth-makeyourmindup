@@ -4,6 +4,15 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-16
+
+Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
+- The channel audit carries the bios' move to the week's question card, proposed and off (makeyourmindup Build 5 of the plan approved on 8 Dec 2026), committed on a branch, not merged and not live. jobs/channel-audit.md now names makeyourmindup.ai/q?from=<channel> for Instagram, YouTube, Facebook and TikTok, and /q for frozen X, read from content-engine config/subscribe-links.json bio_route; while bio_route.on is false the approved table of 12 Nov stands and nothing changes. Threads gets no link; LinkedIn stays Krish's. (2026-12-09)
+- The keyword ledger and the keyword DM's links are code. engine/run/measure.py reads the cover counter (go:subscribe, signup and visit by from and src) from Control Center's directive behind features.site_counts, joins it to each row of specs/keywords.json armed_posts (new, empty: nothing is armed until the BRIEF proof passes), to the Reel's Buffer views and comments and to GA4 by the DM's utm_content, and the measure job keeps one row per armed post in the ignored .scratch/measure/keyword-ledger.json. The report carries a counts-only counter line and one line per armed post; the public log carries only the ledger's shape. Every cell is a dated reading or unknown with why, never zero for a reading nobody took; ManyChat's own counts are unknown here (read in its UI each Friday). `growth.py link dm <piece id> --article <url> [--day] [--channel]` (also `growth.py run link dm`) prints both DM links on the counted /go exit at from=ig, src=dmb-<MMDD> and utm_content <piece id>-dmb-<MMDD>, and says "not live" while counted_route_live is off. The ManyChat build sheet and the keyword-dm plan now say one message with two links, the /go link, the src rule and the arming rule, with the email step parked (M4). experiments.json keyword-dm names its measures and its subscriber source, from=ig src=dmb-*. (2026-12-09)
+
 ## 2026-12-10
 
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).

@@ -1,4 +1,0 @@
-Status: Krish's ruling of 15 Dec ("do all the rest") is in: the 20 proposed AI-answer questions are written into config/ai-answer-questions.json as his yes, the ask is pending so the next runner asks AEO-Engine to track them, and the set is never proposed again; rule 7 and docs/DISCOVERABILITY.md agree that Growth may open pull requests in krishanraja/makeyourmindup for Markdown copies, llms.txt entries and alternate links only, which Krish merges; cc start writes .scratch/cc/placement-notes.json and growth.py check holds a placement note to outreach_errors, rule 5 and R100. Nothing was sent, posted, scheduled or spent. (2026-12-15)
-Changed: Ruling (Krish, 2026-12-15): do all the rest, approving the open AI-answers decisions.
-Next: Krish presses yes on the waiting AI-answer questions card in Control Center so the runner reports its close.
-North Star check (2026-12-15): holds.
