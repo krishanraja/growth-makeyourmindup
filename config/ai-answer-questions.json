@@ -94,5 +94,10 @@
     "questions": 20,
     "source": "Ruling (Krish, 2026-12-15): do all the rest (approving the open AI-answer decisions, this set exactly as proposed)"
   },
-  "ask": "pending"
+  "ask": {
+    "request_id": "ea802f1b-7ce4-45e7-8345-22e3569af277",
+    "asked_at": "2026-12-16T01:30:24Z",
+    "questions": 20,
+    "digest": "8fd060be4eb66f05ebf4d086b6124bc721c993d3178bbe1d78bb6d39907e15ba"
+  }
 }
