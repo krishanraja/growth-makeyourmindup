@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "instagram-sourced-headline-card",
+  "category": "format",
+  "scope": [
+    "instagram",
+    "image"
+  ],
+  "status": "hypothesis",
+  "finding": "Two independent AI news accounts carry a news item as one image: a headline card that names the item's producer ('Source: ...') on the post. The Rundown AI does this on 60 of its 61 dated image posts and Evolving AI on 5. A single sourced card may carry a news item more cheaply than a carousel, and naming the producer on the card fits our named-producer rule. The workbook holds no engagement numbers, so this is what they publish, not what works.",
+  "evidence": {
+    "kind": "published_source",
+    "ref": "Instagram inspo workbook (Drive 1N3qftTy5aHiFjMkK_2c_O4rOvTAirw3N), read 2026-12-17; for example https://www.instagram.com/therundownai/p/Decr9OpShCT/ and https://www.instagram.com/evolving.ai/p/DeZT2RPgDtf/",
+    "observed_at": "2026-12-17",
+    "result": "Dated, non-partial image posts naming a source in the caption: therundownai 60, evolving.ai 5 (65 of 76 image posts)."
+  },
+  "revisit_when": "Experiment ig-sourced-news-card has its minimum observations: compare shares and saves per 1,000 views of a sourced card with our carousel on comparable news items.",
+  "supersedes": null
+}

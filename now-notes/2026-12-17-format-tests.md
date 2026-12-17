@@ -1,0 +1,3 @@
+Status: Two format hypotheses from the Instagram inspo workbook are on file as lessons (instagram-sourced-headline-card, instagram-proof-on-slide-two), each seen on two independent accounts, and two planned experiments test them (ig-sourced-news-card, ig-proof-on-slide-two), on Krish's yes of 17 Dec 2026. Neither has started; content-engine makes both variants of each.
+Next: Ask content-engine for the first matched pair of the sourced news card and the carousel in the positive_news lane, and set the experiment's start date when the first pair is scheduled.
+North Star check (2026-12-17): holds.

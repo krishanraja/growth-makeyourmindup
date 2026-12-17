@@ -114,6 +114,32 @@
       "ruling": "Ruling (Krish, 2026-12-01): \"Yes to all\" to the site vs Substack sign-up test.",
       "start": null,
       "end": null
+    },
+    {
+      "experiment_id": "ig-sourced-news-card",
+      "status": "planned",
+      "hypothesis": "On @makeyourmind.up, a news item carried as one image headline card that names its producer on the card earns more shares and saves per 1,000 views than the same kind of item as a carousel (lesson instagram-sourced-headline-card; Krish said yes to these format tests on 17 Dec 2026).",
+      "primary_metric": "shares and saves per 1,000 views",
+      "guardrail": "Every card passes the fact gate and names the producer, never the outlet that repeated it; follows per 1,000 views does not fall",
+      "decision_rule": "Alternate sourced cards and carousels on comparable news items in the positive_news lane; change only the format; content-engine makes both; keep the card only if shares and saves per 1,000 views beat the carousel and the guardrail holds.",
+      "owner": "Krish",
+      "minimum_observations": 6,
+      "sampling_note": "Six comparable posts per arm is a review floor, not statistical power; set a power-based target when a baseline exists.",
+      "start": null,
+      "end": null
+    },
+    {
+      "experiment_id": "ig-proof-on-slide-two",
+      "status": "planned",
+      "hypothesis": "On @makeyourmind.up, a carousel whose second slide shows the claim's producer (its own words, name and date) earns more saves per 1,000 views than our standard carousel that names its source only in the caption (lesson instagram-proof-on-slide-two; Krish said yes to these format tests on 17 Dec 2026).",
+      "primary_metric": "saves per 1,000 views",
+      "guardrail": "Rights: the producer's own words quoted with name and date, never a screenshot of another account's post without clearance; the 3-second carousel format holds",
+      "decision_rule": "Alternate the two carousel shapes on comparable pieces; change only slide two; content-engine makes both; keep proof-on-slide-two only if saves per 1,000 views beat the standard and the guardrail holds.",
+      "owner": "Krish",
+      "minimum_observations": 6,
+      "sampling_note": "Six comparable posts per arm is a review floor, not statistical power; set a power-based target when a baseline exists.",
+      "start": null,
+      "end": null
     }
   ]
 }
