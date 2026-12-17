@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "instagram-proof-on-slide-two",
+  "category": "format",
+  "scope": [
+    "instagram",
+    "carousel"
+  ],
+  "status": "hypothesis",
+  "finding": "Two independent AI news accounts put the claim's producer on the second slide of a carousel: the cover states the news, and slide two shows the maker's own announcement with its name. Evolving AI does this on 5 carousels and The Rundown AI on 1. Showing the producer as the proof right after the hook may earn more trust and saves than a carousel that names its source only in the caption. The workbook holds no engagement numbers, so this is what they publish, not what works.",
+  "evidence": {
+    "kind": "published_source",
+    "ref": "Instagram inspo workbook (Drive 1N3qftTy5aHiFjMkK_2c_O4rOvTAirw3N), read 2026-12-17; for example https://www.instagram.com/evolving.ai/p/DeZhswTgB_y/ and https://www.instagram.com/therundownai/p/DfQCWHZEreu/",
+    "observed_at": "2026-12-17",
+    "result": "Of 82 dated carousels with slide text, 6 show another account's handle on slide 2 (evolving.ai 5, therundownai 1)."
+  },
+  "revisit_when": "Experiment ig-proof-on-slide-two has its minimum observations: compare saves per 1,000 views with our standard carousel on comparable pieces.",
+  "supersedes": null
+}
