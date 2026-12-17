@@ -4,6 +4,14 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-17
+
+Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
+- The subscribe gate is code with a per-channel rule table, built and off. engine/subscribe_gate.py FIELD_RULES: Instagram carries no URL in its words and ends on a profile line (status in_use or approved) or an armed keyword line from the new specs/keywords.json; Facebook carries its tagged link in firstComment; Substack Notes in its linkAttachment card; YouTube in its description; Facebook and Notes words carry no subscribe link. engine/run/autorelease.py calls subscribe_gate.errors directly on the signed line and again on the exact editPost it is about to send, and engine/run/buffer_drafts.py on the exact createPost, refusing before any request. engine/run/buffer_api.py with_link writes the one link in its field (Facebook firstComment, the Notes card), never into the words, and never overwrites a field. The switch is intensity.json conversion link_field_rules_live, false: while it is off every channel is gated exactly as before. BRIEF is listed with its approved line and armed false; the plan's new profile line is listed as proposed. (2026-12-09)
+
 ## 2026-12-16
 
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).

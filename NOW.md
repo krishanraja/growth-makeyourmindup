@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/growth-makeyourmindup
 product: makeyourmindup growth engine
-as_of: 2026-12-15
-head: dde1da7
+as_of: 2026-12-17
+head: 8cc7d9f
 lifecycle: live
 production_url: none
 state_doc: README.md
@@ -25,7 +25,7 @@ The makeyourmindup growth engine: it plans, schedules, posts and measures the wo
 
 People who make the calls or make the work in the creative, arts, music, entertainment, media and sports industries (`docs/NORTH_STAR.md`, narrowed 26 Nov 2026). Start with `docs/V5-REBRAND.md`.
 
-## Where it is right now (as of 2026-12-15)
+## Where it is right now (as of 2026-12-17)
 
 <!-- north-star-state {"week_of":"2026-11-09","week_target":162,"current":0,"current_as_of":"2026-11-15","current_source":"Substack new-subscriber emails to Krish's inbox, New York week of 2026-11-09: 0 new, 0 organic; counted by Control Center","urgency":5,"urgency_reason":"under 40% of the week's target two weeks running (0% now)"} --> **North Star number: U5, stalled.** New publication subscribers a week from organic posts and shares, zero paid: 0, against 162 in the week of 9 November 2026, on the way to 2,500 by 28 December 2026. Everything else pauses unless it moves the number.
 
@@ -33,6 +33,7 @@ The last reading is the whole week of 2 November: 1 new subscriber of 86, all so
 
 Lifecycle: live. The detail is in `README.md`.
 
+- knowledge/README.md now points to Krish's Instagram inspo workbook in Drive by id, read by reference and never copied, with its reliance rules (capture status gates use, Published for chronology and Retrieved for capture history, verbatim text kept apart from analysis, repeats are not corroboration, cite the named producer) and the account roles; content-engine's lookalike step stays its one reader for ideas, identical-caption repost groups never steer a tool or price view, and it can never move a mix.json weight. Nothing was sent, posted, scheduled or spent. (2026-12-17) (2026-12-17)
 - AEO's win kits now reach Acquisition as candidate targets: each off-site move (with its route, page and reason when AEO serves them, else its host and source type) is written into the ignored .scratch/cc/ai-answers.txt with the job that drafts it, pitches, swaps, Acquisition or Engagement, under rule 5 and R100, and the report carries its count only. The weekly discoverability reading also counts, by public GET, the desk and newest edition pages that carry a text/markdown alternate and an llms.txt entry, counts only and only in Control Center. Nothing was sent, posted, scheduled or spent. (2026-12-15) (2026-12-15)
 - Krish's ruling of 15 Dec ("do all the rest") is in: the 20 proposed AI-answer questions are written into config/ai-answer-questions.json as his yes, the ask is pending so the next runner asks AEO-Engine to track them, and the set is never proposed again; rule 7 and docs/DISCOVERABILITY.md agree that Growth may open pull requests in krishanraja/makeyourmindup for Markdown copies, llms.txt entries and alternate links only, which Krish merges; cc start writes .scratch/cc/placement-notes.json and growth.py check holds a placement note to outreach_errors, rule 5 and R100. Nothing was sent, posted, scheduled or spent. (2026-12-15) (2026-12-15)
 - Ruling (Krish, 2026-12-10) recorded in CHANGES.md: while makeyourmindup is quiet, Krish's own X, TikTok and LinkedIn take that week's news, and his personal TikTok ends on his Brain Food bio link. (2026-12-10)
@@ -40,7 +41,6 @@ Lifecycle: live. The detail is in `README.md`.
 - Decision 20 is signed (2026-12-10): Threads kept, X only unscheduled drafts awaiting Krish's approval, TikTok native only with no Buffer writes, Facebook trial to 27 Dec, and the capability refresh now writes social/tools/buffer.json. (2026-12-10)
 - Decision 20 is rewritten to the personal social media plan of 10 Dec 2026 and still unsigned: Threads kept, X approval-only (drafts for Krish's yes, 7 slots a week), TikTok frozen in Buffer because Krish uploads it natively. The gate for posts in his name is docs/PERSONAL-ACCOUNTS-GATE.md; content-engine drafts his X and TikTok, growth-mindmake his LinkedIn. (2026-12-10)
 - The week's signed set and the edition gate are code, built and off. engine/run/autorelease.py week_schedule_lane accepts a week_schedule press (from Control Center's decisions, or the board's own press once content-engine serves board.week_schedule) bound to the sha256 of the set's exact text (schema growth-week-schedule/1, a go-live line plus its kind, post or question). A set that is not the text he pressed, or a line that does not recompute to its own digest, is refused loudly; a line whose Buffer draft rebuilds to another digest holds as draft_differs_from_signed; a channel neither kept nor on an open trial holds as channel_not_kept, and a non-pinned Buffer channel id as channel_id_not_pinned, before any read. The whole week holds while the previous Saturday's Brain Food did not send, and the Saturday Note line (kind question, Substack Notes, that Saturday) releases only once that day's edition has sent, read from engine/run/edition.py edition_sent_at (part C's record with its new sent_at field, else the Saturday card's sent state). A released Instagram post whose caption ends on a keyword line in specs/keywords.json is counted in the run summary's next_steps; the step itself, 'Arm BRIEF on Instagram post <id>', reaches Krish first in the measure report's next_steps once Buffer has sent the post (engine/run/measure.py arm_steps), never in the public log. The switch is WEEK_SCHEDULE_LIVE, False: off, the lane only counts presses and reads nothing. (2026-12-09)
-- The subscribe gate is code with a per-channel rule table, built and off. engine/subscribe_gate.py FIELD_RULES: Instagram carries no URL in its words and ends on a profile line (status in_use or approved) or an armed keyword line from the new specs/keywords.json; Facebook carries its tagged link in firstComment; Substack Notes in its linkAttachment card; YouTube in its description; Facebook and Notes words carry no subscribe link. engine/run/autorelease.py calls subscribe_gate.errors directly on the signed line and again on the exact editPost it is about to send, and engine/run/buffer_drafts.py on the exact createPost, refusing before any request. engine/run/buffer_api.py with_link writes the one link in its field (Facebook firstComment, the Notes card), never into the words, and never overwrites a field. The switch is intensity.json conversion link_field_rules_live, false: while it is off every channel is gated exactly as before. BRIEF is listed with its approved line and armed false; the plan's new profile line is listed as proposed. (2026-12-09)
 
 ## What changed recently
 
@@ -56,7 +56,7 @@ Lifecycle: live. The detail is in `README.md`.
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-12-15): The next Acquisition session reads the candidate section of .scratch/cc/ai-answers.txt after cc start and drafts at most one named-person ask from it, at Krish's gate.
+- Next (2026-12-17): content-engine's lookalike step reads the workbook by its Drive id once its own pull request merges.
 - Waiting on Krish (11 November): run Tasks 2 and 4 of the Cowork subscriber-push brief, the subscribe surfaces and the ranked swap list for Acquisition (`docs/briefs/2026-11-11-cowork-substack-subscriber-push.md`). Its Task 1 reading is now the weekly subscriber job (`jobs/subscribers.md`, first run 12 November) and its Task 3 profile links are the browser audit's (`jobs/channel-audit.md`, approved 12 November).
 - Waiting on Krish (10 November): his yes or no on one outreach draft at his gate, a recommendation ask to Nate's Newsletter. Its author, Nate B. Jones, wrote the post it cites, read in full; it passed `growth.py check` and the voice check. He sends it from his own Codex session, on the exact draft he approves. Three more are held, not at his gate, until their source is read in full: pitches to Claire Vo (How I AI) and Dan Turchin (AI and the Future of Work), and an ask to Gennaro Cuofano (The Business Engineer). Rows are in `lists/swaps.md` and `lists/pitches.md`; exact words stay in the ignored `.scratch/`.
 - Waiting on Krish (10 November): two rulings, nothing built until he gives them. At U5, may the swaps and pitches jobs research more than three a run (`intensity.json` raises only posts and engagement taps)? Is one honest follow-up, seven or more days after no reply, allowed under "no follow chasing" (rule 5)? The third question, whether Substack shows subscribers per Note, was answered by the 12 November read: it found per-item subscriber metrics for posts and for Notes (two items inspected, not the whole week).
@@ -64,7 +64,7 @@ Lifecycle: live. The detail is in `README.md`.
 - Waiting on Krish (29 October, not re-checked since): six set-up answers. The Canva Cowork prompt (retired with the Canva lane on 26 November); the Substack handle (@mindmake belongs to another profile named Mindmake); the Buffer plan purchase, his click; whether the blind send-test reader gets the North Star persona (`send_test.reader` in `social/share.json`) and whether share asks are refused beyond snackable posts (`share_cta_scope`); and his own handles and address that spell his name, which public copy can no longer carry.
 - Waiting on Krish (11 November, optional): one instruction from Control Centre's Engine drawer, to prove protocol 1.20.0 live end to end. The runner acks it received, then a workspace job or an engine session acks started, done or blocked.
 - Open elsewhere: the GA4 paid event name (`invariants/ga4.json`; `sign_up` is verified, 12 November), and the Wave 2 fields Control Center was asked to name on 29 October, not re-checked since (`docs/briefs/2026-10-29-wave2-content-engine-and-control-center.md`).
-- North Star check (2026-12-15): holds.
+- North Star check (2026-12-17): holds.
 
 ## Read next
 
