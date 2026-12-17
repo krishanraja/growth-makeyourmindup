@@ -135,3 +135,37 @@ is a short digest written here: the few mechanics adopted and where each is
 wired, the do-not-quote list `growth.py check` enforces, what was refused and
 why, and each source's repository, commit, path and licence. It is recorded in
 the [corpus manifest](corpus/manifest.json) with its size and SHA-256.
+
+## Instagram inspo workbook (canonical, Drive)
+
+Krish's Instagram inspo workbook lives in his Google Drive, file id
+`1N3qftTy5aHiFjMkK_2c_O4rOvTAirw3N`. It is read by reference, never copied:
+no row, caption, slide text or count from it goes into this repository.
+
+How to rely on it:
+
+- **Capture status gates use.** A row that is not fully captured is not read
+  as if it were.
+- **Two dates, two jobs.** `Published (UTC)` is the post's chronology;
+  `Retrieved (UTC)` is only when it was captured.
+- **Verbatim stays separate.** Captions and slide text are the accounts' own
+  words, kept apart from the workbook's own analysis columns.
+- **Repeats are not corroboration.** One story covered by several accounts is
+  still one story.
+- **Instagram is where a story was found, never its source.** Cite the named
+  producer of the fact, never the account that reposted it.
+
+Account roles:
+
+| Role | Accounts |
+|---|---|
+| Producers of their own announcements | openai, googledeepmind, sunomusic, higgsfield.ai, runwayapp |
+| Aggregators | evolving.ai, therundownai, getintoai, power.ai, uncover.ai |
+| Commentary | sebastianhardy_, syntaix.ai |
+| Constructive news | goodgoodgoodco |
+
+content-engine's lookalike step is the one reader of the workbook for ideas;
+this engine does not mine it for topics. Groups of reposts with identical
+captions (often Higgsfield) look like paid placements and never steer a view
+of a tool or its price. The workbook holds no engagement numbers, so it can
+never move a weight in `mix.json`.
