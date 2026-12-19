@@ -255,6 +255,9 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn(needle, text)
         self.assertEqual(self.secrets('learn.yml'), {'CONTROL_CENTER_ENGINE_TOKEN', 'BUFFER_API_KEY'})
         self.assertLess(text.index('python growth.py run learn'), text.index('python growth.py mix learn'))
+        # A week with no posts fails loudly, after its file is committed (false green, 2026-11-30 to 2026-12-14).
+        self.assertIn("posts_in_week", text)
+        self.assertLess(text.index('git push -q origin HEAD:main'), text.index('Fail loudly when the judged week'))
         self.assertEqual(re.findall(r'^\s+(\w+): (?:read|write)$', text, re.M), ['contents'])
         for banned in ('upload-artifact', 'set -x', 'git add -A', 'git add .', '--force', 'claude'):
             self.assertNotIn(banned, text)
