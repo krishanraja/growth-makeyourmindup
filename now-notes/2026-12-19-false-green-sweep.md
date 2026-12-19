@@ -1,4 +1,0 @@
-Status: The scheduled jobs all report green while the engine posts nothing: the maker has drafted 0 posts every day since at least 12 Nov (no approved weekly mix, mix_plan_not_reported), release reads 0 decisions and finds nothing to do on every run, measure judges 54 of 54 posts insufficient, and learn judged weeks with 0 posts (week of 30 Nov) and 1 post (week of 23 Nov). learn.yml now fails loudly when the judged week had no posts, after its file is committed.
-Changed: A false-green sweep of the scheduled workflows: learn committed an empty verdict file and passed, so a week with no posts was never seen.
-Next: Krish approves a weekly mix plan (or rules on what replaces it) before the standing plan ends on 27 Dec 2026; from W53 the maker's no-mix hold turns loud and red.
-North Star check (2026-12-19): holds.

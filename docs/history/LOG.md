@@ -4,6 +4,14 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-19
+
+Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
+- Decision 20 is signed (2026-12-10): Threads kept, X only unscheduled drafts awaiting Krish's approval, TikTok native only with no Buffer writes, Facebook trial to 27 Dec, and the capability refresh now writes social/tools/buffer.json. (2026-12-10)
+
 ## 2026-12-17
 
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
