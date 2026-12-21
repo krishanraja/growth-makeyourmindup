@@ -9,7 +9,8 @@ content-engine's assets), the four engine sessions included
 (`docs/LANES.md`), follows this file before it builds. There are
 no Claude routines (Krish, 29 Oct 2026); whoever makes, makes under the same
 walls (`docs/LANES.md`). The procedure itself lives in
-krishanraja/inspirationhouse (its README.md and docs/TWO_WAY.md); this file
+krishanraja/taste-engine (its README.md and docs/TWO_WAY.md; until its rename,
+krishanraja/inspirationhouse); this file
 says only how this engine uses it.
 
 Krish, 27 Oct 2026: "Make sure you're wiring into the Inspiration House

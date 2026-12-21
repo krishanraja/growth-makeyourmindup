@@ -306,7 +306,7 @@ evidence (the published piece plus the record of the question).
 ### Where questions come from
 
 Only real ones, each with a record: public comments and replies on the
-pieces (Substack, YouTube, LinkedIn, X), the AEO-Engine's list of buyer
+pieces (Substack, YouTube, LinkedIn, X), the answers-engine's list of buyer
 questions makeyourmindup is missing from (read in Control Center) and its
 win kits, read first once Control Center serves them (`jobs/answer.md`),
 Search Console queries Krish shares, and questions a human verified. Keep the
@@ -408,7 +408,7 @@ both hosts: sitemap submitted, canonical URLs indexed, no coverage errors.
 
 ### Measurement: how to tell if AI answers cite it
 
-- **AEO-Engine** (separate repository, fortnightly, read in Control
+- **answers-engine** (separate repository, fortnightly, read in Control
   Center) is the citation measure: which buyer questions cite
   makeyourmindup in ChatGPT, Claude, Perplexity and Grok. Ask Krish to add
   each answer piece's question to its question set; never run it from here.

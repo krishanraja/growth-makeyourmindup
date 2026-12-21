@@ -5,9 +5,10 @@ and L3. The lanes say who has to do something before it happens. The machine-che
 is `lanes.json`; this page is the plain summary, and where the two differ,
 `lanes.json` wins.
 
-Current as of 12 November 2026: ten GitHub Actions workflows run in L0
-(below); nine PC automations and the daily heartbeat keep running until
-W46, and the weekly Substack read (`jobs/subscribers.md`) stands; the four
+Checked on 21 December 2026: ten GitHub Actions workflows run in L0
+(below); nine PC automations and the daily heartbeat were kept until W46,
+which ended on 15 November (whether any still runs on Krish's PC is
+unverified), and the weekly Substack read (`jobs/subscribers.md`) stands; the four
 engine sessions (Acquisition, Engagement, Publishing, and Measurement and
 Allocation) run only when Krish opens one ("The four engine
 sessions" below); and Make Your Mind Up outreach and social engagement are
@@ -29,7 +30,7 @@ Nobody has to be awake or online for these.
 | The key check (`keys.yml`): checks that both keys still work. A refused or missing key fails the run, so GitHub emails Krish | every day 06:50 | 06:50 |
 | Release (`release.yml`): puts in Buffer's schedule exactly the posts Krish approved, checked byte for byte and on his own Buffer account, each about an hour before it is due (until then a No stops it). That is each day's go-live he approved (a go-live naming more than one New York day holds), and each post made from an idea and mock he approved in the week's mix plan, read back from Control Center (below). A post still scheduled after a No fails the run, so GitHub emails Krish. It holds a post whose words fail the copy lint or ask for the share, and every post on a Buffer route not yet recorded as passed: that route's one capability check goes through `run release` first. A route held after a provider rejection (today Buffer's TikTok short video, `social/tools/buffer.json`) gets no capability check until its recheck condition is met. Never LinkedIn | every 30 minutes | every 30 minutes |
 | Measure (`measure.yml`): checks the keys, then reads how each post did and reports it to Control Center. Each post's verdict is the subscribers it brought: the GA4 sign-ups on its own tracked link over its first seven days; its engagement is kept beside it as supporting evidence only (Ruling, Krish, 2026-11-12). Its capabilities job rebuilds social/tools/buffer.json from Buffer's sent history (`growth.py run capabilities`: a route sent in the last 14 days is verified with that post's id and date, a route spam-flagged in them is held, a held route stays held); it commits only that file, and only once Krish signs decision 20 | every day 07:00, 13:00, 19:00 | 07:00, 13:00, 19:00 |
-| Discoverability (`discoverability.yml`, [DISCOVERABILITY.md](DISCOVERABILITY.md)): reads how findable makeyourmindup.ai is and reports it to Control Center: the pages its sitemaps submit, read live; Google impressions and clicks by desk and the pages Google and Bing hold, once Control Center serves its search signals; AI citations by engine from AEO-Engine's research; and last week's new subscribers from search, AI assistants and the site, by Substack's own label. A part not served is unknown with its reason, never zero; the log never carries a number. It posts, submits, publishes and spends nothing | Mondays 07:41 | 07:41 |
+| Discoverability (`discoverability.yml`, [DISCOVERABILITY.md](DISCOVERABILITY.md)): reads how findable makeyourmindup.ai is and reports it to Control Center: the pages its sitemaps submit, read live; Google impressions and clicks by desk and the pages Google and Bing hold, once Control Center serves its search signals; AI citations by engine from answers-engine's research; and last week's new subscribers from search, AI assistants and the site, by Substack's own label. A part not served is unknown with its reason, never zero; the log never carries a number. It posts, submits, publishes and spends nothing | Mondays 07:41 | 07:41 |
 | Learn (`learn.yml`): judges the posts of the latest week whose posts have all had their seven days by the subscribers they brought, joins each to its lane, runs `growth.py mix learn` and commits `lists/mix-learn/for-<next Monday>.json`, tallies and counts only, which next week's `mix plan` reads ([MIX.md](MIX.md), "Learning"). It posts, schedules and spends nothing | Sundays 10:30, before next week's plan is made | 10:30 |
 | The handoff (`handoff.yml`): turns the Buffer drafts, week packet or week's mix plan a session or PC automation saved into one ask on Krish's list, after checking each draft against its hash, and records the review of each post made from an approved idea | when that maker wakes it | when that maker wakes it |
 | The maker (`maker.yml`, [MAKER.md](MAKER.md)): turns the next New York day's posts from the ideas Krish approved in the week's mix plan into Buffer drafts with no due time, from the files content-engine made and the captions it wrote, word for word (Ruling, Krish, 2026-11-26: content-engine makes every asset), declares each caption's share and reviews it blind with the Anthropic API, and hands each off with its review, so release can schedule it. Only the approved files, checked by hash; one draft per idea, channel and week; never LinkedIn; it never writes a caption, schedules, publishes or deletes. With no approved mix for a week it makes nothing and asks Krish once that week (Ruling, Krish, 2026-11-12) | every day 04:30; by hand a dry run unless deliver is ticked | 04:30 |
@@ -136,8 +137,8 @@ through the handoff's own code instead of a dispatch:
 
 The jobs on Krish's PC run only while his PC is on: the ten automations in
 `automations.json` (their times are in `README.md`; the channel audit is
-Saturday 12:00 London) and the 09:00 London daily heartbeat. Nine are kept
-until W46; `lanes.json` names the L0 job that takes over each one, where
+Saturday 12:00 London) and the 09:00 London daily heartbeat. Nine were kept
+until W46, which ended on 15 November 2026; `lanes.json` names the L0 job that takes over each one, where
 there is one. The tenth, the weekly Substack read (`jobs/subscribers.md`,
 Mondays 06:15 New York), is `standing`: Substack has no public API, so only
 his signed-in browser can read it, and no L0 job takes it over (Ruling,
@@ -162,8 +163,9 @@ Work another engine owns goes through `growth.py engine handoff FROM TO`;
 `engine done` closes a record; `engine session set|show|clear` keeps
 Krish's session links in the ignored `.scratch/engines/sessions.json`; and
 every session ends with `growth.py engine close NAME --learnings FILE`. They
-make under the same walls as every other maker. This is the shadow week: the
-PC automations, the heartbeat and every L0 job keep running alongside them.
+make under the same walls as every other maker. They started in a
+shadow week beside the PC automations, the heartbeat and every L0 job, and no
+end to it is recorded.
 
 ### The weekly edition's Substack step (25 November 2026)
 

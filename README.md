@@ -1,5 +1,12 @@
 # growth-makeyourmindup
 
+**The outcome: people who subscribe to makeyourmindup because of something this
+engine posted or got shared.** The number is new publication subscribers a week
+from organic posts and shares, with nothing paid. Its target and weekly ladder
+are in [`docs/NORTH_STAR.md`](docs/NORTH_STAR.md); the latest reading, the one
+next step and every hold are in [`NOW.md`](NOW.md). A green run that posted
+nothing has not moved it. Start every session with that next step.
+
 The social media manager and distribution engine for makeyourmindup and
 Krish's named personal accounts. It owns posting strategy, amplification,
 authorised automatic posting, engagement preparation, live audits and
@@ -25,17 +32,17 @@ Content Engine." Content-engine makes every asset (hero pieces, carousels, memes
 repository's renderer, piece kits (13 November, R126) and caption writer (19 November) are retired and deleted;
 `tests/test_production_boundary.py` fails if one comes back (`docs/ENGINE-BOUNDARY.md`, "26 November 2026").
 
-**Current (5 November 2026).** The work runs as four engines, one per
+**The four engines (since 5 November 2026).** The work runs one engine per
 session: Acquisition, Engagement, Publishing, and Measurement and
 Allocation ([Four engines](#four-engines) below; AGENTS.md, "Four engines").
 Make Your Mind Up outreach (shows, newsletters, creators, editorial
 features, swaps and partners) is this engine's, owned by Acquisition, and
 social engagement is Engagement's. Krish enacts both in his own Codex
 sessions on the exact payload he approves; only Mindmake's outreach stays
-with Control Center (AGENTS.md, "Outreach for Make Your Mind Up"). Through
-the shadow week the PC automations, the daily heartbeat
-([jobs/daily-growth.md](jobs/daily-growth.md)) and the GitHub workflows keep
-running unchanged.
+with Control Center (AGENTS.md, "Outreach for Make Your Mind Up"). They
+started beside the PC automations, the daily heartbeat
+([jobs/daily-growth.md](jobs/daily-growth.md)) and the GitHub workflows, and no
+date for ending that overlap is recorded.
 
 ## What this engine gives Krish
 
@@ -100,7 +107,7 @@ are no Claude routines and no Claude schedules of any kind (Krish, 29 Oct
 the daily credits session in `lanes.json` (`claude_sessions`,
 [docs/CREDITS.md](docs/CREDITS.md)). Making Buffer drafts from content-engine's
 finished assets and captions is done by the maker, sessions and the automations on Krish's PC
-(below; nine kept until W46) under the same walls; every asset and caption is content-engine's, and follows
+(below) under the same walls; every asset and caption is content-engine's, and follows
 [docs/TASTE.md](docs/TASTE.md). Only the GitHub
 runner (a repository secret) and Krish's PC (a file, for Codex workspace
 runs) hold the Control Center engine key ([docs/KEY.md](docs/KEY.md)); a
@@ -212,7 +219,9 @@ python growth.py cc runner
 ## Existing runtime
 
 There are ten scheduled job definitions in `automations.json`, run on
-Krish's PC (`lanes.json`). Nine are kept until W46. The tenth, the weekly
+Krish's PC (`lanes.json`). Nine were kept until W46, which ended on 15
+November 2026; whether any of them still runs on that PC was not verified on 21
+December. The tenth, the weekly
 Substack read ([jobs/subscribers.md](jobs/subscribers.md)), was added on 12
 November 2026 and stands, because only his signed-in browser can read
 Substack (Ruling, Krish, 2026-11-12: the engine reads subscribers every week
@@ -243,13 +252,14 @@ available. Those access states are captured per observation. Existing
 `GROWTH_ENGINE_TOKEN` setup is described in `docs/KEY.md`; do not regenerate
 an already configured secret. GitHub secrets cannot be read back.
 
-The content engine and AEO engine remain independent. No Notes, WhatsApp,
-paid boosts or automated outreach. Only the scoped existing-field audit
-repairs above may change social content without a fresh approval.
+content-engine and answers-engine (the AI-answers specialist, formerly
+AEO-Engine) stay separate repositories. No WhatsApp, paid boosts or automated
+outreach. Only the scoped existing-field audit repairs above may change social
+content without a fresh approval.
 
-27 October 2026 (`CHANGES.md`; `docs/plans/2026-10-27-engine-architecture.md`):
-"No Notes" above is superseded. Substack Notes are back, posted from Krish's
+Since 27 October 2026 (`CHANGES.md`;
+`docs/plans/2026-10-27-engine-architecture.md`) Substack Notes are posted from Krish's
 Substack profile at up to two a day as he signs, and Threads joins with
 delegated cadence. Signed exact payloads on X, TikTok, Threads and Notes go
 out through the go-live step; LinkedIn stays his click. A run session reads
-`docs/RUN.md`. WhatsApp, paid boosts and automated outreach stay off.
+`docs/RUN.md`.

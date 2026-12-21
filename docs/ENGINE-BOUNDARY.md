@@ -117,7 +117,7 @@ Two later facts sat on top of all of it:
   Measurement and Allocation, each one Codex session Krish opens on
   request. Production stays content-engine's.
 
-Growth-MakeYourMindUp is the social media manager and distribution engine
+growth-makeyourmindup is the social media manager and distribution engine
 for makeyourmindup and Krish's named personal accounts. It ensures published
 videos and articles are amplified into suitable native formats and delivered
 thoughtfully, strategically and reliably. It optimises useful engagement,

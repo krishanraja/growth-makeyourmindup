@@ -233,7 +233,7 @@ There is one owner per stage and one place each stage's output lives. The
 
 | # | Stage | What happens | Who does it | Where it lives | Krish's touch | Done when |
 |---|---|---|---|---|---|---|
-| 1 | **Inspired** | He saves a post, clip or screenshot and types why. A card with his words is an **ask**. | Inspiration House (inspirationhouse repo) | `inspiration_items` | Save, and type why | The card is on the ledger's asks list |
+| 1 | **Inspired** | He saves a post, clip or screenshot and types why. A card with his words is an **ask**. | Inspiration House (taste-engine repo) | `inspiration_items` | Save, and type why | The card is on the ledger's asks list |
 | 2 | **Ideate** | Saturday's run writes three options per publishing day and two per off day, in the pitch format. Every day has at least one option built from his asks. Options may combine asks. No topic repeats within three weeks (checked in code). | content-engine `plan-week`, in GitHub Actions | the week's Ideas tab | none | Every ask is used, merged or declined with a stated reason |
 | 3 | **Agree** | On each option, including off days and carousels: Pick, Combine, Comment inline, or Reject with a reason. Every option shows its date. Carousels show card-by-card words and pictures. | Krish, on the board | board presses | **Sunday: one sitting** | Every slot has a pick or an empty-on-purpose |
 | 4 | **Flesh out** | Narrative lock. **One title of record**, written to the piece, then the board, YouTube, Substack and Buffer all read it. Scripts to the listening rule. Teleprompter. | content-engine `make-piece` | the piece record | Sign the lock, approve the scripts | Scripts are in Teleprompter |

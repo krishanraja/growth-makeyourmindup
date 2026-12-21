@@ -12,6 +12,12 @@ This repository's North Star is [`docs/NORTH_STAR.md`](docs/NORTH_STAR.md): an a
 - Only Krish changes it.
 <!-- north-star:end -->
 
+**What every session is for:** more new subscribers from posts and shares. Start
+with the Next line in `NOW.md`: do it, or clear what blocks it. When the block is
+Krish's, name the exact press and the proof that closes it. Work that only keeps
+the engine green comes second. Finish with what moved the number, or say that
+nothing did.
+
 ## No branch is ever left unmerged (Ruling, Krish, 2026-11-26)
 
 Krish, 26 Nov 2026: "ensure stray branches may NEVER ever be left unmerged". Every session reads the open pull
@@ -26,7 +32,7 @@ pull requests". A red pull request on that list is fixed or closed the same day.
 
 Krish locked the v5 look on 25 Nov ("s3h is great, lock v5") and asked that this engine carry all of the rebrand's work. `docs/V5-REBRAND.md` says what changed: the look and what is retired, the promise ("AI news for the creative industries, every morning."), no series names on new surfaces, the Saturday edition going to all subscribers ("substack weekly should be sent to ALL subscribers"), nothing sending until the Substack branding is v5, content-engine making every asset, and the social profiles and ManyChat work in flight. Where an older section below disagrees on the look, the copy or who makes what, that file wins.
 
-**Current (5 November 2026).** The work runs as four engines, one per session: read "Four engines" below before anything else. Make Your Mind Up outreach is this engine's and social engagement is the Engagement engine's; Krish enacts both in his own Codex sessions on the exact payload he approves, and only Mindmake's outreach stays with Control Center ("Outreach for Make Your Mind Up" below). Through the shadow week the existing automations, `jobs/daily-growth.md` and the GitHub workflows keep running. Krish's personal LinkedIn is growth-mindmake's since 13 November 2026, not this engine's ("Krish's personal LinkedIn is growth-mindmake's" below). Older sections below stay as dated evidence; where an older section says otherwise, this section and `docs/V5-REBRAND.md` win.
+**Current (5 November 2026).** The work runs as four engines, one per session: read "Four engines" below before anything else. Make Your Mind Up outreach is this engine's and social engagement is the Engagement engine's; Krish enacts both in his own Codex sessions on the exact payload he approves, and only Mindmake's outreach stays with Control Center ("Outreach for Make Your Mind Up" below). The existing automations, `jobs/daily-growth.md` and the GitHub workflows started beside the engines, and no date for ending that overlap is recorded. Krish's personal LinkedIn is growth-mindmake's since 13 November 2026, not this engine's ("Krish's personal LinkedIn is growth-mindmake's" below). Older sections below stay as dated evidence; where an older section says otherwise, this section and `docs/V5-REBRAND.md` win.
 
 ## Content-engine makes every asset; Growth grows the channel (Ruling, Krish, 2026-11-26)
 
@@ -106,10 +112,10 @@ these to a setup session and does its own engine's work.
   that cannot reports it as a hold on Krish's list with reason
   `automation_missing` and does not ask him to paste anything.
 - **The answer piece's question set.** Each answer piece's question also
-  belongs in AEO-Engine's question set (`krishanraja/AEO-Engine`), so the
+  belongs in answers-engine's question set (`krishanraja/answers-engine`), so the
   fortnightly check measures whether it is cited. The `answer` job adds it
-  as a line in its final message; whoever next works in AEO-Engine commits
-  it there. Never run AEO-Engine from here.
+  as a line in its final message; whoever next works in answers-engine
+  commits it there. Never run answers-engine from here.
 
 ## "Get going"
 
@@ -508,7 +514,7 @@ Krish: "only Outreach for MindMake belongs to Control Center, alongside visibili
 
 So outreach for Make Your Mind Up (shows, newsletters, creators, editorial features, swaps and partners) is this engine's, owned by the Acquisition engine (`jobs/acquisition.md`, "Four engines" below). Social engagement is the Engagement engine's. Krish enacts both in his own Codex sessions, in the browser or through connectors, on the exact draft he approves: an approval binds sender, recipient, channel, subject, body and links, and a redirected recipient needs a fresh decision. None of it goes to Control Center: `growth.py cc finish` still holds pitches, partners and swaps packs and `post --deliver` refuses them, now with the reason "Make Your Mind Up outreach is this engine's own, enacted in Krish's Codex sessions; it never goes to Control Center". Mindmake's own outreach, visibility, networking, events and partners stay with Control Center. This supersedes the 2026-10-21 ruling that Control Center's People and Visibility own this show's outreach. Rule 1 below is unchanged for scheduled jobs and for sessions Krish is not driving: they draft, he acts. His list in Control Center also shows one of this engine's asks at a time, a go-live first, then a check-in, then a plan, so never add a second ask of a kind that already waits.
 
-## Four engines (built 2026-11-05, shadow week)
+## Four engines (built 2026-11-05)
 
 From `docs/reviews/2026-11-05-growth-engine-review.md`. When Krish opens a Codex session with one of these requests, that session is that engine and nothing else. It follows the job file, and the job file's first command recovers its queue, inbound handoffs and the last sessions' learnings from the shared records in `engines/records/`:
 
@@ -523,7 +529,7 @@ Krish, 2026-11-05: "Ensure every new session I run with this engine automaticall
 
 Krish, same day: "One session should work on one engine only." Work that belongs to another engine (Publishing scheduled a post and its measured results are Measurement's; a comment Acquisition commissions is Engagement's) becomes `python growth.py engine handoff FROM TO`, never done in place. Krish, later that day: "whenever there's parallel work to be done by another engine or a handoff, it asks me, 'Do you have a session running for the X engine?' If not, 'Spin one up and let me know what it is, or I'll create one myself.'" So the handoff prints that question for the session to ask him first (or asks him to confirm the link it already knows), then the exact message for that session, naming the session to report back to. On his answer the session records the link with `python growth.py engine session set TO LINK`, or creates the other engine's Codex session itself, and sends the message there with the Codex tools it has. Parallel work is dispatched the same way and this session carries on without waiting. `engine done` on a handoff prints the report-back for the session that sent it. Session links live only in the ignored `.scratch/engines/sessions.json` (`engine start NAME --session LINK` records a session's own link, the one write start makes). Each session commits and pushes the handoff line before it sends the message (the other session finds it only after `git pull`), and commits and pushes its other new record lines at close.
 
-Each engine records what it did; Measurement and Allocation judges what worked. Committed records stay privacy-safe: exact words, recipients and post URLs live only in `.scratch/engines/`. The existing daily job and automations keep running through the shadow week; Measurement then compares the engines' decisions with what the operation actually did.
+Each engine records what it did; Measurement and Allocation judges what worked. Committed records stay privacy-safe: exact words, recipients and post URLs live only in `.scratch/engines/`. The existing daily job and automations were to keep running through a shadow week; no end to it is recorded. Measurement compares the engines' decisions with what the operation actually did.
 
 ## Make Your Mind Up runs on the worker (Ruling, Krish, 2026-11-16)
 
@@ -920,18 +926,18 @@ Sunday report records and the GitHub runner reports; never a reading). A job tha
 `main` with a message naming the job and date. If it cannot push, it puts
 the new rows in its final message so the next session can commit them.
 
-## The AI-visibility check (AEO-Engine)
+## The AI-visibility check (answers-engine, formerly AEO-Engine)
 
 Whether the AI assistants (ChatGPT, Claude, Perplexity, Grok) cite
 makeyourmindup when a buyer asks them a question is measured by a separate
-machine, `krishanraja/AEO-Engine`. It runs on GitHub Actions with its own
+machine, `krishanraja/answers-engine`. It runs on GitHub Actions with its own
 model keys, which this engine deliberately does not hold (it drafts and
 never spends). It runs fortnightly: Sundays on odd ISO weeks, from 25
 October 2026 (Krish, 2026-10-15: "happy with the fortnightly AI visiblity
 check"). Its results land in Control Center (`/api/aeo/*`, the growth view).
 The `report` job reads the latest result there on a week it ran and says
-which buyer questions makeyourmindup is missing from. Never run AEO-Engine from
-here: a run spends money and needs Krish's yes. The strategy for being cited
+which buyer questions makeyourmindup is missing from. Never run answers-engine
+from here: a run spends money and needs Krish's yes. The strategy for being cited
 (answer-first pieces, the host checklist Krish applies, measurement) is in
 `docs/CHANNEL_PLAYBOOK.md`, "Search and AI answers: GEO and AEO"; the
 weekly `answer` job drafts one answer-first piece from a real question.
@@ -957,7 +963,7 @@ click. No percentages still holds.
 
 Krish keeps or kills a job from the Sunday report. Record his words with the
 date in `CHANGES.md`, then change the job file. The schedule itself lives in
-Codex (`README.md`, "Setting it up").
+Codex (`README.md`, "Existing runtime").
 
 ## Closeout
 

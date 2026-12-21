@@ -64,9 +64,8 @@ distribution learning. Read docs/ENGINE-BOUNDARY.md; do not create a second
 editorial or rendering pipeline here. Existing-field browser
 repairs follow the scoped 2026-10-21 ruling in AGENTS.md and
 jobs/channel-audit.md. Other sends/publication remain behind their gates.
-No Notes, WhatsApp, paid boosts or automated outreach.
-27 October 2026 (`CHANGES.md`; `docs/plans/2026-10-27-engine-architecture.md`):
-Substack Notes are back, from Krish's Substack profile at up to two a day
+Since 27 October 2026 (`CHANGES.md`; `docs/plans/2026-10-27-engine-architecture.md`):
+Substack Notes run from Krish's Substack profile at up to two a day
 as he signs, and Threads joins with delegated cadence. The Canva lane that produced what content-engine did not cover is retired (26 November 2026; content-engine
 makes every asset).
 WhatsApp, paid boosts and automated outreach stay off.
@@ -112,7 +111,7 @@ only for machines.
 
 ## Work allocation
 
-All nine jobs feed one daily queue. Budget: 20 estimated minutes in total,
+Every job feeds one daily queue. Budget: 20 estimated minutes in total,
 30 on Sunday. Priority 1 is highest; select a conversion blocker or useful
 live conversation before low-value repackaging. Expired replies, missing
 prerequisites, already handled work and excess effort are deferred with a
