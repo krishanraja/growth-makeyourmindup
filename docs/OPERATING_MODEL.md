@@ -9,8 +9,8 @@ decisions below stand. Since then: the ledger runs daily on GitHub
 (`ledger.yml`, 04:05 UTC; first run 1 November, recorded in `docs/history/LOG.md`, 2026-11-12);
 Growth's own work also runs as four engine sessions Krish opens on
 request (Acquisition, Engagement, Publishing, and Measurement and
-Allocation; `AGENTS.md`, "Four engines"), in a shadow week beside the
-existing jobs; Make Your Mind Up outreach and social engagement are
+Allocation; `AGENTS.md`, "Four engines"), started beside the existing
+jobs in a shadow week with no end recorded; Make Your Mind Up outreach and social engagement are
 Krish's own, in his Codex sessions (Ruling, Krish, 2026-11-05); and Buffer's
 TikTok short-video route is held (`docs/PUBLISHING-AUTHORITY.md`). The
 snapshot table in section 4 and sections 5 and 6 are the 31 October
