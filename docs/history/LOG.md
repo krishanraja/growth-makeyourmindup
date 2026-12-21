@@ -4,6 +4,19 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-21
+
+Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
+
+From "What changed recently":
+
+- 2026-12-09 B1 and B5 of the ManyChat and Buffer plan Krish approved on 8 Dec 2026, the freeze and the Facebook trial. Nothing was sent, posted, scheduled or spent, and no Buffer or ManyChat call was made.
+
+From "Where it is right now":
+
+- Ruling (Krish, 2026-12-10) recorded in CHANGES.md: while makeyourmindup is quiet, Krish's own X, TikTok and LinkedIn take that week's news, and his personal TikTok ends on his Brain Food bio link. (2026-12-10)
+- Cowork set Buffer X to 7 slots and TikTok to 0, set the X, Threads and YouTube links, and recorded the baseline counts in docs/reviews/2026-12-10-personal-accounts-baseline.md (TikTok native median 274, X 16 followers, Threads 0). (2026-12-10)
+
 ## 2026-12-19
 
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
