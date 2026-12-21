@@ -168,9 +168,9 @@ the code:
 
 `NAME` is `acquisition`, `engagement`, `publishing` or `measurement`.
 Committed records stay privacy-safe: exact words, recipients and post URLs
-live only in `.scratch/engines/`. This is the shadow week: the daily job,
-the PC automations and the L0 workflows keep running, and Measurement then
-compares the engines' decisions with what the operation did.
+live only in `.scratch/engines/`. They started beside the daily job,
+the PC automations and the L0 workflows, with no end to that overlap recorded.
+Measurement compares the engines' decisions with what the operation did.
 
 ## Ecosystem routes
 

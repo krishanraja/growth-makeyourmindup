@@ -19,7 +19,7 @@ never publishes it.
 First, before reading any source: `python growth.py cc start --job daily --deliver`.
 Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
 
-AEO-Engine is the one AI-answers specialist (Ruling, Krish, 2026-11-12):
+answers-engine is the one AI-answers specialist (Ruling, Krish, 2026-11-12):
 it asks the AI assistants, never this engine. The runner reads the
 publication's standing from the directive (`ai_answers`, `engine/ai_answers.py`)
 and asks AEO to track the real reader questions on file in
@@ -54,7 +54,7 @@ served the file says so, and step 1 reads the misses and moves as before.
    published pieces (step 2); a kit's words are never copied into the draft.
    With no kit, read this week's public questions about
    makeyourmindup's pieces: Substack and YouTube comments, LinkedIn and X
-   replies, and AEO-Engine's reading of the publication in the directive's
+   replies, and answers-engine's reading of the publication in the directive's
    `ai_answers` (`misses_and_moves`: AEO's kits first, then the questions
    another site is cited first on, then AEO's moves). When you find a real reader question, add it
    to `config/ai-answer-questions.json`, word for word, so AEO tracks it. Search Console
@@ -110,7 +110,7 @@ served the file says so, and step 1 reads the misses and moves as before.
    and that are still unverified, and the site fixes of the kit the draft
    answers, each as an item for Krish to apply. Do not check them by
    changing anything. Then one line, `AEO question: <the question, exactly>`,
-   for AEO-Engine's question set (AGENTS.md, "Open setup").
+   for answers-engine's question set (AGENTS.md, "Open setup").
 8. Last, report to Control Center with this run's actual file names:
    `python growth.py cc finish --job daily --envelope .scratch/answer.json --queue .scratch/queue.json --deliver`.
    It must print "readback digest matches" and "attempt succeeded". If it
@@ -120,7 +120,7 @@ served the file says so, and step 1 reads the misses and moves as before.
 himself; the engine never does. When a run finds one of an earlier week's
 drafts live (read the page itself, logged out, on `home.makeyourmindup.ai` or
 `makeyourmindup.ai`), mark its question shipped in
-`config/ai-answer-questions.json`, so AEO-Engine checks whether it is cited:
+`config/ai-answer-questions.json`, so answers-engine checks whether it is cited:
 
     {"question": "<the question, exactly as on file>", "shipped": {"url": "https://home.makeyourmindup.ai/p/<slug>", "shipped_at": "YYYY-MM-DD"}}
 

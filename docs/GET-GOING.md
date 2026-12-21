@@ -1,6 +1,6 @@
 # Get going
 
-**Start with `docs/plans/A1.md` (13 November 2026).** It is the one plan for this engine: it consolidates every open step below, the
+**Start with the Next line in `NOW.md`, then `docs/plans/A1.md` (13 November 2026).** It is the one plan for this engine: it consolidates every open step below, the
 counted-lattice exhibit, NOW.md's waiting items and the briefs, in order. Work it top to bottom; the steps below stay as history and
 as the detail A1 points to.
 

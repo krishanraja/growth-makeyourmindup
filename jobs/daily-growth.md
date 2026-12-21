@@ -1,7 +1,7 @@
 # Daily channel work and Buffer trial
 
-**Current (5 November 2026).** This heartbeat keeps running through the four
-engines' shadow week (`AGENTS.md`, "Four engines"); Measurement then compares
+**Since 5 November 2026** this heartbeat runs beside the four engines
+(`AGENTS.md`, "Four engines"; no end to that overlap is recorded); Measurement compares
 the engines' decisions with what this job actually did. A session Krish opens
 as one engine runs that engine's job file, not this one. Make Your Mind Up
 outreach belongs to Acquisition and social engagement to Engagement; Krish

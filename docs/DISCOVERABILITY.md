@@ -12,7 +12,7 @@ Growth owns this from 26 November 2026. The site itself lives in the `makeyourmi
 - **Discovery files.** `sitemap.xml` (every edition date), `news-sitemap.xml`, `/edition/feed.xml`, `llms.txt` and `llms-full.txt`, and a `robots.txt` that names and allows every AI crawler.
 - **The apex redirects to www.** `makeyourmindup.ai` answers 308 to `www.makeyourmindup.ai`, and every canonical, sitemap URL and feed link uses `www`. Keep it that way.
 - **Search consoles.** Search Console has held makeyourmindup.ai as a verified Domain property since 25 September 2026, which covers `www`, the apex and `home.makeyourmindup.ai`. Bing Webmaster Tools verified `https://makeyourmindup.ai/` on 10 November 2026, and Control Center's Bing key already reads it. On 19 November Search Console warned of "Page with redirect" and "Duplicate, Google chose different canonical than user" for pages in a submitted sitemap; its indexing report names the pages. Control Center's Search Console service account has no access to the property yet, so its daily read holds no Google rows for the publication.
-- **AEO-Engine's six site gates**, checked by hand on 26 November against the live site: `www.makeyourmindup.ai` passes all six (both bot gates, home page 200, server-rendered, one H1, sitemap present). `home.makeyourmindup.ai` is Substack's page and has no H1 on its home page, which Growth cannot change.
+- **answers-engine's six site gates**, checked by hand on 26 November against the live site: `www.makeyourmindup.ai` passes all six (both bot gates, home page 200, server-rendered, one H1, sitemap present). `home.makeyourmindup.ai` is Substack's page and has no H1 on its home page, which Growth cannot change.
 - **IndexNow.** The site's `POST /api/indexnow` (guarded by `INDEXNOW_SECRET`) submits the day's edition, the home page and the desks. content-engine #987 calls it right after the 06:00 UTC edition saves. Both secrets were set on Krish's yes on 26 November: one shared value, stored as sensitive in each Vercel project's production environment (`INDEXNOW_SECRET` on makeyourmindup, `MAKEYOURMINDUP_INDEXNOW_SECRET` on content-engine). Each project reads it from its next production deploy. A refused or failed call is logged as `failed` and never stops the edition.
 
 ## The weekly reading
@@ -24,7 +24,7 @@ Growth owns this from 26 November 2026. The site itself lives in the `makeyourmi
 | Pages submitted | `sitemap_pages` | the live sitemaps | yes |
 | Pages in Google, pages in Bing's index | `pages_in_google`, `pages_indexed_bing` | Control Center's search signals | not yet: `docs/briefs/2026-11-26-search-signals-for-growth.md` |
 | Impressions and clicks by desk | `search_impressions`, `search_clicks`, by-desk activity line | the same | not yet |
-| AI citations by engine | `ai_questions_asked`, `ai_cited_first`, `ai_cited_any`, by-engine activity line | AEO-Engine's research, the directive's `ai_answers` | once AEO asks the publication's questions |
+| AI citations by engine | `ai_questions_asked`, `ai_cited_first`, `ai_cited_any`, by-engine activity line | answers-engine's research, the directive's `ai_answers` | once AEO asks the publication's questions |
 | New subscribers from search, AI and the site | `subscribers_from_search`, `subscribers_from_ai`, `subscribers_from_site` | the directive's `subscribers`, by Substack's own label | yes, when Control Center has read Substack's notices |
 | AI assistant visits | `ai_visits` | GA4 source rows in `web_analytics` (the Substack host) | yes |
 | Markdown copies and llms.txt | activity line only: desk and newest edition pages with a `text/markdown` alternate, and with an `llms.txt` entry | public GET of each page and of `/llms.txt` (`markdown_part`) | yes, counts only |
@@ -39,7 +39,7 @@ Each is a proposal to Krish, or, for the three site fixes below only, a pull req
 2. **Internal links from the pieces to the desks.** Each Substack piece on `home.makeyourmindup.ai` that covers a sector links to that desk. A link from a high-traffic piece is the cheapest way to get a desk crawled and ranked.
 3. **Earned links to `/creative-24`.** The index is the site's one citable data asset. Offer it, with its method, to writers who cover creative-industry stocks; a draft goes to Krish and nothing is sent without his yes.
 4. **`llms.txt` current.** It carries the day's stories from the hub, so it stays current as long as the edition runs. The weekly reading flags the sitemap's newest edition when it is more than two days old; check `llms.txt` against it.
-5. **AEO-Engine.** Its research runs fortnightly. Each run audits the publication's hosts and asks the questions Krish approved (`config/ai-answer-questions.json`). Its site fixes are acted on here, or by pull request in the site repository when they are one of the three below; any other fix is a proposal to Krish. A win kit is a strategy ask and needs Krish's yes before a page ships for it.
+5. **answers-engine.** Its research runs fortnightly. Each run audits the publication's hosts and asks the questions Krish approved (`config/ai-answer-questions.json`). Its site fixes are acted on here, or by pull request in the site repository when they are one of the three below; any other fix is a proposal to Krish. A win kit is a strategy ask and needs Krish's yes before a page ships for it.
 
 ## Site fixes by pull request (Ruling, Krish, 2026-12-15)
 
@@ -57,7 +57,7 @@ repository publishes the site, so merging stays Krish's decision: the pull reque
 
 ## Off-site citation routes (Ruling, Krish, 2026-12-15)
 
-`cc start` writes AEO-Engine's win kits into the ignored `.scratch/cc/ai-answers.txt`. Its section
+`cc start` writes answers-engine's win kits into the ignored `.scratch/cc/ai-answers.txt`. Its section
 "Off-site candidate targets for Acquisition" lists the third-party pages assistants cite first for
 a buyer question the publication loses, each with its route and the job that drafts it
 (`engine/ai_answers.py`, `candidate_targets` and `desk_for`):
