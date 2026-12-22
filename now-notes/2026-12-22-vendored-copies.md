@@ -1,4 +1,0 @@
-Status: `specs/vendored-copies.json` now lists the two files content-engine copies from here, `specs/subscribe-route.json` and `mix.json`, and the self-test fails when either changes without that record. Content-engine's two copies equal these files as of 22 December (its #1184 for the route).
-Changed: #191 reworded `specs/subscribe-route.json` and did not say that content-engine's pinned copy was left behind; content-engine's #1184 brought it up to date.
-Next: a session builds and hands off the mix plan for the week of 28 December (`jobs/mix.md`), and Krish approves it on the publish board by Sunday 27 December.
-North Star check (2026-12-22): recalibration proposed. The deadline is 28 December and the last measured week, 9 November, brought 0, so the target cannot be met on time; Krish decides whether to rebase it, and a fresh Substack read (`jobs/subscribers.md`) comes first.

@@ -6,6 +6,21 @@ and by people doing the same job by hand. Nothing in this file describes current
 
 ## 2026-12-21
 
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "What changed recently":
+
+- 2026-12-09 M1, M2 and M4 of the ManyChat and Buffer plan Krish approved on 8 Dec 2026, the growth side. Nothing was posted, sent, scheduled or armed, and no Buffer, ManyChat or Control Center call was made.
+- 2026-12-09 jobs/edition.md, steps 3 and 5.
+
+From "Where it is right now":
+
+The last reading is the whole week of 2 November: 1 new subscriber of 86, all sources and organic alike, read from Substack on 12 November (`jobs/subscribers.md`). The week of 9 November (162 on the ladder in `docs/NORTH_STAR.md`) is not measured yet: the engine's own reading of an unmeasured week is U4 (`engine/intensity.py`), raised to U5 by Control Center's directive, so the runs go at U5 and the subscriber push is on. The line above changes only on a measured reading: `growth.py run subscribers ingest` or `growth.py run northstar` from a capture, or Control Center's North Star refresh from this engine's own live report.
+- Correction to the paragraph above: the week of 9 November is measured. Control Center counted 0 new subscribers for it (reading of 15 November, on the North Star line), so "not measured yet" there is out of date. No later week has a reading on this page. The nine PC automations "kept until W46" passed that date on 15 November, and whether any still runs is unverified. (2026-12-21)
+- Krish's ruling of 15 Dec ("do all the rest") is in: the 20 proposed AI-answer questions are written into config/ai-answer-questions.json as his yes, the ask is pending so the next runner asks AEO-Engine to track them, and the set is never proposed again; rule 7 and docs/DISCOVERABILITY.md agree that Growth may open pull requests in krishanraja/makeyourmindup for Markdown copies, llms.txt entries and alternate links only, which Krish merges; cc start writes .scratch/cc/placement-notes.json and growth.py check holds a placement note to outreach_errors, rule 5 and R100. Nothing was sent, posted, scheduled or spent. (2026-12-15) (2026-12-15)
+
+## 2026-12-21
+
 Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).
 
 From "What changed recently":

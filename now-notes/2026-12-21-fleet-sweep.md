@@ -1,6 +1,0 @@
-Status: The engine now uses the weekly number Control Center writes, says plainly when no mix plan was built, and asks Krish one live question at a time. The North Star line changes only on a measured reading; no week after 9 November has one here. No plan exists for the week of 28 December. Whether any PC automation kept until 15 November still runs is unverified.
-Changed: Fleet sweep: the last whole week's reading counts for a week; no mix plan is a notice naming `jobs/mix.md`, loud once a week from the second week; experiments and recovery plays expire and are taken back; copy lint, protocol bundle and humour-engine are current; content-engine's week press can be read, both switches off. Nothing was sent, posted or spent.
-Next: a session builds and hands off the mix plan for the week of 28 December (`jobs/mix.md`), and Krish approves it on the publish board by Sunday 27 December.
-Retire: The last reading is the whole week of 2 November
-Retire: Correction to the paragraph above: the week of 9 November is measured.
-North Star check (2026-12-21): recalibration proposed. The deadline is 28 December and the last measured week, 9 November, brought 0, so the target cannot be met on time; Krish decides whether to rebase it, and a fresh Substack read (`jobs/subscribers.md`) comes first.
