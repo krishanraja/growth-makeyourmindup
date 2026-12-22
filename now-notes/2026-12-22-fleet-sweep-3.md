@@ -1,0 +1,6 @@
+Status: The protocol copy is Control Center's 1.61.0 bundle, byte for byte. The weekly number has a reading again: the week of 14 December brought 0 new subscribers, counted by Control Center from Substack's emails. The maker drafts nothing until a weekly mix is approved, and no Brain Food has ever been sent; its next slot is Saturday 26 December, held until `run edition readiness` answers 4 of 4 and Krish approves its card. Whether any PC automation kept until 15 November still runs is unverified.
+Changed: The protocol copy was one version behind: Control Center moved to 1.61.0 at 01:32 UTC on 22 December, so the 21 December line that calls it current was true of 1.60.0 only. Each run says when the copy falls behind again (`protocol_copy`); a session then copies the bundle over byte for byte.
+Next: a session builds and hands off the mix plan for the week of 28 December (`jobs/mix.md`), and Krish approves it on the publish board by Sunday 27 December.
+Retire: The engine now uses the weekly number Control Center writes
+Retire: The runs are green and the number is not moving.
+North Star check (2026-12-22): recalibration proposed. The deadline is 28 December and the week of 14 December brought 0, so the target cannot be met on time; Krish decides whether to rebase it, and a fresh Substack read (`jobs/subscribers.md`) comes first.
