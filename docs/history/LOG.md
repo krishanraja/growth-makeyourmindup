@@ -10,6 +10,18 @@ Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md unde
 
 From "What changed recently":
 
+- 2026-12-10 Krish locked the plan on 10 Dec 2026 (questions 1, 3 and 4 answered yes).
+
+From "Where it is right now":
+
+- The first pair of experiment ig-sourced-news-card is set, on Krish's ruling of 17 Dec 2026: the Google Research Green Light card (content-engine made its command and facts; it is drawn on his computer) against the 26 Dec good-news carousel. The carousel carries several stories and the card one, so the pair is one observation of six, not a like-for-like test. (2026-12-17)
+
+## 2026-12-22
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "What changed recently":
+
 - 2026-12-09 B3, B4 and M1 of the ManyChat and Buffer plan Krish approved on 8 Dec 2026, the growth side. jobs/edition.md part C now records sent_at. Nothing was sent, posted, scheduled or spent, and no Buffer, ManyChat or Substack call was made.
 - 2026-12-09 B2 of the ManyChat and Buffer plan Krish approved on 8 Dec 2026, the gate and the link field. Nothing was sent, posted, scheduled or spent, and no Buffer or ManyChat call was made.
 - 2026-12-09 jobs/channel-audit.md (one section).
