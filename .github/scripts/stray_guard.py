@@ -9,9 +9,10 @@ Run every hour by .github/workflows/stray-guard.yml. For every branch except the
 - it has no pull request and its last commit is older than IDLE_HOURS: a ready pull request is opened for it;
 - its pull request carries the `keep` label: it is left for Krish, never marked ready or merged, and listed;
 - its pull request is a draft not touched for DRAFT_HOURS: it is marked ready;
-- a ready pull request whose CI is green at its head commit is merged; with no CI run yet, CI is started where the
-  repository allows it (workflow_dispatch);
-- anything still open after that (red CI, a conflict, a draft still young) is listed in one issue, "Stray branches
+- a ready pull request is merged when every check on its head commit is finished and green, whatever its name, and
+  every workflow in CI_WORKFLOW has run there; with no CI run yet, CI is started where the repository allows it
+  (workflow_dispatch);
+- anything still open after that (a red check, a conflict, a draft still young) is listed in one issue, "Stray branches
   and pull requests", which is closed when nothing is left.
 
 Only branches of this repository are touched, never a fork's. KEEP is a regular expression of branch names never
@@ -25,7 +26,8 @@ import subprocess
 import sys
 
 REPO = os.environ['REPO']
-CI = os.environ.get('CI_WORKFLOW', 'CI')
+# The workflows that must have run and succeeded, by name, separated by commas. Every other check still counts.
+REQUIRED = [name.strip() for name in os.environ.get('CI_WORKFLOW', 'CI').split(',') if name.strip()] or ['CI']
 CI_FILE = os.environ.get('CI_FILE', '')
 DRY = os.environ.get('DRY_RUN', 'false') == 'true'
 IDLE_HOURS = float(os.environ.get('IDLE_HOURS', '6'))
@@ -51,14 +53,39 @@ def age_hours(stamp):
     return (NOW - dt.datetime.fromisoformat(stamp.replace('Z', '+00:00'))).total_seconds() / 3600
 
 
+def checks(sha):
+    """Every check on this commit as (name, state, required), whatever its name: this repository's workflow runs, the
+    check runs (an outside app's too) and the commit statuses. A state is the conclusion once it is finished, and
+    'pending' until then. More of them than one page holds counts as a red one: an unread one may be red."""
+    found = []
+    for path, key in ((f'actions/runs?head_sha={sha}&per_page=100', 'workflow_runs'),
+                      (f'commits/{sha}/check-runs?per_page=100', 'check_runs'),
+                      (f'commits/{sha}/status?per_page=100', 'statuses')):
+        page = json.loads(gh('api', f'repos/{REPO}/{path}'))
+        for r in page[key]:
+            if key == 'statuses':
+                found.append((r['context'], r['state'], False))
+            else:
+                state = (r['conclusion'] or 'no conclusion') if r['status'] == 'completed' else 'pending'
+                found.append((r['name'], state, key == 'workflow_runs' and r['name'] in REQUIRED))
+        if page['total_count'] > len(page[key]):
+            found.append((f"{page['total_count']} {key}", 'more than one page holds', False))
+    return found
+
+
 def ci_state(sha):
-    runs = json.loads(gh('api', f'repos/{REPO}/actions/runs?head_sha={sha}&per_page=100'))['workflow_runs']
-    runs = [r for r in runs if r['name'] == CI]
-    if not runs:
-        return None
-    if any(r['status'] != 'completed' for r in runs):
+    """'success' only when no check on this commit failed or is still running, whatever its name, and every workflow in
+    CI_WORKFLOW ran on it and succeeded. None when one of those has not run: it is never merged on silence."""
+    found = checks(sha)
+    waiting = [f'{name}: {state}' for name, state, _ in found if state == 'pending']
+    red = [f'{name}: {state}' for name, state, required in found
+           if state != 'pending' and state not in (('success',) if required else ('success', 'skipped', 'neutral'))]
+    missing = [f'{name}: has not run' for name in REQUIRED if name not in {n for n, _, required in found if required}]
+    if waiting or red or missing:
+        print(f"{sha[:7]} is held: {'; '.join(red + waiting + missing)}")
+    if waiting:
         return 'pending'
-    return 'success' if all(r['conclusion'] == 'success' for r in runs) else 'failure'
+    return 'failure' if red else None if missing else 'success'
 
 
 def kept(pr):
@@ -104,8 +131,8 @@ def main():
             out = act(f'open a pull request for {name}', 'pr', 'create', '-R', REPO, '--base', default, '--head', name,
                       '--title', subject[:200], '--body',
                       f'Opened by the stray-branch guard: `{name}` had {cmp["ahead_by"]} commit(s) not on `{default}` '
-                      f'and no pull request for {IDLE_HOURS:g} hours. It merges when its CI is green (Ruling, Krish, '
-                      f'2026-11-26: no branch is ever left unmerged). Close it if the work is not wanted.')
+                      f'and no pull request for {IDLE_HOURS:g} hours. It merges when every check on it is green (Ruling, '
+                      f'Krish, 2026-11-26: no branch is ever left unmerged). Close it if the work is not wanted.')
             if DRY:
                 left.append(f'- `{name}`: no pull request yet ({cmp["ahead_by"]} commits)')
                 continue
@@ -126,7 +153,8 @@ def main():
             act(f'mark #{num} ready: a draft untouched for {DRAFT_HOURS:g} hours', 'pr', 'ready', str(num), '-R', REPO)
         state = ci_state(pr['headRefOid'])
         if state == 'success':
-            res = act(f'merge #{num} ({name}): CI is green', 'pr', 'merge', str(num), '-R', REPO, '--merge', '--delete-branch')
+            res = act(f'merge #{num} ({name}): every check is green', 'pr', 'merge', str(num), '-R', REPO, '--merge',
+                      '--delete-branch', '--match-head-commit', pr['headRefOid'])
             if res is None:
                 left.append(f'- #{num} `{name}`: green but would not merge (a conflict with `{default}`?)')
             continue
@@ -142,7 +170,7 @@ def report(left):
                            '--json', 'number,title'))
     issue = next((i['number'] for i in issues if i['title'] == ISSUE_TITLE), None)
     body = ('Everything the stray-branch guard could not merge or delete on its last run '
-            f'({NOW:%Y-%m-%d %H:%M} UTC). Each one needs fixing (red CI, a conflict) or closing.\n\n' + '\n'.join(left))
+            f'({NOW:%Y-%m-%d %H:%M} UTC). Each one needs fixing (a red check, a conflict) or closing.\n\n' + '\n'.join(left))
     print(body)
     if DRY:
         return

@@ -9,6 +9,7 @@ import os
 import pathlib
 import re
 import subprocess
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -85,6 +86,39 @@ class AutoMergeGuard(unittest.TestCase):
         self.assertIn("the last green one merges", wf)
         self.assertIn('-f .github/scripts/auto-merge-pick.jq', wf)
         self.assertIn('isCrossRepository,author,headRepositoryOwner,labels', wf)
+
+    def merges(self, runs, more=0, labels=()):
+        """Run the workflow's own merge step, its real shell and jq, against a stand-in gh; True when it merged."""
+        wf = WORKFLOW.read_text(encoding='utf-8')
+        step = re.sub(r'(?m)^ {10}', '', re.search(r'\n {8}run: \|\n((?: {10}[^\n]*\n|\n)+)', wf).group(1))
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            (folder / 'prs.json').write_text(json.dumps([but(labels=[{'name': name} for name in labels])]))
+            (folder / 'runs.json').write_text(json.dumps({'total_count': len(runs) + more, 'workflow_runs': runs}))
+            (folder / 'gh').write_text(
+                '#!/bin/sh\necho "$*" >> "$STUB/calls"\ncase "$1 $2" in\n  "pr list") cat "$STUB/prs.json" ;;\n'
+                '  "api "*) q=.; while [ $# -gt 0 ]; do [ "$1" = --jq ] && q=$2; shift; done; jq -r "$q" "$STUB/runs.json" ;;\n'
+                'esac\n')
+            (folder / 'gh').chmod(0o755)
+            env = {**os.environ, 'PATH': tmp + os.pathsep + os.environ['PATH'], 'STUB': tmp, 'REPO': OWNER + '/repo',
+                   'SHA': SHA, 'BRANCH': 'claude/x', 'OWNER': OWNER, 'CHECKS': re.search(r'\n {10}CHECKS: (.+)\n', wf).group(1)}
+            subprocess.run(['bash', '-e', '-c', step], cwd=ROOT, env=env, check=True, capture_output=True, timeout=60)
+            return 'pr merge 7 ' in (folder / 'calls').read_text()
+
+    @unittest.skipIf(os.name == 'nt', 'the merge step runs on Linux, and its stand-in gh is a shell script')
+    def test_merges_only_when_no_check_on_the_commit_failed_or_is_still_running(self):
+        def run(name='check', conclusion='success', status='completed', event='pull_request'):
+            return {'name': name, 'event': event, 'status': status, 'conclusion': conclusion}
+        self.assertTrue(self.merges([run(), run(event='push'), run('Another check'), run('A skipped one', 'skipped')]))
+        for conclusion in ('failure', 'cancelled', 'timed_out', 'action_required', 'startup_failure'):
+            self.assertFalse(self.merges([run(), run('Another check', conclusion)]), conclusion)
+            self.assertFalse(self.merges([run(), run(event='push', conclusion=conclusion)]), conclusion)
+        for status in ('queued', 'in_progress', 'waiting'):
+            self.assertFalse(self.merges([run(), run('Another check', None, status)]), status)
+        self.assertFalse(self.merges([]))
+        self.assertFalse(self.merges([run('Another check')]))
+        self.assertFalse(self.merges([run()], more=1))
+        self.assertFalse(self.merges([run()], labels=['keep']))
 
 
 if __name__ == '__main__':

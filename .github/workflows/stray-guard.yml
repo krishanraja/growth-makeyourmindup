@@ -1,8 +1,10 @@
 # No branch is ever left unmerged (Ruling, Krish, 2026-11-26: "ensure stray branches may NEVER ever be left
 # unmerged"). Every hour .github/scripts/stray_guard.py deletes merged branches and branches whose pull request was
 # closed unmerged, opens a pull request for any branch idle STRAY_IDLE_HOURS with none, marks drafts idle
-# STRAY_DRAFT_HOURS ready, merges every ready pull request whose CI is green, and keeps one issue, "Stray branches
-# and pull requests", listing what it could not land. Copied byte for byte into content-engine,
+# STRAY_DRAFT_HOURS ready, merges every ready pull request on whose head commit every check is finished and green,
+# whatever its name, and keeps one issue, "Stray branches and pull requests", listing what it could not land.
+# CI_WORKFLOW names every workflow that runs on pull requests, separated by commas: each must have run there first,
+# and a test fails until a new one is added. Copied byte for byte into content-engine,
 # growth-makeyourmindup and makeyourmindup; only the env block below differs.
 name: Stray guard
 
