@@ -13,9 +13,10 @@ its first comment) the way the Buffer hook checks a hand-made call, so the engin
 gate as a session's (engine/run/handoff.py and engine/run/autorelease.py).
 
 The route's shape is also written down once, for every repository that builds a subscribe link
-(content-engine's kit, krishraja.com): specs/subscribe-route.json (mymu-subscribe-route/1, audit 2026-11-14,
+(content-engine's kit, krishraja.com): specs/subscribe-route.json (mymu-subscribe-route/2, audit 2026-11-14,
 I-09). tests/test_subscribe_route_spec.py fails when this module, engine/intensity.py, the gate or GA4's reader
-stops equalling it, so change the spec and the code in one pull request.
+stops equalling it, so change the spec and the code in one pull request. Copies elsewhere are pinned by hash;
+specs/vendored-copies.json lists the ones to update.
 
 The counted route (schema 2 of the spec; the plan Krish approved on 8 Dec 2026, B2): every link becomes
 https://makeyourmindup.ai/go/subscribe?from=<ig|fb|yt|sn|tt>&src=<post key>&utm_content=<board item id>-<channel>.

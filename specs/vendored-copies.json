@@ -1,0 +1,33 @@
+{
+  "_about": "Files this repository owns and another repository keeps a byte-for-byte copy of, pinned there by sha256. A change here leaves that copy behind, and its own tests stay green because they check only its old hash. tests/test_vendored_copies.py fails when a file below no longer matches its sha256, and names what to update. Then: change the file, put its new sha256 here, and copy it and its new hash into every place listed, in a pull request in that repository opened the same day. If you cannot write there, say so in the closeout note. This record holds no reading of the other repository: whether its copy is current is checked there.",
+  "files": [
+    {
+      "path": "specs/subscribe-route.json",
+      "sha256": "4325536e71fe126803032d23515ae98dc4b44677af3f9c2f4e08bc2e5b140fb2",
+      "copies": [
+        {
+          "repo": "krishanraja/content-engine",
+          "path": "vendor/makeyourmindup/subscribe-route.json",
+          "pinned_in": [
+            "config/subscribe-links.json",
+            "scripts/post-pack/publish_kit.py",
+            "tests/subscribe_route_test.py"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "mix.json",
+      "sha256": "76287c6e5c340e529b27ce71a0694ed00e1cb05ddda16f47332a04c840e05fa3",
+      "copies": [
+        {
+          "repo": "krishanraja/content-engine",
+          "path": "vendor/makeyourmindup/mix.json",
+          "pinned_in": [
+            "tests/control-plane/growth-placement.test.ts"
+          ]
+        }
+      ]
+    }
+  ]
+}
