@@ -1,0 +1,3 @@
+Status: The humour reads install working code again. humour-engine deleted an old build folder on 22 December, and pip then packaged the old copy still sitting in the commit this repository pinned, so the reader could not load. The pin is now ec752c3, which has no build folder. The readiness check now tries the reader itself, not only the package name.
+Next: a session builds and hands off the mix plan for the week of 28 December (`jobs/mix.md`), and Krish approves it on the publish board by Sunday 27 December.
+North Star check (2026-12-22): recalibration proposed. The deadline is 28 December and the week of 14 December brought 0, so the target cannot be met on time; Krish decides whether to rebase it, and a fresh Substack read (`jobs/subscribers.md`) comes first.
