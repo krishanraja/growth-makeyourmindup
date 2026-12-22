@@ -56,7 +56,9 @@ def age_hours(stamp):
 def checks(sha):
     """Every check on this commit as (name, state, required), whatever its name: this repository's workflow runs, the
     check runs (an outside app's too) and the commit statuses. A state is the conclusion once it is finished, and
-    'pending' until then. More of them than one page holds counts as a red one: an unread one may be red."""
+    'pending' until then. GitHub sometimes leaves a finished check run saying in_progress for good (content-engine #1065,
+    December 2026), so one with a conclusion and a completed_at is finished whatever its status says. More of them than
+    one page holds counts as a red one: an unread one may be red."""
     found = []
     for path, key in ((f'actions/runs?head_sha={sha}&per_page=100', 'workflow_runs'),
                       (f'commits/{sha}/check-runs?per_page=100', 'check_runs'),
@@ -66,7 +68,9 @@ def checks(sha):
             if key == 'statuses':
                 found.append((r['context'], r['state'], False))
             else:
-                state = (r['conclusion'] or 'no conclusion') if r['status'] == 'completed' else 'pending'
+                finished = r['status'] == 'completed' or (
+                    key == 'check_runs' and bool(r.get('conclusion')) and bool(r.get('completed_at')))
+                state = (r['conclusion'] or 'no conclusion') if finished else 'pending'
                 found.append((r['name'], state, key == 'workflow_runs' and r['name'] in REQUIRED))
         if page['total_count'] > len(page[key]):
             found.append((f"{page['total_count']} {key}", 'more than one page holds', False))
@@ -89,8 +93,8 @@ def ci_state(sha):
 
 
 def kept(pr):
-    """A pull request labelled keep waits for Krish to merge it by hand: never marked ready, never merged."""
-    return any((label or {}).get('name') == 'keep' for label in pr.get('labels') or [])
+    """A pull request labelled keep, in any case, waits for Krish: never marked ready, never merged."""
+    return any(((label or {}).get('name') or '').lower() == 'keep' for label in pr.get('labels') or [])
 
 
 def act(note, *args):

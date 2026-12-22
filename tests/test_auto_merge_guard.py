@@ -54,7 +54,8 @@ class AutoMergeGuard(unittest.TestCase):
 
     def test_never_merges_a_pull_request_labelled_keep(self):
         # The canon's merge rule: a pull request labelled keep waits for Krish to merge it by hand.
-        self.assertEqual(pick([but(labels=[{'name': 'keep'}])]), '')
+        for name in ('keep', 'Keep', 'KEEP'):
+            self.assertEqual(pick([but(labels=[{'name': name}])]), '', name)
         self.assertEqual(pick([but(labels=[{'name': 'docs'}, {'name': 'keep'}])]), '')
         self.assertEqual(pick([but(labels=[{'name': 'docs'}])]), '7')
         self.assertEqual(pick([but(labels=[])]), '7')
