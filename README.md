@@ -12,11 +12,18 @@ Krish's named personal accounts. It owns posting strategy, amplification,
 authorised automatic posting, engagement preparation, live audits and
 channel performance. It makes no asset and writes no caption.
 
-**Its place in Krish's second brain.** This repository is an engine, not a brain structure or a consultant: Krish
-approves an idea and its mock once, and it carries the posts to every channel with the subscribe route, checks and
-read-back. It is the only part that can say which of his ideas brought people in, because it measures each post by
-the sign-ups it brought. It serves the first of his three jobs, organising the mundane (scheduling, posting,
-read-back and measurement), so his attention goes to the ideas.
+**What the evidence shows.** Growth checks delivery and associates each
+eligible placement with its own GA4 signup signals. The publication confirms
+new subscribers. A scheduled post, a click and a signup signal each answer a
+different question. The [referral guide](docs/REFERRAL-EVIDENCE.md) explains
+the seven-day verdict, missing data and the limits of channel attribution.
+
+| If you need to know… | Start here |
+|---|---|
+| Why the maker has no plan to draft | [Weekly handoff](jobs/mix.md) and [maker holds](docs/MAKER.md) |
+| Whether a signup signal deserves credit | [Referral checks](docs/REFERRAL-EVIDENCE.md#how-a-post-earns-a-verdict) |
+| What counts toward the weekly target | [Measurement](jobs/measurement.md) and [Substack source read](jobs/subscribers.md) |
+| How to run the synthetic checks | [Offline reproduction](docs/REFERRAL-EVIDENCE.md#reproduce-without-credentials) |
 
 [The ownership and handoff contract](docs/ENGINE-BOUNDARY.md)
 keeps those responsibilities separate. Growth preserves evidence, tracks
@@ -46,14 +53,16 @@ date for ending that overlap is recorded.
 
 ## What this engine gives Krish
 
-- **He approves an idea and its mock once, and the engine carries it everywhere.** His yes on a concept in the
-  week's mix plan releases every post made from it on Instagram, YouTube, TikTok and X, while each post matches the
-  approved mock and passes every check; LinkedIn stays his click ([engine/concepts.py](engine/concepts.py),
-  AGENTS.md, "Idea and mock approval").
-- **It is the one system that judges ideas by the subscribers they brought**, not by engagement (Ruling, Krish,
-  2026-11-12). Every Sunday the learn run ([engine/run/learn.py](engine/run/learn.py)) judges the last full week's
-  posts by the sign-ups their own links brought and commits `lists/mix-learn/for-<Monday>.json`, which moves next
-  week's mix toward the lanes that worked.
+- **One decision on an exact mix.** The [concept approval](docs/CONCEPT-MANIFEST.md)
+  binds the current plan, claims and mock files. Each placement must still
+  pass its own [channel restrictions](engine/buffer_channels.py) and release
+  checks. An approved concept cannot unfreeze a channel. Threads and Notes
+  require their own approvals.
+- **A weekly reading of signup signals.** The [Sunday learner](engine/run/learn.py)
+  uses the latest mature New York week. It applies the same GA4 rule as
+  Measurement and keeps engagement as supporting evidence. Only sufficiently
+  measured mix posts can change a lane’s weight through the existing
+  [learning rule](docs/MIX.md#learning).
 - **What it should do with that every Sunday:** tell content-engine and Krish which kind of idea to chase next,
   from that learn file and the latest `docs/reviews/*-what-works.md` review.
 
@@ -145,6 +154,7 @@ PowerShell and need no key, social login or external write:
 python growth.py doctor --offline
 python growth.py --self-test
 python growth.py dry-run
+python growth.py closeout check
 ```
 
 Read the public feed through the same acceptance flow:

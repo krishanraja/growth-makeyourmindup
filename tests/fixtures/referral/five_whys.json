@@ -1,0 +1,49 @@
+{
+  "scope": "SYNTHETIC ONLY. These test decisions and observations are unusable for publishing.",
+  "piece": {
+    "id": "fixture:five-whys",
+    "slug": "synthetic-why-faster-renders-cut-a-studios-margin",
+    "question": "Why did faster renders cut a fictional animation studio's margin?",
+    "whys": [
+      "The studio billed the same fee for more staff hours.",
+      "Staff spent those hours reviewing extra versions.",
+      "Clients asked for another version after seeing each quick preview.",
+      "The team offered a preview before anyone chose a final direction.",
+      "The fixed-fee brief set a delivery date but no decision point or revision limit."
+    ]
+  },
+  "placements": [
+    {
+      "channel": "threads",
+      "field": "text",
+      "placement": "fixture-five-whys-threads",
+      "article": "https://home.makeyourmindup.ai/p/synthetic-why-faster-renders-cut-a-studios-margin?utm_source=threads&utm_medium=social&utm_campaign=growth&utm_content=fixture-five-whys-threads",
+      "subscribe": "https://home.makeyourmindup.ai/subscribe?utm_source=threads&utm_medium=social&utm_campaign=growth&utm_content=fixture-five-whys-threads",
+      "format": "fixture-native-threads",
+      "promise": "no_timing",
+      "organic": true
+    },
+    {
+      "channel": "substack-notes",
+      "field": "linkAttachment",
+      "placement": "fixture-five-whys-substack-notes",
+      "article": "https://home.makeyourmindup.ai/p/synthetic-why-faster-renders-cut-a-studios-margin?utm_source=substack-notes&utm_medium=social&utm_campaign=growth&utm_content=fixture-five-whys-substack-notes",
+      "subscribe": "https://home.makeyourmindup.ai/subscribe?utm_source=substack-notes&utm_medium=social&utm_campaign=growth&utm_content=fixture-five-whys-substack-notes",
+      "format": "fixture-native-substack-notes",
+      "promise": "no_timing",
+      "organic": true
+    }
+  ],
+  "decisions": {
+    "threads": {
+      "scope": "test-only",
+      "decision": "approved",
+      "sha256": "bce22aa9bc45aa825e4e81fc3163b99daafc322c568069c626c350f169cddc5d"
+    },
+    "substack-notes": {
+      "scope": "test-only",
+      "decision": "approved",
+      "sha256": "9e701d9561b5ae0b9f3a21cb1cd691c02fd6f5de876361d3955786d6256db295"
+    }
+  }
+}

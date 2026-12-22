@@ -69,7 +69,8 @@ def block():
             rows.append((next_day, content, 'page_view', 40))
         else:
             rows.append((next_day, content, 'page_view', 2))
-    return covered_block(rows, through='2026-11-21', first='2026-10-25')
+    sources = {'placement_%02d' % n: post[0] for n, post in enumerate(WEEK_POSTS)}
+    return covered_block(rows, through='2026-11-21', first='2026-10-25', sources=sources)
 
 
 def entries():

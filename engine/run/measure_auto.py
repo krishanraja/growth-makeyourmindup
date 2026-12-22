@@ -10,10 +10,10 @@ Runs on GitHub Actions three times a day (.github/workflows/measure.yml):
    itself with --deliver, or from .scratch/cc/web-analytics.json (kept by the
    runner or `cc start`) on a dry run;
 3. joins them on utm_content (engine/run/ga4.py join_directive);
-4. gives each post a verdict by the subscribers it brought (Ruling, Krish,
+4. gives each post a verdict by its GA4 signup signal (Ruling, Krish,
    2026-11-12: judge posts by subscribers, not engagement): the GA4 sign-ups
    on its own utm_content over its first seven New York days
-   (engine/run/ga4.py post_window, engine/run/measure.py judge_subscribers:
+   (engine/run/ga4.py link_window, engine/run/measure.py judge_subscribers:
    works at one sign-up, fails at none on enough visits, otherwise
    insufficient with why; association, not cause). Its engagement against its
    own channel's median (measure.judge, every channel insufficient for its
@@ -48,7 +48,8 @@ from ..cc_loop import (STATE_DIR, count, WEB_ANALYTICS_FILE, keep_subscribers, k
 from ..control_center import SLUG, STATE_MAX, build_report, iso, objective
 from ..core import instant, ny_time, read_json, today, write_json
 from . import buffer_reads, outcome, reconcile, source_clock
-from .ga4 import days_covered, directive_rows, join_directive, load_config, post_window
+from .ga4 import (days_covered, directive_rows, join_directive, link_window, load_config, matches_property,
+                  own_links, placement_keys, reserved_keys)
 from . import measure
 from .measure import SUBSCRIBER_WINDOW_HOURS, judge, judge_subscribers, share_rates
 from ..buffer_channels import BUFFER_CHANNEL_ID
@@ -63,8 +64,8 @@ WINDOW_HOURS = {'substack-notes': 24, 'threads': 48, 'x': 48, 'linkedin': 48,
 INDICATORS = ('impressions', 'views', 'reach')
 NEW_CHANNEL_DAYS = 14
 # Why a post is insufficient by subscribers, in the order the report says it (counts only).
-INSUFFICIENT = {'no_tracked_link': 'no tracked own link', 'shared_link': 'a link another post shares',
-                'ga4_unread': 'GA4 rows not read', 'event_unverified': 'sign-up event name not verified',
+INSUFFICIENT = {'no_tracked_link': 'no tracked own link', 'shared_link': 'shared or ambiguous tracking key',
+                'ga4_unread': 'GA4 unavailable or inconsistent', 'event_unverified': 'sign-up event or basis unverified',
                 'not_seven_days': 'seven days not passed', 'days_not_read': 'days with no GA4 capture',
                 'too_few_visits': 'no sign-up on too few visits to call'}
 LOOKBACK_DAYS = 56
@@ -130,36 +131,33 @@ def engagement_verdicts(posts, now):
     return results, channels
 
 
-def subscriber_verdicts(posts, now, block, config):
-    """Each post's verdict by the subscribers it brought (Ruling, Krish, 2026-11-12): GA4 sign-ups on its own
+def subscriber_verdicts(posts, now, block, config, reserved=()):
+    """The subscriber proxy (Ruling, Krish, 2026-11-12) counts GA4 sign-ups on each post's own
     utm_content over its first seven New York days, from Control Center's web_analytics block. A post with no
     tracked link, a link another post shares, an unverified event name or days nobody read is insufficient,
     with why. {post_id: result}."""
     now = instant(now)
     config = load_config() if config is None else config
-    windows, owners = {}, {}
-    for post in posts:
+    routed = [(p, own_links(p['words'])) for p in posts]
+    _, disputed = placement_keys((links for _, links in routed), reserved)
+    out = {}
+    for post, links in routed:
         start = ny_time(post['sent_at']).date()
         end = start + dt.timedelta(days=6)
-        part = post_window(block, post['words'], config, start.isoformat(), end.isoformat())
-        windows[post['post_id']] = (start, end, part)
-        for content in part['utm_content']:
-            owners.setdefault(content, []).append(post['post_id'])
-    out = {}
-    for post in posts:
-        start, end, part = windows[post['post_id']]
-        shared = sorted(c for c in part['utm_content'] if len(owners[c]) > 1)
+        part = link_window(block, links, config, start.isoformat(), end.isoformat(), post['channel'])
+        shared = disputed.intersection(part['utm_content'])
         elapsed = max(0.0, (now - post['sent_at']).total_seconds() / 3600)
         if shared:
             code = 'shared_link'
-            result = judge_subscribers(None, None, elapsed, reason='its utm_content is shared with another post')
+            result = judge_subscribers(None, None, elapsed, reason='its utm_content is shared or ambiguous')
         elif part['sign_ups']['value'] is None:
             code = ('no_tracked_link' if not part['utm_content'] else 'ga4_unread' if part['reason']
                     else 'event_unverified')
             result = judge_subscribers(None, None, elapsed, reason=part['reason'] or part['sign_ups']['reason'])
         else:
-            covered, why = days_covered(block, start.isoformat(), end.isoformat())
-            result = judge_subscribers(part['sign_ups']['value'], part['sessions'], elapsed, covered, why)
+            covered, why = days_covered(block, start.isoformat(), end.isoformat(), now)
+            result = judge_subscribers(part['sign_ups']['value'] if covered else None,
+                                       part['sessions'] if covered else None, elapsed, covered, why)
             code = (None if result['verdict'] != 'insufficient'
                     else 'not_seven_days' if elapsed < SUBSCRIBER_WINDOW_HOURS
                     else 'days_not_read' if not covered else 'too_few_visits')
@@ -169,12 +167,12 @@ def subscriber_verdicts(posts, now, block, config):
     return out
 
 
-def verdicts(posts, now, block=None, config=None):
+def verdicts(posts, now, block=None, config=None, reserved=()):
     """One verdict per post by subscribers, with its engagement beside it; channels with their aggregates.
 
     The verdict is the subscriber one (subscriber_verdicts); the channel's own engagement median stays only
     as supporting evidence (`engagement`, engagement_verdicts)."""
-    by_subscribers = subscriber_verdicts(posts, now, block, config)
+    by_subscribers = subscriber_verdicts(posts, now, block, config, reserved)
     by_engagement, channels = engagement_verdicts(posts, now)
     results = []
     for cid in sorted(channels):
@@ -258,10 +256,13 @@ def share_part(posts):
     return lines, out
 
 
-def ga4_part(block, posts, config):
+def ga4_part(block, posts, config, reserved=()):
     """(activity lines, hold or None, joined result or None). Unknown is said, never zero."""
     if block is None:
         return ["GA4: today's directive carried no web_analytics block, so no post was joined"], None, None
+    config = load_config() if config is None else config
+    if not matches_property(block, config):
+        return [], {'reason': 'GA4 property mismatch', 'detail': 'Verify the configured site and measurement ID.'}, None
     try:
         rows = directive_rows(block)
     except ValueError as exc:
@@ -277,8 +278,8 @@ def ga4_part(block, posts, config):
     if not posts:
         return lines, None, None
     try:
-        joined = join_directive(block, {'slots': [{'slot_id': p['post_id'], 'words': p['words']} for p in posts]},
-                                config)
+        slots = [{'slot_id': p['post_id'], 'words': p['words'], 'channel': p['channel']} for p in posts]
+        joined = join_directive(block, {'slots': slots}, config, reserved)
     except ValueError as exc:
         return lines, {'reason': 'GA4 rows could not be joined to the posts', 'detail': str(exc)}, None
     slots = joined['slots']
@@ -294,10 +295,12 @@ def ga4_part(block, posts, config):
             return 'not counted (' + str(reason)[:160] + ')'
         return str(sum(values))
 
+    sessions = str(sum(s['sessions'] for s in measured)) if measured else 'unknown'
     lines.append('GA4 joined on utm_content: ' + str(len(tracked)) + ' of ' + str(len(slots)) + ' posts carry a tracked own link; '
-                 + str(sum(s['sessions'] for s in measured)) + ' sessions on them; sign-ups ' + outcome('sign_ups')
+                 + sessions + ' sessions on them; sign-ups ' + outcome('sign_ups')
                  + '; paid subscriptions ' + outcome('paid_subscriptions') + '; coverage '
-                 + ('complete' if joined['coverage']['complete'] else 'incomplete'))
+                 + ('complete' if joined['coverage']['complete'] else 'incomplete')
+                 + '. Raw window totals for ' + count(len(measured), 'joined post') + ' only.')
     return lines, None, joined
 
 
@@ -321,7 +324,8 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
         work_error = 'buffer_read_failed'
     for item in posts_read.get('held', []):
         holds.append({'reason': 'Buffer channel not pinned', 'detail': item['channel'] + ': ' + item['reason']})
-    results, channels = verdicts(posts, now, block, config)
+    reserved = reserved_keys(posts_read.get('native') or [])
+    results, channels = verdicts(posts, now, block, config, reserved)
     counts = tally(results)
     if 'listed' in posts_read:
         pinned = [c for c in channels if c in BUFFER_CHANNEL_ID]
@@ -345,7 +349,8 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
                          + '; ' + ', '.join(k + ' ' + str(v) for k, v in info['engagement_verdicts'].items())})
     activity.append({'line': 'Verdicts by subscribers (GA4 sign-ups on each post\'s own utm_content over its first 7 '
                      'days; Ruling, Krish, 2026-11-12): ' + ', '.join(k + ' ' + str(v) for k, v in counts.items())
-                     + '. Association, not cause; bands are proposed defaults for Krish at G-A'})
+                     + '. Association only. Confirmed organic subscriptions per eligible referred reader and '
+                     'consented return are unknown. These sources lack a verified reader and confirmation join.'})
     why = {}
     for item in results:
         if item['code']:
@@ -378,11 +383,12 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
     elif posts_read.get('scheduled_error'):
         holds.append({'reason': 'Scheduled posts not checked for a subscribe route',
                       'detail': posts_read['scheduled_error'] + '; the next run reads them again'})
-    lines, hold, joined = ga4_part(block, posts, config)
+    lines, analytics_hold, joined = ga4_part(block, posts, config, reserved)
     activity += [{'line': line} for line in lines]
-    if hold:
-        holds.append(hold)
-    activity.append({'line': web_analytics_activity(web_analytics_summary(block))})
+    if analytics_hold:
+        holds.append(analytics_hold)
+    else:
+        activity.append({'line': web_analytics_activity(web_analytics_summary(block))})
     keep = keep if keep is not None else {}
     lines, hold = keyword_part(posts_read, counter, block, config, now, root, keep, len(activity))
     activity += [{'line': line} for line in lines]
@@ -391,12 +397,15 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
     activity.append({'line': meter.cost_line('before this report')})
     activity.append({'line': 'Posted, sent, published and spent nothing'})
     objectives = [objective('new_subscribers', reason=NOT_MEASURED), objective('paid_boosts_usd', reason=NO_SPEND)]
-    status = 'degraded' if work_error or hold else ('ready' if posts or joined else 'held')
+    status = 'degraded' if work_error or analytics_hold or hold else ('ready' if posts or joined else 'held')
     if status == 'held' and not holds:
         holds.append({'reason': 'Nothing to measure this run', 'detail': None})
     if work_error:
         row = outcome.row('blocked', work_error, 'lookup filed: the next run reads Buffer again; if it fails twice, '
                           'check BUFFER_API_KEY with growth.py run keys')
+    elif analytics_hold:
+        row = outcome.row('held_below_bar', 'ga4_join_unavailable',
+                          'Check the GA4 block on the next scheduled read. Keep earlier readings separate.')
     elif posts or joined:
         row = outcome.row('advanced', str(len(posts)) + ' posts measured, ' + str(sum(counts.values())) + ' verdicts')
     elif 'note' in posts_read and posts_read['note'] == buffer_reads.NOT_INSTALLED:
