@@ -25,8 +25,8 @@ requests before it starts (`gh pr list --state open`), so it never works blind t
 branch either merged (a ready pull request, never a draft left behind) or deleted. The stray guard
 (`.github/workflows/stray-guard.yml`, every hour) enforces it: it deletes merged branches and branches whose pull
 request was closed, opens a pull request for any branch idle six hours without one, marks drafts idle a day ready,
-merges every ready pull request whose CI is green, and lists whatever it cannot land in one issue, "Stray branches and
-pull requests". A red pull request on that list is fixed or closed the same day.
+merges every ready pull request once every check on its head commit is green, whatever its name, and lists whatever it
+cannot land in one issue, "Stray branches and pull requests". A red pull request on that list is fixed or closed the same day.
 
 ## makeyourmindup v5: read `docs/V5-REBRAND.md` first (Rulings, Krish, 25 and 26 November 2026)
 

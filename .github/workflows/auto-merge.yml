@@ -6,6 +6,12 @@ name: Auto-merge
 # control-center's auto-merge.yml). Red checks never merge: the branch is
 # fixed and the next green run merges it. A draft pull request is left alone.
 #
+# No check on the head commit may be failed or still running, whatever its name
+# (AGENTS.md, "Authority"; Rulings, Krish, 2026-11-18, 2026-11-24 and
+# 2026-12-07). .github/scripts/auto-merge-checks.jq holds that rule. It reads
+# workflow runs, which is every check this repository has. A new workflow that
+# runs on pull requests is added to `workflows` and to the required list below.
+#
 # Only our own pull requests merge themselves: the check run must come from
 # this repository, and the pull request must have its branch here (never a
 # fork) and be opened by Krish or the Actions bot. The rule lives in
@@ -63,8 +69,8 @@ jobs:
             --json number,headRefOid,isDraft,isCrossRepository,author,headRepositoryOwner,labels)
           pr=$(printf '%s' "$prs" | jq -r --arg sha "$SHA" --arg owner "$OWNER" -f .github/scripts/auto-merge-pick.jq)
           if [ -z "$pr" ]; then echo "No open, ready pull request of ours at $SHA on $BRANCH; nothing to merge."; exit 0; fi
-          waiting=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" \
-            --jq "[.workflow_runs[] | select(.name == \"$CHECKS\") | select(.status != \"completed\" or .conclusion != \"success\")] | length")
-          if [ "$waiting" != "0" ]; then echo "$waiting other $CHECKS run(s) on $SHA are not green yet; the last green one merges."; exit 0; fi
-          gh pr merge "$pr" -R "$REPO" --squash --delete-branch
+          runs=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100")
+          held=$(printf '%s' "$runs" | jq -r --argjson required "[\"$CHECKS\"]" -f .github/scripts/auto-merge-checks.jq)
+          if [ -n "$held" ]; then printf 'Not merging #%s at %s yet; the last green one merges.\n%s\n' "$pr" "$SHA" "$held"; exit 0; fi
+          gh pr merge "$pr" -R "$REPO" --squash --delete-branch --match-head-commit "$SHA"
           echo "Merged #$pr ($SHA) on green checks."
