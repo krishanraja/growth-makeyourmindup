@@ -1,14 +1,24 @@
-13 November profile-link closeout: `.scratch/channel-audit/profile-links-20261113/CLOSEOUT.md`. YouTube, Facebook and X links were saved and independently verified; Krish reports all profile links complete. Threads always targets @makeyourmind.up (CHANGES.md, 13 November), superseding the personal destination below. The branded @makeyourmind.up Buffer connection was verified on 13 November and its new channel ID is pinned in engine/buffer_channels.py. The old personal channel ID fails release.
-
 # Fresh-session social manager handover
 
 Use this prompt in a fresh Codex chat. It deliberately assumes no chat history.
 
-**Read `NOW.md` first (21 December 2026).** It holds the current number, the one next step and every hold; where this page disagrees, `NOW.md` wins. Do that next step before opening anything below.
+**Read [NOW.md](../NOW.md) first.** It holds the current number, next action
+and active holds. Check [AGENTS.md](../AGENTS.md) and the current approval
+record before acting. When a dated note below disagrees, use the current
+instructions and evidence.
+
+**Referral handover, 22 December 2026.** A `mix_plan_not_reported` notice
+belongs to Growth Publishing. Check [the weekly package and handoff](../jobs/mix.md)
+before seeking any approval. For Measurement, use the [referral guide](REFERRAL-EVIDENCE.md).
+A replayed daily GA4 total counts once. Missing evidence leaves attribution
+unknown. A green test, a scheduled slot and an actual delivery have different
+meanings. Treat the dated instructions below as history where superseded.
 
 **As of 12 November 2026.** `engine start` now shows Krish's open instruction first (`krish_instruction`; AGENTS.md, "His instruction"), and a session that acts on it closes with `instruction_ack`. A session closes out with one note in `now-notes/`, never an edit to `NOW.md`; the fold on main writes it in (AGENTS.md, "Closeout"). The live publish board is Control Centre's Content tab (AGENTS.md, "The publish board"). The maker had failed every run since 30 October on a loud hold: W45's mix plan reached Control Center without its slots record (`slots_record_missing`), and W44's and W46's never reached it (`mix_plan_not_reported`), so the maker has drafted nothing (`NOW.md`). The rest of this paragraph is from 5 November. Start from AGENTS.md, "Four engines": a session Krish opens with "Run Acquisition", "Run Engagement", "Run Publishing" or "Run Measurement" is that engine only, and its job file's first command (`python growth.py engine start NAME`) recovers its queue, handoffs and learnings. This handover, `jobs/daily-growth.md` and the existing automations were to keep running beside the engines. Make Your Mind Up outreach is this engine's, owned by Acquisition, and social engagement is Engagement's; Krish enacts both in his own Codex sessions on the exact payload he approves; only Mindmake's outreach stays with Control Center (AGENTS.md, "Outreach for Make Your Mind Up"). Buffer's TikTok short-video route is held; the native TikTok uploader is the alternative (`social/tools/buffer.json`). The latest North Star reading is 1 of 86 for the week of 2 November, read on 5 November (`NOW.md`); the week of 9 November is not measured yet. It supersedes the "30 October" reading named in the notes below. Where the notes or the 26 October prompt below disagree with AGENTS.md, AGENTS.md wins.
 
-The dated notes below run newest first.
+The dated notes below are historical.
+
+13 November profile-link closeout: `.scratch/channel-audit/profile-links-20261113/CLOSEOUT.md`. YouTube, Facebook and X links were saved and independently verified; Krish reports all profile links complete. Threads always targets @makeyourmind.up (CHANGES.md, 13 November), superseding the personal destination below. The branded @makeyourmind.up Buffer connection was verified on 13 November and its new channel ID is pinned in engine/buffer_channels.py. The old personal channel ID fails release.
 
 1 November Sunday review is in `.scratch/channel-audit/daily-20261101/SUNDAY-REVIEW.md`. The latest 07:16 UTC ledger read the board manifest. Reconcile the 2 November hero against the existing cut review before assigning work from its stage-four row. The lighter-post mix for the 2 November week showed no approval press at capture. Use the publish board under `docs/OPERATING_MODEL.md`. Last native subscriber reading is dated 30 October.
 

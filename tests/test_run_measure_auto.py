@@ -165,17 +165,18 @@ class VerdictRuleTests(unittest.TestCase):
 LATER = '2026-11-20T13:00:00Z'
 
 
-def covered_block(rows, through='2026-11-19', first='2026-10-23', skip=()):
+def covered_block(rows, through='2026-11-19', first='2026-10-23', skip=(), sources=None):
     """A synthetic web_analytics block whose daily capture ran every day from first to through, but skip."""
     start, end = dt.date.fromisoformat(first), dt.date.fromisoformat(through)
     days = [(start + dt.timedelta(days=n)).isoformat() for n in range((end - start).days + 1)]
     days = [d for d in days if d not in skip]
+    rows = list(rows) + [(d, 'unrelated', 'page_view', 1) for d in days]
     return {'property': 'mymu', 'measurement_id': 'G-VC5V9LDE17', 'through': through, 'days': 28,
             'events': [{'name': 'synthetic_sign_up', 'key_event': False, 'count_28d': 1}],
-            'rows': [{'date': d, 'dim_type': 'utm_content', 'value': c + '|threads|' + e, 'sessions': n,
+            'rows': [{'date': d, 'dim_type': 'utm_content', 'value': '|'.join([c, (sources or {}).get(c, 'threads'), e]), 'sessions': n,
                       'users': n, 'key_events': 0} for d, c, e, n in rows],
             'coverage': {'complete': True, 'reason': None,
-                         'dates': {'source_medium': days, 'landing_page': days, 'utm_content': [first]}}}
+                         'dates': {'source_medium': days, 'landing_page': days, 'utm_content': days}}}
 
 
 def sent(n, content=None, day='2026-11-10', impressions=50):

@@ -47,22 +47,17 @@ decision. Act first on `krish_instruction` (his instruction; its own lines say h
 
 ## Measuring
 
-- Weekly organic subscribers against the ladder, from Substack Growth
-  sources. `scorecard` in `engine/engines/measurement.py` reads the week's
-  target from `docs/NORTH_STAR.md` and records source, window and freshness.
-- A missing reading is unavailable with its reason, never zero.
-- Count each subscriber once. A platform shows a subscriber under a parent
-  and its child category (Substack and Substack > Notes). Record the rows as
-  the platform shows them in `detail.source_rows`; the attribution must
-  equal `attribute(source_rows)`, which gives the subscriber to the deepest
-  path.
-- A source attribution never implies an activity attribution. The
-  specific post and any outreach link stay unknown until evidence names them.
+- Read weekly organic subscribers from Substack Growth sources. The `scorecard` in
+  `engine/engines/measurement.py` uses the ladder in `docs/NORTH_STAR.md`. Record source, window and freshness.
+- Missing readings stay unknown with a reason. Compare only matching metrics, sources and window lengths.
+- Count each subscriber once. Preserve the platform rows in `detail.source_rows`. Attribution must equal
+  `attribute(source_rows)`, which credits the deepest path when parent and child overlap (Substack and Notes).
+- A source cannot establish a post or outreach link. The [referral checks](../docs/REFERRAL-EVIDENCE.md)
+  separate GA4 signals from confirmed new free subscribers. Record eligible readers and coverage.
+  Without confirmation or a reliable denominator the rate is unknown. Never export reader records.
 - Direct stays unattributed. Paid never counts toward the North Star. A paid boost, read by Codex in Krish's ads manager, is an observation with `paid_boost` (platform, window, spend in cents, piece), never a subscriber reading (Ruling, Krish, 2026-11-15). Before judging any channel, read paid apart: `python growth.py run paid audit --posts <saved Buffer list_posts capture, includeMetrics> [--substack <growth-sources capture>]`. Read only and local (R131): it names the posts that look paid with no boost reading (each a read for Codex), the channel medians with paid held out, and any subscriber from a boosted platform in a boost week, which is not provably organic. Its thresholds are proposed defaults; its recommendations are drafts for Krish's Yes.
-- Two readings compare only when metric, source and window length match.
-- Where people drop out: a `funnel` record per engine, from access to
-  subscriptions for Acquisition, responses for Engagement, delivery and
-  defects for Publishing.
+- Use one `funnel` record per engine. Track access through subscriptions for Acquisition,
+  responses for Engagement, and delivery and defects for Publishing.
 
 ## Judging and allocating
 

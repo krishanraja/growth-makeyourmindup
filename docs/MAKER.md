@@ -25,7 +25,13 @@ idea into a post unless a session did it.
 It moves the North Star by keeping Instagram, YouTube Shorts, TikTok and X
 at three or four posts a day from the moment Krish says yes, with no session
 and no PC. Until he says yes to a week's mix, it makes nothing that week
-and asks him once ("With no approved mix", below).
+and asks him once only when the current plan is actually available for a
+decision. With no plan, [Growth Publishing owns the handoff](../jobs/mix.md).
+
+**Before relying on a timing claim**, check the [publication evidence](REFERRAL-EVIDENCE.md#is-a-saturday-promise-supportable).
+The profile fallback can add a Saturday promise even when the edition is
+stale. A route check alone cannot verify it. Keep affected wording held
+for Content Engine and check the exact revised payload before approval.
 
 ## What it does, in order
 

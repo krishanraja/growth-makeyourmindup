@@ -45,6 +45,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from .. import route, subscribe_gate
 from ..core import calendar_date, instant, ny_time, read_json, write_json
 from ..packs import EM_DASH, URL
 
@@ -624,19 +625,37 @@ def edition_row(row):
     return row.get('source') == EDITION_SOURCE and bool(EDITION_CONTENT.match(content))
 
 
+def _social_channel(source):
+    """Also recognise the historical Notes tag, the two service names and pre-handoff LinkedIn."""
+    channel = 'substack-notes' if source == 'notes' else subscribe_gate.CHANNEL_BY_SERVICE.get(source, source)
+    return channel if channel in subscribe_gate.CHANNEL_BY_ID.values() or channel == 'linkedin' else None
+
+
+def _route_tags(parts, keys):
+    """Use each required tag once. Reject ambiguous links instead of picking a first or last value."""
+    if parts.scheme != 'https' or parts.netloc.lower() != parts.hostname:
+        return {}
+    tags = {}
+    for key, value in parse_qsl(parts.query, keep_blank_values=True):
+        if key.lower() in UTMS + COUNTED_TAGS:
+            if key not in keys or key in tags or not value:
+                return {}
+            tags[key] = value
+    if not all(k in tags for k in keys) or not route.CONTENT.fullmatch(tags['utm_content']):
+        return {}
+    return tags if tags['utm_content'] != route.PROFILE_SRC else {}
+
+
 def _counted_link(parts):
     """A link on the counted route: tracked when it is the /go subscribe exit with from, src and utm_content, and
     credited to the channel its from names."""
-    tags = {}
-    for key, value in parse_qsl(parts.query, keep_blank_values=True):
-        if key.lower() in COUNTED_TAGS:
-            tags.setdefault(key.lower(), value)
-    exit_ = parts.path.rstrip('/') == GO_PATH
-    tracked = exit_ and all(tags.get(k) for k in COUNTED_TAGS)
-    channel = CHANNEL_BY_FROM.get((tags.get('from') or '').lower()) if exit_ else None
+    tags = _route_tags(parts, COUNTED_TAGS)
+    channel = CHANNEL_BY_FROM.get(tags.get('from')) if parts.path.rstrip('/') == GO_PATH else None
+    tracked = bool(channel and route.SRC.fullmatch(tags['src']) and tags['src'] != route.PROFILE_SRC)
+    # The cover's goTarget writes the door code, post key and target into GA4's three dimensions.
     return {'utm_content': tags.get('utm_content') if tracked else None, 'tracked': tracked,
-            'utm_source': channel, 'utm_campaign': None, 'edition': False, 'credited_source': channel,
-            'route': 'counted'}
+            'utm_source': channel, 'utm_campaign': 'go-subscribe', 'utm_medium': tags.get('src'),
+            'edition': False, 'credited_source': channel, 'route': 'counted'}
 
 
 def own_links(words):
@@ -645,7 +664,7 @@ def own_links(words):
 
     A link on the counted route (makeyourmindup.ai, or www.makeyourmindup.ai) is tracked when it is the /go subscribe exit with from, src and
     utm_content, and is credited to the channel its from names. A link on the legacy host (home.makeyourmindup.ai) is
-    tracked with all four UTMs, as before."""
+    tracked with all four unambiguous UTMs on an organic social link or the weekly edition."""
     out = []
     for match in URL.finditer(words if isinstance(words, str) else ''):
         url = match.group().rstrip('.,;!?)')
@@ -654,20 +673,25 @@ def own_links(words):
             host = (parts.hostname or '').lower()
         except ValueError:
             continue
-        if host in OWN_HOSTS:
-            if parts.path.startswith('/go/'):  # the cover's /go exits; its other pages are no subscribe route
-                out.append(_counted_link(parts))
+        if host in OWN_HOSTS and parts.path.startswith('/go/'):
+            link = _counted_link(parts)
+        elif host == LEGACY_HOST:
+            tags = _route_tags(parts, UTMS)
+            edition = edition_link(tags)
+            tracked = edition or (_social_channel(tags.get('utm_source')) is not None
+                                  and tags.get('utm_medium') in ('social', 'organic')
+                                  and bool(route.CONTENT.fullmatch(tags['utm_campaign'])))
+            link = {'utm_content': tags.get('utm_content') if tracked else None, 'tracked': tracked,
+                    'utm_medium': tags.get('utm_medium'), 'utm_source': tags.get('utm_source'),
+                    'utm_campaign': tags.get('utm_campaign'), 'edition': edition,
+                    'credited_source': credited_source(tags), 'route': 'legacy'}
+        else:
             continue
-        if host != LEGACY_HOST:
-            continue
-        tags = {}
-        for key, value in parse_qsl(parts.query, keep_blank_values=True):
-            if key.lower() in UTMS:
-                tags.setdefault(key.lower(), value)
-        tracked = all(tags.get(k) for k in UTMS)
-        out.append({'utm_content': tags.get('utm_content') if tracked else None, 'tracked': tracked,
-                    'utm_source': tags.get('utm_source'), 'utm_campaign': tags.get('utm_campaign'),
-                    'edition': edition_link(tags), 'credited_source': credited_source(tags), 'route': 'legacy'})
+        if not link['tracked']:
+            # A rejected link may still send its key to GA4. It can veto credit, never earn it.
+            link['rejected_keys'] = [v for k, v in parse_qsl(parts.query)
+                                     if k.lower() == 'utm_content' and route.CONTENT.fullmatch(v)]
+        out.append(link)
     return out
 
 
@@ -677,10 +701,62 @@ def _slot_contents(links):
     return sorted({link['utm_content'] for link in links if link['tracked'] and not link['edition']})
 
 
+def placement_keys(groups, reserved=()):
+    """Return the tracked keys and those shared across posts or reused on a rejected own link."""
+    claimed, disputed = set(), set(reserved)
+    for links in groups:
+        keys = _slot_contents(links)
+        disputed.update(claimed.intersection(keys))
+        claimed.update(keys)
+        for link in links:
+            disputed.update(link.get('rejected_keys', ()))
+    return claimed, disputed
+
+
+def reserved_keys(posts):
+    """Unjudged placements can reuse a key and prevent credit for it without receiving credit themselves."""
+    claimed, disputed = placement_keys(own_links(p.get('words')) for p in posts)
+    return claimed | disputed
+
+
+def _slots(spec):
+    if not isinstance(spec, dict) or not isinstance(spec.get('slots'), list):
+        raise ValueError('spec needs a slots list')
+    slots = []
+    for slot in spec['slots']:
+        if not isinstance(slot, dict) or not isinstance(slot.get('slot_id'), str) or not slot['slot_id']:
+            raise ValueError('each slot needs a slot_id')
+        slots.append((slot['slot_id'], own_links(slot.get('words')), slot.get('channel')))
+    return slots
+
+
 def _no_key_reason(links):
     if any(link['tracked'] and link['edition'] for link in links):
         return 'its only tracked links are the weekly edition\'s, credited to newsletter'
     return 'no own link with its tracking tags (from, src and utm_content, or all four UTMs) in the slot words'
+
+
+def _source_gap(links, rows, channel):
+    """One route per key. Check all dimensions the read actually supplies, without inferring consent or credit."""
+    routes = {}
+    for link in links:
+        if not link['tracked'] or link['edition']:
+            continue
+        content = link['utm_content']
+        if routes.setdefault(content, link) != link:
+            return 'the same utm_content names different routes'
+        if channel is not None and _social_channel(link['utm_source']) != channel:
+            return 'the link source differs from the post channel'
+    for row in rows:
+        link = routes[row['content']]
+        source = row.get('session_source', row.get('source'))
+        expected = route.FROM[link['utm_source']] if link['route'] == 'counted' else link['utm_source']
+        if source != expected:
+            return 'the GA4 source differs from the tagged source'
+        if 'session_medium' in row and (row['session_medium'] != link['utm_medium']
+                                        or row['campaign'] != link['utm_campaign']):
+            return 'the GA4 medium or campaign differs from the tagged route'
+    return None
 
 
 def _sessions(rows):
@@ -710,32 +786,22 @@ def join(capture, spec, config=None, now=None):
     """
     config = load_config() if config is None else config
     validate_capture(capture, config, now)
-    if not isinstance(spec, dict) or not isinstance(spec.get('slots'), list):
-        raise ValueError('spec needs a slots list')
-    slots = []
-    for slot in spec['slots']:
-        if not isinstance(slot, dict) or not isinstance(slot.get('slot_id'), str) or not slot['slot_id']:
-            raise ValueError('each slot needs a slot_id')
-        links = own_links(slot.get('words'))
-        slots.append((slot['slot_id'], links))
-    owners = {}
-    for slot_id, links in slots:
-        for content in _slot_contents(links):
-            owners.setdefault(content, []).append(slot_id)
+    slots = _slots(spec)
+    claimed, disputed = placement_keys(links for _, links, _ in slots)
     out = []
-    for slot_id, links in slots:
+    for slot_id, links, channel in slots:
         contents = _slot_contents(links)
         entry = {'slot_id': slot_id, 'utm_content': contents, 'own_links': len(links),
                  'untracked_own_links': len([x for x in links if not x['tracked']])}
-        shared = sorted(c for c in contents if len(owners[c]) > 1)
-        if not contents or shared:
-            reason = ('utm_content shared with another slot: ' + ', '.join(shared) if shared
-                      else _no_key_reason(links))
+        shared = sorted(disputed.intersection(contents))
+        rows = [r for r in capture['rows'] if r['content'] in contents and not edition_row(r)]
+        reason = ('utm_content shared with another slot or an untracked link: ' + ', '.join(shared) if shared else
+                  _no_key_reason(links) if not contents else _source_gap(links, rows, channel))
+        if reason:
             entry.update(sessions=None, rows=0, sign_ups={'value': None, 'event_name': None, 'reason': reason},
                          paid_subscriptions={'value': None, 'event_name': None, 'reason': reason}, reason=reason)
             out.append(entry)
             continue
-        rows = [r for r in capture['rows'] if r['content'] in contents and not edition_row(r)]
         entry.update(sessions=_sessions(rows), rows=len(rows), sign_ups=_outcome(rows, config, 'sign_up'),
                      paid_subscriptions=_outcome(rows, config, 'paid_subscription'), reason=None)
         out.append(entry)
@@ -745,7 +811,7 @@ def join(capture, spec, config=None, now=None):
                   'sessions': _sessions(edition), 'rows': len(edition),
                   'sign_ups': _outcome(edition, config, 'sign_up'),
                   'paid_subscriptions': _outcome(edition, config, 'paid_subscription')}
-    unmatched = sorted({r['content'] for r in capture['rows'] if not edition_row(r)} - set(owners))
+    unmatched = sorted({r['content'] for r in capture['rows'] if not edition_row(r)} - claimed)
     return {'local_only': True, 'measurement_id': capture['measurement_id'], 'date_range': capture['date_range'],
             'join_key': 'utm_content', 'sessions_basis': 'largest per date, source, medium, campaign, content and '
             'landing page across event rows, so a lower bound', 'slots': out, 'unmatched_content': unmatched,
@@ -762,34 +828,73 @@ def join(capture, spec, config=None, now=None):
 DIRECTIVE_FILE = 'web-analytics.json'
 
 
-def directive_rows(block):
-    """The per-post rows of a web_analytics block, or None when it carries none."""
+def matches_property(block, config):
+    """The configured measurement ID is mandatory. A supplied property label must agree too."""
+    return (isinstance(block, dict) and block.get('measurement_id') == config['measurement_id']
+            and block.get('property', 'mymu') == 'mymu')
+
+
+def directive_rows(block, window=None):
+    """One daily aggregate per content, source and event. An absent breakdown is unknown."""
     if not isinstance(block, dict) or not isinstance(block.get('rows'), list):
         return None
-    out = []
+    out, seen = [], {}
     for row in block['rows']:
         if not isinstance(row, dict) or row.get('dim_type') != 'utm_content':
+            continue
+        try:
+            calendar_date(row.get('date'))
+        except ValueError:
+            raise ValueError('a per-post GA4 row has no valid date') from None
+        if window and not window[0] <= row['date'] <= window[1]:
             continue
         value = row.get('value')
         if not isinstance(value, str) or value.count('|') < 2:
             raise ValueError('a utm_content row must read content|source|event')
         first, last = value.index('|'), value.rindex('|')
         content, source, event = value[:first], value[first + 1:last], value[last + 1:]
-        calendar_date(row.get('date'))
-        for key in ('sessions', 'key_events'):
+        if not EVENT_NAME.fullmatch(event):
+            raise ValueError('a per-post GA4 row has no valid event name')
+        for key in ('sessions', 'users', 'key_events'):
             count(row.get(key), key)
+        identity = (row['date'], value)
+        totals = (row['sessions'], row['users'], row['key_events'])
+        if identity in seen:
+            if seen[identity] != totals:
+                raise ValueError('conflicting GA4 daily totals for the same placement, source and event')
+            continue
+        seen[identity] = totals
         out.append({'date': row['date'], 'source': source, 'content': content, 'event_name': event,
                     'sessions': row['sessions'], 'key_events': row['key_events']})
-    return out
+    return out or None
 
 
-def _directive_outcome(rows, config, key, key_events):
+def _event_flags(block):
+    """A missing or contradictory event basis cannot default to counting sessions."""
+    events = block.get('events')
+    if not isinstance(events, list) or not events:
+        return None
+    flags = {}
+    for event in events:
+        if (not isinstance(event, dict) or not isinstance(event.get('name'), str)
+                or not EVENT_NAME.fullmatch(event['name'])):
+            return None
+        flag = event.get('key_event')
+        if not isinstance(flag, bool) or flags.setdefault(event['name'], flag) != flag:
+            return None
+    return flags
+
+
+def _directive_outcome(rows, config, key, flags):
     try:
         name = verified_event(config, key)
     except ValueError as exc:
         return {'value': None, 'event_name': None, 'basis': None, 'reason': str(exc)}
     hits = [r for r in rows if r['event_name'] == name]
-    if name in key_events:
+    if (flags is None or (hits and name not in flags)
+            or (not flags.get(name) and any(r['key_events'] for r in hits))):
+        return {'value': None, 'event_name': name, 'basis': None, 'reason': 'GA4 event basis unavailable'}
+    if flags.get(name):
         return {'value': sum(r['key_events'] for r in hits), 'event_name': name, 'basis': 'key events',
                 'reason': None}
     # Not a key event: sessions in which it fired, a lower bound of how often.
@@ -797,7 +902,7 @@ def _directive_outcome(rows, config, key, key_events):
             'basis': 'sessions with the event', 'reason': None}
 
 
-def join_directive(block, spec, config=None):
+def join_directive(block, spec, config=None, reserved=()):
     """Per slot from Control Center's block: sessions, sign-ups and paid subscriptions.
 
     An unreadable or empty block gives null with Control Center's reason, never
@@ -805,27 +910,18 @@ def join_directive(block, spec, config=None):
     a whole one.
     """
     config = load_config() if config is None else config
-    if not isinstance(block, dict) or block.get('measurement_id') != config['measurement_id']:
+    if not matches_property(block, config):
         raise ValueError('web_analytics must be for ' + config['measurement_id'])
-    if not isinstance(spec, dict) or not isinstance(spec.get('slots'), list):
-        raise ValueError('spec needs a slots list')
+    slots = _slots(spec)
+    claimed, disputed = placement_keys((links for _, links, _ in slots), reserved)
     coverage = block.get('coverage') if isinstance(block.get('coverage'), dict) else {}
     rows = directive_rows(block)
-    events = block.get('events') if isinstance(block.get('events'), list) else []
-    key_events = {e.get('name') for e in events if isinstance(e, dict) and e.get('key_event') is True}
-    owners, slots = {}, []
-    for slot in spec['slots']:
-        if not isinstance(slot, dict) or not isinstance(slot.get('slot_id'), str) or not slot['slot_id']:
-            raise ValueError('each slot needs a slot_id')
-        links = own_links(slot.get('words'))
-        slots.append((slot['slot_id'], links))
-        for content in _slot_contents(links):
-            owners.setdefault(content, []).append(slot['slot_id'])
+    flags = _event_flags(block)
     unknown = coverage.get('reason') or 'Control Center sent no per-post rows'
     out = []
-    for slot_id, links in slots:
+    for slot_id, links, channel in slots:
         contents = _slot_contents(links)
-        shared = sorted(c for c in contents if len(owners[c]) > 1)
+        shared = sorted(disputed.intersection(contents))
         entry = {'slot_id': slot_id, 'utm_content': contents}
         reason = None
         if rows is None:
@@ -833,17 +929,21 @@ def join_directive(block, spec, config=None):
         elif not contents:
             reason = _no_key_reason(links)
         elif shared:
-            reason = 'utm_content shared with another slot: ' + ', '.join(shared)
+            reason = 'utm_content shared with another slot or an untracked link: ' + ', '.join(shared)
+        else:
+            mine = [r for r in rows if r['content'] in contents and not edition_row(r)]
+            reason = _source_gap(links, mine, channel)
+            if not mine and coverage.get('complete') is not True:
+                reason = reason or 'no rows for this placement in an incomplete GA4 window'
         if reason:
             entry.update(sessions=None, sign_ups={'value': None, 'event_name': None, 'basis': None, 'reason': reason},
                          paid_subscriptions={'value': None, 'event_name': None, 'basis': None, 'reason': reason},
                          reason=reason)
             out.append(entry)
             continue
-        mine = [r for r in rows if r['content'] in contents and not edition_row(r)]
         entry.update(sessions=_directive_sessions(mine),
-                     sign_ups=_directive_outcome(mine, config, 'sign_up', key_events),
-                     paid_subscriptions=_directive_outcome(mine, config, 'paid_subscription', key_events), reason=None)
+                     sign_ups=_directive_outcome(mine, config, 'sign_up', flags),
+                     paid_subscriptions=_directive_outcome(mine, config, 'paid_subscription', flags), reason=None)
         out.append(entry)
     # The weekly edition's rows are credited to newsletter, in their own block: never a slot's, never unmatched.
     if rows is None:
@@ -854,15 +954,15 @@ def join_directive(block, spec, config=None):
         edition = [r for r in rows if edition_row(r)]
         newsletter = {'source': EDITION_SOURCE, 'utm_content': sorted({r['content'] for r in edition}),
                       'sessions': _directive_sessions(edition),
-                      'sign_ups': _directive_outcome(edition, config, 'sign_up', key_events),
-                      'paid_subscriptions': _directive_outcome(edition, config, 'paid_subscription', key_events),
+                      'sign_ups': _directive_outcome(edition, config, 'sign_up', flags),
+                      'paid_subscriptions': _directive_outcome(edition, config, 'paid_subscription', flags),
                       'reason': None}
     seen = {r['content'] for r in rows or [] if not edition_row(r)}
     return {'local_only': True, 'source': 'control-center web_analytics', 'measurement_id': block['measurement_id'],
             'through': block.get('through'), 'days': block.get('days'),
             'coverage': {'complete': coverage.get('complete') is True, 'reason': coverage.get('reason')},
             'join_key': 'utm_content', 'sessions_basis': 'largest per date, source and content across event rows, '
-            'so a lower bound', 'slots': out, 'unmatched_content': sorted(seen - set(owners)),
+            'so a lower bound', 'slots': out, 'unmatched_content': sorted(seen - claimed),
             'newsletter': newsletter}
 
 
@@ -875,13 +975,17 @@ def _directive_sessions(rows):
     return sum(groups.values())
 
 
-def post_window(block, words, config, start, end):
+def post_window(block, words, config, start, end, channel=None):
     """One post's sessions and sign-ups from Control Center's block, over its own days only (start to end).
 
     The post's tracked own links name its utm_content; rows outside its days are left out, so a post is
     judged on its first days and no other. A weekly-edition link is credited to newsletter, never to the post.
     Unknown stays None with the reason, never zero."""
-    links = own_links(words)
+    return link_window(block, own_links(words), config, start, end, channel)
+
+
+def link_window(block, links, config, start, end, channel):
+    """Window for links already parsed for the cross-post ownership check."""
     contents = _slot_contents(links)
     rows, reason = None, None
     if not contents:
@@ -889,54 +993,61 @@ def post_window(block, words, config, start, end):
                   if any(link['tracked'] and link['edition'] for link in links)
                   else 'no own link with its tracking tags (from, src and utm_content, or all four UTMs) in its '
                        'words')
-    elif not isinstance(block, dict) or block.get('measurement_id') != config['measurement_id']:
+    elif any(set(contents).intersection(link.get('rejected_keys', ())) for link in links):
+        reason = 'a tracked key is also used on an untracked link'
+    elif not matches_property(block, config):
         reason = "today's directive carried no web_analytics for " + config['measurement_id']
     else:
         try:
-            rows = directive_rows(block)
+            start, end = calendar_date(start).isoformat(), calendar_date(end).isoformat()
+            rows = directive_rows(block, window=(start, end))
         except ValueError as exc:
             reason = 'the GA4 rows could not be read: ' + str(exc)
         if rows is None and reason is None:
             coverage = block.get('coverage') if isinstance(block.get('coverage'), dict) else {}
             reason = coverage.get('reason') or 'Control Center sent no per-post rows'
+        if rows is not None:
+            mine = [r for r in rows if r['content'] in contents and not edition_row(r)]
+            reason = _source_gap(links, mine, channel)
     if reason:
         empty = {'value': None, 'event_name': None, 'basis': None, 'reason': reason}
         return {'utm_content': contents, 'sessions': None, 'sign_ups': empty, 'reason': reason}
-    start, end = calendar_date(start).isoformat(), calendar_date(end).isoformat()
-    mine = [r for r in rows if r['content'] in contents and start <= r['date'] <= end and not edition_row(r)]
-    events = block.get('events') if isinstance(block.get('events'), list) else []
-    key_events = {e.get('name') for e in events if isinstance(e, dict) and e.get('key_event') is True}
-    groups = {}
-    for r in mine:
-        key = (r['date'], r['source'], r['content'])
-        groups[key] = max(groups.get(key, 0), r['sessions'])
-    return {'utm_content': contents, 'sessions': sum(groups.values()),
-            'sign_ups': _directive_outcome(mine, config, 'sign_up', key_events), 'reason': None}
+    return {'utm_content': contents, 'sessions': _directive_sessions(mine),
+            'sign_ups': _directive_outcome(mine, config, 'sign_up', _event_flags(block)), 'reason': None}
 
 
-def days_covered(block, start, end):
+def days_covered(block, start, end, now=None):
     """(True, None) when Control Center's rows cover every day from start to end, else (False, why).
 
-    A day counts as read when the block lists source_medium rows for it (the daily capture ran); the
-    per-post breakdown must have rows on or before start, so a zero is never a day nobody read."""
+    Source rows alone cannot prove a per-post breakdown. Check each New York day of this post,
+    independently of gaps elsewhere in the longer directive (ENGINE-PROTOCOL.md, web_analytics)."""
     start, end = calendar_date(start), calendar_date(end)
     through = block.get('through') if isinstance(block, dict) else None
-    if not isinstance(through, str):
+    try:
+        newest = calendar_date(through)
+    except ValueError:
         return False, 'the GA4 rows have no newest day'
-    if calendar_date(through) < end:
+    if now is not None and newest > ny_time(now).date():
+        return False, 'the GA4 coverage ends in the future'
+    if newest < end:
         return False, 'the GA4 rows end on ' + through + ', before its seven days do'
     coverage = block.get('coverage') if isinstance(block.get('coverage'), dict) else {}
     dates = coverage.get('dates')
     if not isinstance(dates, dict):
         return False, 'Control Center did not say which days its GA4 rows cover'
-    read = set(d for d in dates.get('source_medium') or [] if isinstance(d, str))
+    if not all(isinstance(dates.get(k), list) for k in ('source_medium', 'utm_content')):
+        return False, 'Control Center did not list the days of both GA4 breakdowns'
+    read = {d for d in dates['source_medium'] if isinstance(d, str)}
     days = [(start + dt.timedelta(days=n)).isoformat() for n in range((end - start).days + 1)]
     missing = [d for d in days if d not in read]
     if missing:
         return False, str(len(missing)) + ' of its days have no GA4 capture'
-    per_post = sorted(d for d in dates.get('utm_content') or [] if isinstance(d, str))
-    if not per_post or per_post[0] > start.isoformat():
-        return False, 'the per-post GA4 rows start after it went out'
+    rows = block.get('rows') if isinstance(block.get('rows'), list) else []
+    per_post = {r['date'] for r in rows if isinstance(r, dict) and r.get('dim_type') == 'utm_content'
+                and isinstance(r.get('date'), str)}
+    missing = [d for d in days if d not in dates['utm_content'] or d not in per_post]
+    if missing:
+        return False, str(len(missing)) + ' of its days have no per-post GA4 breakdown'
     return True, None
 
 

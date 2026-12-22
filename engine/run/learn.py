@@ -32,7 +32,7 @@ from ..cc_loop import subscribers_block, web_analytics_block
 from ..core import instant, ny_time, write_json
 from .. import mix, route
 from . import buffer_reads
-from .ga4 import load_config
+from .ga4 import load_config, reserved_keys
 from .measure import monday
 from .measure_auto import VERDICTS, subscriber_verdicts
 
@@ -86,12 +86,18 @@ def item_kind(contents, channel, items):
     return 'unjoined'
 
 
-def verdict_rows(posts, block, config, entries, judged, now, items=None):
+def verdict_rows(posts, block, config, entries, judged, now, items=None, native=()):
     """The judged week's posts with their subscriber verdict and, where the index has it, their concept; a post
     the index does not have is matched to the board's items (board_items) by its utm_content."""
     end = judged + dt.timedelta(days=6)
-    week = [p for p in posts if judged <= ny_time(p['sent_at']).date() <= end]
-    results = subscriber_verdicts(week, now, block, config)
+    # A native post or another week's post can reuse a key. Neither gets a verdict here.
+    week, others = [], list(native)
+    for post in posts:
+        if judged <= ny_time(post['sent_at']).date() <= end:
+            week.append(post)
+        else:
+            others.append(post)
+    results = subscriber_verdicts(week, now, block, config, reserved_keys(others))
     by_draft = {e['buffer_draft_id']: e for e in entries or []}
     rows = []
     for post in week:
@@ -129,7 +135,7 @@ def build(posts_read, directive, entries, now, root=ROOT, board=None):
     judged, plan_week = weeks(now)
     board_read = 'read' if isinstance(board, dict) else board if isinstance(board, str) else 'absent'
     rows = verdict_rows(posts_read.get('posts') or [], web_analytics_block(directive), load_config(root), entries,
-                        judged, now, board_items(board))
+                        judged, now, board_items(board), posts_read.get('native') or [])
     channels = mix.load(root)['channels']
     mixed = [r for r in rows if r['concept_id'] is not None and r['channel'] in channels]
     return {'schema': mix.VERDICTS_SCHEMA, 'basis': 'subscribers', 'for_week_of': plan_week.isoformat(),
