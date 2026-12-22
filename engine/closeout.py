@@ -10,6 +10,8 @@ now-notes/YYYY-MM-DD-<slug>.md, in the format of ai-harness's closeout hook:
     Next: <the single next action>
     Drop: <optional, repeatable: the start of one item under "What is next and what is waiting on Krish" that is
           stale or done, as NOW.md says it, after its "- ">
+    Retire: <optional, repeatable: the start of one paragraph or bullet under "Where it is right now" that is no
+          longer true>
     North Star check (YYYY-MM-DD): holds.        (or "...: recalibration proposed. <why>")
 
 When the note reaches main, the fold job in .github/workflows/check.yml runs `growth.py closeout fold`,
@@ -23,6 +25,9 @@ which writes each note into NOW.md and deletes it:
 - each Drop removes the one item there that starts with its words (whitespace aside); a Drop that matches no item,
   or more than one, is a problem, so a stale line is dropped only by name (audit 2026-11-14: a waiting list of
   lines "not re-checked" since October had no way out but an edit of NOW.md, which pull requests never make);
+- each Retire moves the one paragraph or bullet it names from "Where it is right now" to docs/history/LOG.md,
+  verbatim, by the same rule (21 December 2026: a paragraph calling a measured week unmeasured could only be
+  answered by a correction beside it). The north-star-state line is never one it can name;
 - `as_of`, the heading's date and `head` move forward, never back.
 
 NOW.md then stays under its byte cap (tests/test_studio.py): the oldest "What changed recently" items, and
@@ -52,6 +57,8 @@ WAITING = 'What is next and what is waiting on Krish'
 NOTE_NAME = re.compile(r'^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$')
 LABELS = ('Status', 'Changed', 'Next')
 DROP = 'Drop'
+RETIRE = 'Retire'
+STATE_MARK = '<!-- north-star-state'
 NOTE_CHECK = re.compile(r'^North Star check \((\d{4}-\d{2}-\d{2})\): (holds\.|recalibration proposed\.\s+\S.*)$')
 # Any earlier check line in NOW.md, whatever it went on to say.
 NOW_CHECK = re.compile(r'^- (North Star|Earlier) check \(')
@@ -67,7 +74,7 @@ def parse_note(name, text):
     path = NOTES + '/' + name
     found = NOTE_NAME.match(name)
     note = {'path': path, 'date': found.group(1) if found else None, 'status': None, 'changed': None,
-            'next': None, 'check': None, 'drop': [], 'problems': []}
+            'next': None, 'check': None, 'drop': [], 'retire': [], 'problems': []}
     if not found:
         note['problems'].append(path + ' is not named ' + NOTES + '/YYYY-MM-DD-<slug>.md (lowercase letters, '
                                 'digits and hyphens)')
@@ -80,29 +87,30 @@ def parse_note(name, text):
             continue
         label = next((l for l in LABELS if line.startswith(l + ':')), None)
         check = NOTE_CHECK.match(line)
-        if line.startswith(DROP + ':'):
-            field = 'drop'
-            note['drop'].append(line[len(DROP) + 1:].strip())
+        named = next((l for l in (DROP, RETIRE) if line.startswith(l + ':')), None)
+        if named:
+            field = named.lower()
+            note[field].append(line[len(named) + 1:].strip())
         elif label:
             field = label.lower()
             note[field] = line[len(label) + 1:].strip()
         elif check:
             field = None
             note['check'] = line
-        elif field == 'drop':
-            note['drop'][-1] = (note['drop'][-1] + ' ' + line).strip()
+        elif field in ('drop', 'retire'):
+            note[field][-1] = (note[field][-1] + ' ' + line).strip()
         elif field:
             note[field] = (note[field] + ' ' + line).strip()
         else:
             note['problems'].append(path + ' has a line the fold cannot place: "' + line[:60] + '". Use only '
-                                    'Status:, Changed:, Next:, Drop: and the North Star check line')
+                                    'Status:, Changed:, Next:, Drop:, Retire: and the North Star check line')
     if not note['status'] or len(note['status']) < 20:
         note['problems'].append(path + ' needs "Status: <what is true now that this work changed>" (a sentence)')
     if not note['next'] or len(note['next']) < 5:
         note['problems'].append(path + ' needs "Next: <the single next action>"')
-    for words in note['drop']:
-        if len(words) < 20:
-            note['problems'].append(path + ' has a Drop shorter than 20 characters; name the item by its start')
+    for label in (DROP, RETIRE):
+        if any(len(words) < 20 for words in note[label.lower()]):
+            note['problems'].append(path + ' has a ' + label + ' shorter than 20 characters; name the item by its start')
     if not note['check']:
         note['problems'].append(path + ' needs one line "North Star check (' + str(note['date']) + '): holds." or '
                                 '"...: recalibration proposed. <why>"')
@@ -170,23 +178,53 @@ def _items(lines, span):
     return out
 
 
-def fold_note(lines, note):
-    """Write one parsed note into NOW.md's lines in place. Returns a problem string or None."""
+def _blocks(lines, span):
+    """A section's bullets and its paragraphs, each (start, end), never the one holding the north-star-state line."""
+    out, i = _items(lines, span), span[0] + 1
+    inside = {n for s, e in out for n in range(s, e)}
+    while i < span[1]:
+        j = i
+        while j < span[1] and lines[j].strip() and j not in inside:
+            j += 1
+        if j > i:
+            out.append((i, j))
+        i = max(j, i + 1)
+    return [(s, e) for s, e in out if not any(STATE_MARK in l for l in lines[s:e])]
+
+
+def _named(lines, name, blocks, words):
+    """The blocks whose text starts with these words, whitespace and a leading '- ' aside."""
+    want = ' '.join(words.split())
+    return [(s, e) for s, e in blocks(lines, _section(lines, name))
+            if re.sub(r'^- ', '', ' '.join(' '.join(lines[s:e]).split())).startswith(want)]
+
+
+def fold_note(lines, note, retired=None):
+    """Write one parsed note into NOW.md's lines in place. Returns a problem string or None. What a Retire takes out is
+    added to `retired`, verbatim, for the history log."""
     where, waiting = _section(lines, WHERE), _section(lines, WAITING)
     recent = _section(lines, RECENT)
     if not where or not waiting or (note['changed'] and not recent):
         return (NOW + ' is missing a section ' + note['path'] + ' needs ("' + WHERE + '", "' + WAITING + '"'
                 + (', "' + RECENT + '"' if note['changed'] else '') + ')')
-    # Each Drop removes the one waiting item it names, before anything else changes there.
+    # Each Drop and Retire names one item. A miss leaves NOW.md as it was, so all are found before any is taken.
+    for label, name, blocks in ((DROP, WAITING, _items), (RETIRE, WHERE, _blocks)):
+        for words in note.get(label.lower()) or []:
+            hits = _named(lines, name, blocks, words)
+            if len(hits) != 1:
+                return (note['path'] + ': ' + label + ' "' + words[:60] + '" matches ' + str(len(hits))
+                        + ' items under "' + name + '", not one')
     for words in note.get('drop') or []:
-        want = ' '.join(words.split())
-        hits = [(s, e) for s, e in _items(lines, waiting)
-                if ' '.join(' '.join(lines[s:e]).split())[2:].startswith(want)]
-        if len(hits) != 1:
-            return (note['path'] + ': Drop "' + words[:60] + '" matches ' + str(len(hits)) + ' items under "' + WAITING
-                    + '", not one')
-        del lines[hits[0][0]:hits[0][1]]
-        waiting = _section(lines, WAITING)
+        for start, end in _named(lines, WAITING, _items, words):
+            del lines[start:end]
+    for words in note.get('retire') or []:
+        for start, end in _named(lines, WHERE, _blocks, words):
+            if retired is not None:
+                retired.append(lines[start:end])
+            del lines[start:end]
+            if start < len(lines) and not lines[start].strip() and not lines[start - 1].strip():
+                del lines[start]  # one blank line where there were two
+    waiting = _section(lines, WAITING)
     # What is next: the note's check replaces every old one; its Next replaces every top-level "- Next" item.
     for start, end in reversed(_items(lines, waiting)):
         if NOW_CHECK.match(lines[start]) or re.match(r'^- Next\b', lines[start]):
@@ -250,7 +288,7 @@ def trim(lines, cap=NOW_CAP, eol='\n'):
 
 def log_entry(moved, day, eol='\n'):
     """The block docs/history/LOG.md gains: the moved lines, verbatim."""
-    out = ['## ' + day, '', 'Moved verbatim from `NOW.md` (closeout fold, to keep NOW.md under its byte cap).', '']
+    out = ['## ' + day, '', 'Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).', '']
     for name in (RECENT, WHERE):
         if moved.get(name):
             out += ['From "' + name + '":', ''] + moved[name] + ['']
@@ -279,11 +317,12 @@ def fold(root=ROOT, head=None, day=None, write=True):
     text = _read(now_path)
     eol = '\r\n' if '\r\n' in text else '\n'
     lines = text.split(eol)
+    retired = []
     for note in sorted(notes, key=lambda n: n['path']):
         if note['problems']:
             result['problems'] += note['problems']
             continue
-        problem = fold_note(lines, note)
+        problem = fold_note(lines, note, retired)
         if problem:
             result['problems'].append(problem)
             continue
@@ -293,6 +332,8 @@ def fold(root=ROOT, head=None, day=None, write=True):
     if head and re.match(r'^[0-9a-f]{7,40}$', head):
         lines = [('head: ' + head[:7]) if re.match(r'^head:\s*\S+\s*$', l) else l for l in lines]
     moved = trim(lines, NOW_CAP, eol)
+    if retired:
+        moved[WHERE] = [eol.join(block) for block in retired] + moved.get(WHERE, [])
     text = eol.join(lines)
     result['moved'], result['size'] = moved, len(text.encode('utf-8'))
     if result['size'] > NOW_CAP:

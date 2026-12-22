@@ -119,7 +119,7 @@ Substack has no profile link target: its subscribe button is the publication's o
 
 The plan Krish approved on 8 Dec 2026 points each social bio at one page, makeyourmindup.ai/q: the week's Brain Food
 question over its three stories, each with Save, and the sign-up. An arrival there is counted as `q_open` by the
-channel's `from`, and a sign-up as `signup` with `src=q` (makeyourmindup `apps/cover/lib/utm.ts`). The links are
+channel's `from`, and a sign-up as `signup` with `src=q` (makeyourmindup `apps/cover/lib/tally.ts`). The links are
 content-engine `config/subscribe-links.json` `bio_route`, the one place they are written, and this job reads them
 from there.
 

@@ -6,10 +6,13 @@ spec. This is volume only: walls unchanged.
 
 The urgency is read from NOW.md's state line (engine/run/measure.py), checked
 against this week's ladder rung, and raised to Control Center's own reading
-when the directive carries one (protocol 1.4.0 `north_star.intensity`). A week
-nobody has measured is U4, as the harness contract says. The bounds live in
+when the directive carries one (protocol 1.4.0 `north_star.intensity`). Control
+Center counts whole weeks only, so the reading it writes is the week before:
+that one is read against its own rung until it is a week old. A week nobody has
+measured is U4, as the harness contract says. The bounds live in
 intensity.json; nothing here touches a wall, spend, approval or Krish's time.
 """
+import datetime as dt
 from pathlib import Path
 import re
 from urllib.parse import parse_qs, urlsplit
@@ -76,8 +79,36 @@ def _directive_urgency(directive):
     return level if isinstance(level, int) and not isinstance(level, bool) and 1 <= level <= 5 else None
 
 
+def _rung(week, metric):
+    """The ladder's number for a week; its last rung holds for every week after it."""
+    ladder = metric['ladder']
+    if isinstance(ladder, list) and ladder and week > ladder[-1][0]:
+        return ladder[-1][1]
+    return measure.week_target(week, metric)
+
+
+def _last_whole_week(held, week, today, metric):
+    """(week, its own target) when the held reading is the whole of the week just gone and at most a week old, or
+    None. Control Center writes that one: it counts a week only once it has ended (its Sunday is the reading's date),
+    so it never names the week in hand. A mid-week count of last week is not the whole of it and is not used."""
+    last = week - dt.timedelta(days=7)
+    if held.get('week_of') != last.isoformat():
+        return None
+    try:
+        as_of = measure.as_date(held['current_as_of'])
+        if as_of < last + dt.timedelta(days=6) or (today - as_of).days > measure.STALE_DAYS:
+            return None
+        return last, _rung(last, metric)
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
 def state(root=ROOT, now=None, directive=None):
-    """This week's gap: {week_of, week_target, current, as_of, urgency, reason}. Never raises.
+    """The gap: {week_of, week_target, current, as_of, urgency, reason}. Never raises.
+
+    It is this week's, or the whole week just gone when that is the newest reading there is
+    (_last_whole_week): then week_of and week_target are that week's own, so a count is never set
+    against another week's rung.
 
     urgency is None only when there is no North Star target for this week (no
     ladder rung, a paused metric or an unreadable file): then nothing is raised."""
@@ -90,11 +121,7 @@ def state(root=ROOT, now=None, directive=None):
         if metric.get('status') == 'paused':
             out['reason'] = 'the North Star is paused'
             return out
-        ladder = metric['ladder']
-        if isinstance(ladder, list) and ladder and week > ladder[-1][0]:
-            target = ladder[-1][1]
-        else:
-            target = measure.week_target(week, metric)
+        target = _rung(week, metric)
     except (ValueError, KeyError, TypeError, OSError):
         out['reason'] = 'no North Star target for the week of ' + measure.human_date(week)
         return out
@@ -104,10 +131,16 @@ def state(root=ROOT, now=None, directive=None):
     except (ValueError, KeyError, TypeError, OSError):
         held = {}
     level, reason = 4, 'not measured this week'
-    if held.get('week_of') == week.isoformat() and held.get('current') is not None and held.get('current_as_of'):
+    last = _last_whole_week(held, week, today, metric)
+    if (last or held.get('week_of') == week.isoformat()) and held.get('current') is not None and held.get('current_as_of'):
         try:
+            if last:
+                target = last[1]
             found = measure.urgency(held['current'], target, held['current_as_of'], today, deadline=metric.get('deadline'))
             level, reason = found['urgency'], found['urgency_reason']
+            if last:
+                out.update(week_of=last[0].isoformat(), week_target=target)
+                reason = reason.replace("this week's target", "that week's target")
             out.update(current=held['current'], as_of=held['current_as_of'])
             if isinstance(held.get('urgency'), int) and held['urgency'] > level:
                 level, reason = held['urgency'], held.get('urgency_reason') or reason

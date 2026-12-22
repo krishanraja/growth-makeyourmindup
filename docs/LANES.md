@@ -167,6 +167,13 @@ make under the same walls as every other maker. They started in a
 shadow week beside the PC automations, the heartbeat and every L0 job, and no
 end to it is recorded.
 
+### Next week's mix plan (21 December 2026)
+
+`jobs/mix.md` is the written step that builds next week's mix plan and sends it through the handoff, so Krish has a
+mix to approve. A publication session runs it on request, by Sunday; it is in `lanes.json` with `source`
+`engine-session` and `status` `on-request`, because there are no Claude schedules here. When a week has no plan the
+maker says so and names this job (`docs/MAKER.md`, "With no plan at all").
+
 ### The weekly edition's Substack step (25 November 2026)
 
 `jobs/edition.md` is a Codex job on the worker (Ruling, Krish, 2026-11-25:

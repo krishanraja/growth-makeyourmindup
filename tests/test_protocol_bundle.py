@@ -8,7 +8,10 @@ editing it; capabilities serve protocol_bundle so a run can say whether the copy
 import hashlib
 import json
 import pathlib
+import tempfile
 import unittest
+
+from engine.control_center import ProtocolError, protocol_copy_line
 
 DIR = pathlib.Path(__file__).resolve().parent.parent / "docs" / "control-center"
 
@@ -32,6 +35,30 @@ class ProtocolBundleTest(unittest.TestCase):
         self.assertEqual(bundle_hash(bundle["version"], bundle["files"]), bundle["bundle_sha256"])
         header = (DIR / "ENGINE-PROTOCOL.md").read_text(encoding="utf-8").splitlines()[0]
         self.assertIn("version %s" % bundle["version"], header)
+
+    def test_each_run_says_whether_the_copy_is_the_one_control_center_serves(self):
+        # Until 21 December 2026 the copy sat at 1.38.0 while 1.60.0 was served, and no run said so.
+        bundle = json.loads((DIR / "bundle.json").read_text(encoding="utf-8"))
+
+        class Client:
+            def __init__(self, served):
+                self.served = served
+
+            def capabilities(self):
+                if isinstance(self.served, Exception):
+                    raise self.served
+                return self.served
+
+        def line(served, root=None):
+            return protocol_copy_line(Client(served), root)
+        current = {"version": bundle["version"], "bundle_sha256": bundle["bundle_sha256"]}
+        self.assertEqual(line({"protocol_bundle": current}), "protocol_copy: current")
+        self.assertEqual(line({"protocol_bundle": {"version": "1.99.0", "bundle_sha256": "0" * 64}}),
+                         "protocol_copy: behind 1.99.0")
+        for served in ({}, {"protocol_bundle": None}, ProtocolError("unreachable")):
+            self.assertEqual(line(served), "protocol_copy: unknown")
+        with tempfile.TemporaryDirectory() as empty:
+            self.assertEqual(line({"protocol_bundle": current}, empty), "protocol_copy: unknown")
 
 
 if __name__ == "__main__":

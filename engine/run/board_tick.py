@@ -28,6 +28,7 @@ carries counts and codes only: this repository is public.
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -154,6 +155,13 @@ class Board:
         Krish, 2026-11-12: "Judge them; count passes."). engine/run/judges.py says what each carries."""
         return self._request('POST', '/api/board/' + monday + '/judge', body)
 
+    def week_schedule(self, monday):
+        """His Schedule the week on content-engine's board, or None while there is no press to read (board_week_schedule).
+        The board's view carries the card, and content-engine opens that view to his login and the operator only today, so
+        with Growth's key this raises BoardError until content-engine serves it. autorelease calls it only while
+        WEEK_SCHEDULE_LIVE is on."""
+        return board_week_schedule(self._request('GET', '/api/board/' + monday + '/view'), monday)
+
     def posts(self, monday, posts):
         """This engine's own record of each of the week's off-day posts (POST .../offday-posts): made, scheduled with
         its time, live with its link. Never a post it did not post."""
@@ -179,6 +187,47 @@ def board_mix(listed):
                 for key, kinds in days.items()) or not isinstance(mix.get('at'), (str, type(None))):
         raise BoardError('board_mix_malformed')
     return {'approved': mix['approved'], 'days': days, 'mix_sha256': mix['mix_sha256'], 'at': mix.get('at')}
+
+
+# content-engine's week schedule (its contract 1.40.0, apps/control-plane/api/board/_weekSchedule.ts): the set his one
+# press signs. payload_sha256 is the sha256 of {schema, week, lines} as canonical JSON (its stableJson): keys sorted, no
+# spaces, text as it is. tests/fixtures/content-engine-week-schedule.json is that code's own output.
+WEEK_SCHEDULE_SCHEMA = 'content-engine-week-schedule/1'
+
+
+def week_schedule_sha256(week, lines):
+    text = json.dumps({'schema': WEEK_SCHEDULE_SCHEMA, 'week': week, 'lines': lines}, sort_keys=True,
+                      separators=(',', ':'), ensure_ascii=False)
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def board_week_schedule(view, monday):
+    """His press on the board's week schedule as {schema, week_of, decision, decided_at, payload_sha256, lines}, or None
+    when the card is off or he has not pressed. Pure.
+
+    A yes counts only while it binds the set as it stands: state signed, approved_sha256 the card's payload_sha256, and
+    that sha256 the one its own lines give here. A set changed since he signed it, and Not this week, come back as that
+    decision, so nothing of an earlier yes acts. Anything else is BoardError, never guessed."""
+    model = view.get('model') if isinstance(view, dict) else None
+    if not isinstance(model, dict):
+        raise BoardError('board_week_schedule_malformed')
+    card = model.get('week_schedule')
+    if card is None:
+        return None
+    if not isinstance(card, dict) or card.get('week') != monday or not isinstance(card.get('lines'), list) \
+            or not isinstance(card.get('payload_sha256'), str) or not HEX64.match(card['payload_sha256']) \
+            or not all(isinstance(line, dict) for line in card['lines']):
+        raise BoardError('board_week_schedule_malformed')
+    press = {'schema': WEEK_SCHEDULE_SCHEMA, 'week_of': monday, 'payload_sha256': card['payload_sha256'],
+             'lines': card['lines'], 'decided_at': card.get('approved_at')}
+    if card.get('state') in ('changed', 'declined'):
+        return dict(press, decision=card['state'])
+    if card.get('state') != 'signed':
+        return None
+    if card.get('approved_sha256') != card['payload_sha256'] \
+            or week_schedule_sha256(monday, card['lines']) != card['payload_sha256']:
+        raise BoardError('board_week_schedule_digest_mismatch')
+    return dict(press, decision='approved')
 
 
 OFF_OPTION = re.compile(r'^off-(mon|tue|wed|thu|fri|sat|sun)-([A-Za-z0-9][A-Za-z0-9_.:-]{0,59})$')

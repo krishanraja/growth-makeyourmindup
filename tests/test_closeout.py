@@ -130,6 +130,26 @@ class FoldTests(unittest.TestCase):
         short = closeout.parse_note('2026-11-13-y.md', note(day='2026-11-13') + 'Drop: Waiting\n')
         self.assertTrue(any('shorter than 20' in p for p in short['problems']))
 
+    def test_a_retire_moves_the_paragraph_or_bullet_it_names_to_the_log_and_a_miss_changes_nothing(self):
+        # 21 Dec 2026: a paragraph calling a measured week unmeasured could only be answered by a correction beside it.
+        self.repo.note('2026-11-12-retire.md', note() + 'Retire: One paragraph of prose\n  about the engine.\n'
+                       'Retire: An older status. (2026-11-05)\n')
+        result = closeout.fold(self.repo.root, head='abcdef1234', day='2026-11-12')
+        self.assertEqual(result['problems'], [])
+        self.assertEqual(self.repo.section(closeout.WHERE), [
+            STATE, '- The fold writes each closeout note into NOW.md on main. (2026-11-12)'])
+        self.assertNotIn('\n\n\n', self.repo.now())
+        log = (self.repo.root / 'docs' / 'history' / 'LOG.md').read_text(encoding='utf-8')
+        self.assertIn('One paragraph of prose about the engine.\n- An older status. (2026-11-05)\n', log)
+        before = self.repo.now()
+        for words in ('North Star number: U4, not measured.', '<!-- north-star-state {"week_of"', 'No such paragraph is here.'):
+            # The state line is never one it can name; Control Center and the measure job write it.
+            self.repo.note('2026-11-13-miss.md', note(day='2026-11-13') + 'Drop: Waiting on Krish: a ruling he has not given.\n'
+                           'Retire: ' + words + '\n')
+            result = closeout.fold(self.repo.root, head='abcdef1234', day='2026-11-13')
+            self.assertIn('matches 0 items', result['problems'][0], words)
+            self.assertEqual(self.repo.now(), before)
+
     def test_notes_fold_oldest_first_and_dates_never_go_back(self):
         self.repo.note('2026-11-10-first.md', note(status='The first status is long enough.', nxt='First next.',
                                                    day='2026-11-10'))

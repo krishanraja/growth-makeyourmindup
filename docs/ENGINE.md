@@ -204,8 +204,10 @@ week spec. This is volume only: walls unchanged.
 
 `engine/intensity.py` reads this week's gap from NOW.md's state line and the
 ladder in docs/NORTH_STAR.md, and takes Control Center's urgency instead
-when the directive's `north_star.intensity` is higher. A week nobody has
-measured is U4; a week with no ladder rung raises nothing. Every report,
+when the directive's `north_star.intensity` is higher. Control Center counts
+a week only once it has ended, so the reading it writes is the week before's:
+that one is set against its own week's target, and named, until it is a week
+old. A week nobody has measured is U4; a week with no ladder rung raises nothing. Every report,
 from the runner and from each workspace job, leads with the gap line
 "X of Y, U-n, short by Z" (an unmeasured week reads "not measured of Y, U4,
 short by unknown", never zero). At U3 and above the caps rise to the bounds
@@ -562,7 +564,11 @@ it: every part of a week's mix plan (as that week's `mixplan` version records
 name them) and the week's mix ask, once the week has ended in New York (it
 reads back the eight ended weeks before this one, from 2 November); the
 standing plan once its last week has ended; an experiment's ask once the
-`end` day experiments.json gives it has passed. It never deletes a row, never
+`end` day experiments.json gives it has passed, or once its fortnight is over;
+a recovery play once a newer one has replaced it or it is 7 days old. Only one
+experiment is asked at a time, the best still undecided, and each ask expires
+after its fortnight (since 21 December 2026: before that most asks had no
+expiry, so an old one held every later one behind it). It never deletes a row, never
 answers for him, and never touches one he decided (Control Center leaves those
 as they are) or one still live. What it took back is carried in a "Taken back
 by this engine: its week or window is over" hold and read back like the
@@ -659,7 +665,7 @@ directive and carry none, so for the hours between one of those and the
 next runner or measure report Control Center shows no priorities or
 obsessions and takes the next steps from NOW.md's "What is next":
 
-- `priorities`: the North Star gap ("X of Y this week, U-n, short by Z"),
+- `priorities`: the North Star gap ("X of Y in the week of D, U-n, short by Z"),
   then the levers `intensity.json` sets at this urgency (the subscribe
   route, the daily outreach drafts, the volume bounds), then zero paid
   boosts.

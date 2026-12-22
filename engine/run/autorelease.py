@@ -1629,7 +1629,14 @@ def parse_week_schedule(press):
     The set is the exact text he pressed: its sha256 must be the press's payload_sha256, it must be schema
     growth-week-schedule/1 for a Monday, and every line is a go-live line (LINE_KEYS) plus its kind, post or
     question, each recomputing to its own payload_sha256 (line_digest), so a line rebuilt from anything else is
-    refused before Buffer is read."""
+    refused before Buffer is read.
+
+    content-engine's own set (content-engine-week-schedule/1, read by board_tick.board_week_schedule) names each post by
+    its caption's and files' sha256 and carries no Buffer draft, so no line of it can be tied to the draft that would
+    act: it is refused as what it is, week_schedule_names_no_drafts, never as an unreadable set."""
+    from engine.run import board_tick
+    if press.get('schema') == board_tick.WEEK_SCHEDULE_SCHEMA:
+        raise ValueError('week_schedule_names_no_drafts')
     text, sha = press.get('exact_payload'), press.get('payload_sha256')
     if not isinstance(text, str) or not isinstance(sha, str) or not HEX64.match(sha):
         raise ValueError('week_schedule_unreadable')
@@ -1666,13 +1673,13 @@ def parse_week_schedule(press):
 
 def week_schedule_presses(decisions, board, mondays):
     """({Monday: [press, ...]}, codes): every week_schedule press for these weeks, oldest first, from Control Center's
-    decisions and, where the board serves it, the board's own press (board.week_schedule(monday)). Reads only."""
+    decisions and, while the lane is on, content-engine's own press (board_tick.Board.week_schedule). Reads only."""
     from engine.run import board_tick
     found, codes = {m: [] for m in mondays}, []
     for d in decisions or []:
         if isinstance(d, dict) and d.get('stage') == WEEK_SCHEDULE_STAGE and d.get('week_of') in found:
             found[d['week_of']].append(d)
-    reader = getattr(board, 'week_schedule', None) if board is not None else None
+    reader = getattr(board, 'week_schedule', None) if board is not None and week_schedule_live() else None
     for monday in mondays:
         if reader is None:
             continue
@@ -1720,13 +1727,16 @@ def week_schedule_lane(run, decisions, now, summary, board=None, root=None, sent
             out['weeks'][monday] = 'off'
             continue
         latest = rows[-1]
-        if any(_decided_at(d) is None for d in rows):
+        # A no on the board carries no time (Not this week, or a set changed since he signed it): it stops the week
+        # whatever else is there. Only an undated yes cannot be placed.
+        stopped = any(_decided_at(d) is None and d.get('decision') != 'approved' for d in rows)
+        if not stopped and any(_decided_at(d) is None for d in rows):
             out['weeks'][monday] = 'undated_decision'
             run.hold('week_schedule_undated', loud=True)
             continue
-        if latest.get('decision') != 'approved':
+        if stopped or latest.get('decision') != 'approved':
             out['weeks'][monday] = 'not_approved'
-            for earlier in rows[:-1]:
+            for earlier in rows:
                 if earlier.get('decision') != 'approved':
                     continue
                 try:

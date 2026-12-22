@@ -886,22 +886,54 @@ class MakerTests(unittest.TestCase):
     def ask_posts(self):
         return [c for c in self.cc.calls if c['method'] == 'POST' and (c['key'] or '').startswith('makeyourmindup:mixask:')]
 
-    def test_with_no_mix_reported_nothing_is_drafted_and_one_ask_is_raised(self):
+    def past_plan(self):
+        """Last week's plan was reported, so a week without one is the first in a row."""
+        past = mix.plan(inventory_of(0), '2026-11-02', IDEAS,
+                        {NEWS: {'claim': CLAIM, 'mock_sha256': [sha(d) for d in DRIVE.values()]}}, urgency=4)
+        self.assertEqual(self.handoff(dispatch_of(past), now='2026-11-02T12:00:00Z')[1], 0)
+        self.cc.calls = []
+
+    NOTICE = 'makeyourmindup:mixplan-missing:2026-W46'
+
+    def test_with_no_plan_built_he_is_asked_nothing_and_the_notice_names_the_session_s_step(self):
+        self.past_plan()
         summary, code = self.make()  # Monday 23:30 in New York: Tuesday, with no plan reported for the week
         self.assertEqual((code, summary['loud'], summary['holds'], summary['error']), (0, [], {}, None), summary)
+        self.assertEqual(summary['standing']['2026-W46'], {'why': 'mix_plan_not_reported', 'notice': 'told'}, summary)
+        self.assertEqual((self.creates(), summary['mutations'], self.words.calls, self.asks()), ([], 0, [], []))
+        report = self.cc.reports[self.NOTICE]
+        self.assertEqual((report['status'], report['proposals']), ('held', []), 'there is nothing for him to press')
+        self.assertIn('growth.py mix plan --week-of 2026-11-09', report['holds'][0]['detail'])
+        self.assertIn('Krish has nothing to press', report['holds'][0]['detail'])
+        self.assertIn('- 2026-W46: nothing drafted, no mix plan was built or sent (mix_plan_not_reported). The notice: told.',
+                      maker.step_summary(summary))
+        summary, code = self.make(now='2026-11-11T12:00:00Z')
+        self.assertEqual((code, summary['standing']['2026-W46']['notice']), (0, 'already_told'), summary)
+
+    def test_a_second_week_with_no_plan_fails_that_week_s_first_run_only(self):
+        summary, code = self.make()  # no plan for W46, and none was ever reported for W45
+        self.assertEqual((code, summary['loud'], summary['holds']),
+                         (1, ['no_mix_plan_two_weeks_running'], {'no_mix_plan_two_weeks_running': 1}), summary)
+        summary, code = self.make(now='2026-11-11T12:00:00Z')
+        self.assertEqual((code, summary['loud'], summary['standing']['2026-W46']['notice']), (0, [], 'already_told'))
+
+    def test_with_a_mix_he_has_not_approved_nothing_is_drafted_and_one_ask_is_raised(self):
+        self.propose()
+        summary, code = self.make()
+        self.assertEqual((code, summary['loud'], summary['holds'], summary['error']), (0, [], {}, None), summary)
         self.assertEqual(summary['drafted_from'], {'2026-W46': 'no_approved_mix'})
-        self.assertEqual(summary['standing']['2026-W46'], {'why': 'mix_plan_not_reported', 'ask': 'raised'}, summary)
+        self.assertEqual(summary['standing']['2026-W46'], {'why': 'mix_not_approved', 'ask': 'raised'}, summary)
         # Nothing in Buffer, nothing handed off, nothing written by a model, no standing drafts.
         self.assertEqual((self.creates(), summary['mutations'], self.words.calls), ([], 0, []))
         self.assertFalse([k for k in self.cc.reports if ':review:' in k or ':derived:' in k or ':standing:' in k])
         self.assertEqual([k for k, _ in self.asks()], ['makeyourmindup:mixask:2026-W46'])
         lines = maker.step_summary(summary)
-        self.assertIn('- 2026-W46: nothing drafted, no approved weekly mix (mix_plan_not_reported). The ask: raised.',
+        self.assertIn('- 2026-W46: nothing drafted, no approved weekly mix (mix_not_approved). The ask: raised.',
                       lines)
 
     def test_a_dry_run_with_no_mix_raises_nothing(self):
         summary, code = self.make(deliver=False)
-        self.assertEqual((code, summary['standing']['2026-W46']['ask']), (0, 'would_raise'), summary)
+        self.assertEqual((code, summary['standing']['2026-W46']['notice']), (0, 'would_tell'), summary)
         self.assertEqual([c for c in self.cc.calls if c['method'] == 'POST' and c['path'].endswith('/reports')], [])
         self.assertEqual((self.cc.reports, self.creates()), ({}, []))
 
@@ -925,6 +957,7 @@ class MakerTests(unittest.TestCase):
     def test_the_week_raises_one_ask_and_every_other_run_that_week_is_silent(self):
         runs = ['2026-11-09T12:00:00Z', '2026-11-09T18:00:00Z', '2026-11-10T12:00:00Z', '2026-11-11T12:00:00Z',
                 '2026-11-12T12:00:00Z', '2026-11-13T12:00:00Z', '2026-11-14T12:00:00Z']  # seven runs, all in W46
+        self.propose()
         asks = []
         for now in runs:
             summary, code = self.make(now=now)
@@ -932,13 +965,15 @@ class MakerTests(unittest.TestCase):
             asks.append(summary['standing']['2026-W46']['ask'])
         self.assertEqual(asks, ['raised'] + ['already_raised'] * 6)
         self.assertEqual(len(self.ask_posts()), 1, 'the second to the seventh run raise nothing')
-        summary, code = self.make(now='2026-11-16T12:00:00Z')
-        self.assertEqual((code, summary['standing']['2026-W47']['ask']), (0, 'raised'), summary)
-        summary, code = self.make(now='2026-11-17T12:00:00Z')
-        self.assertEqual((code, summary['standing']['2026-W47']['ask']), (0, 'already_raised'), summary)
-        self.assertEqual([k for k, _ in self.asks()], ['makeyourmindup:mixask:2026-W46', 'makeyourmindup:mixask:2026-W47'])
+        self.assertEqual([k for k, _ in self.asks()], ['makeyourmindup:mixask:2026-W46'])
+        # The next week has no plan at all: told once, and the week before had one, so no run fails.
+        for now, told in (('2026-11-16T12:00:00Z', 'told'), ('2026-11-17T12:00:00Z', 'already_told')):
+            summary, code = self.make(now=now)
+            self.assertEqual((code, summary['standing']['2026-W47']['notice']), (0, told), summary)
+        self.assertEqual(len(self.asks()), 1)
 
     def test_the_ask_says_nothing_goes_out_and_ends_with_the_week(self):
+        self.propose()
         self.make()
         (key, item), = self.asks()
         report = self.cc.reports[key]
@@ -951,17 +986,18 @@ class MakerTests(unittest.TestCase):
             self.assertIn(needle, item['exact_payload'])
         self.assertEqual(item['evidence'][0]['url'], 'https://controlcenter.krishraja.com/#/content?week=2026-11-09')
         self.assertEqual((report['status'], report['holds']),
-                         ('held', [{'reason': 'week_mix_not_approved', 'detail': '2026-W46: mix_plan_not_reported'}]))
+                         ('held', [{'reason': 'week_mix_not_approved', 'detail': '2026-W46: mix_not_approved'}]))
         self.assertNotIn('\u2014', item['exact_payload'])
         self.assertNotIn('standing plan', item['exact_payload'].lower())
 
     def test_once_his_mix_is_approved_the_next_run_makes_his_plan(self):
+        self.past_plan()
         summary, _ = self.make(now='2026-11-10T04:30:00Z')
         self.assertEqual(summary['drafted_from'], {'2026-W46': 'no_approved_mix'})
-        self.propose()  # reported, not yet approved on the board: still nothing, and no second ask
+        self.propose()  # reported, not yet approved on the board: still nothing, and now there is something to ask
         summary, code = self.make(now='2026-11-10T04:40:00Z')
         self.assertEqual((code, summary['standing']['2026-W46']), (0, {'why': 'mix_not_approved',
-                                                                      'ask': 'already_raised'}), summary)
+                                                                      'ask': 'raised'}), summary)
         self.board.press(self.plan)  # his yes on the week's mix
         summary, code = self.make(now='2026-11-10T04:50:00Z')
         self.assertEqual((code, summary['drafted_from'], summary['standing']), (0, {'2026-W46': 'his_mix'}, {}), summary)
@@ -971,10 +1007,12 @@ class MakerTests(unittest.TestCase):
     def test_the_ask_report_carries_the_engine_state_when_served(self):
         # Control Center shows the newest live report's priorities, obsessions and next steps on every place, so a
         # maker report without them blanked the engine's state there (the W46 ask, 12 November 2026).
+        self.propose()
+        proposed = dict(self.cc.reports)
         self.make()  # not served: the report goes as before, at 1.0.0 with no state
         plain = self.cc.reports['makeyourmindup:mixask:2026-W46']
         self.assertEqual((plain['schema_version'], 'priorities' in plain), ('1.0.0', False))
-        self.cc.reports, self.cc.calls = {}, []
+        self.cc.reports, self.cc.calls = proposed, []
         saved = (self.cc.versions, self.cc.capabilities, self.cc.directive_extra)
         self.addCleanup(lambda: setattr(self.cc, 'versions', saved[0]) or setattr(self.cc, 'capabilities', saved[1])
                         or setattr(self.cc, 'directive_extra', saved[2]))

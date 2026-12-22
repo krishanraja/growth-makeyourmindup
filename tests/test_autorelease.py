@@ -25,7 +25,7 @@ except ImportError:  # run as tests.test_autorelease
 from engine import buffer_channels, subscribe_gate
 from engine.control_center import ProtocolError
 from engine.buffer_channels import BUFFER_CHANNEL_ID
-from engine.run import autorelease, buffer_api, edition
+from engine.run import autorelease, board_tick, buffer_api, edition
 
 class ClaimStore:
     """Control Center's report store, as the week's line claims use it: post a report, read it back by run_id."""
@@ -183,6 +183,64 @@ class WeekScheduleTests(unittest.TestCase):
         run, summary = self.run_lane([press(week_set([self.week.ig()]))])
         self.assertEqual(summary['week_schedule'], {'live': False, 'presses': 1, 'weeks': {MONDAY: 'off'}})
         self.assertEqual((run.slots, run.holds, self.buf.calls), ({}, {}, []))
+
+    # content-engine's own press (its contract 1.40.0), on a card its own code printed
+
+    def card(self):
+        path = Path(__file__).resolve().parent / 'fixtures' / 'content-engine-week-schedule.json'
+        return json.loads(path.read_text(encoding='utf-8'))
+
+    def board(self, view):
+        class View(board_tick.Board):
+            asked = []
+
+            def _request(self, method, route, body=None):
+                self.asked.append(route)
+                return view if MONDAY in route else {'ok': True, 'model': {}}
+        View.asked = []
+        return View('synthetic-key')
+
+    def test_the_board_press_is_read_in_content_engines_shape_and_bound_to_its_own_digest(self):
+        view = self.card()
+        card = view['model']['week_schedule']
+        got = board_tick.board_week_schedule(view, MONDAY)
+        self.assertEqual((got['decision'], got['decided_at'], got['week_of'], got['schema']),
+                         ('approved', '2026-12-14T09:00:00Z', MONDAY, 'content-engine-week-schedule/1'))
+        self.assertEqual(got['payload_sha256'], board_tick.week_schedule_sha256(MONDAY, card['lines']))
+        self.assertEqual([line['kind'] for line in got['lines']], ['post', 'post', 'post', 'note'])
+        card['lines'][0]['caption_sha256'] = '5' * 64
+        with self.assertRaises(board_tick.BoardError) as caught:
+            board_tick.board_week_schedule(view, MONDAY)
+        self.assertEqual(caught.exception.code, 'board_week_schedule_digest_mismatch')
+        self.assertIsNone(board_tick.board_week_schedule({'model': {}}, MONDAY))  # its switch is off
+        for state in ('held', 'empty', 'waiting'):
+            card['state'] = state
+            self.assertIsNone(board_tick.board_week_schedule(view, MONDAY), state)
+
+    def test_a_board_press_is_named_for_what_it_lacks_and_schedules_nothing(self):
+        run = autorelease.Run(self.buf.client(), NOW, True, fetch)
+        run.cc, run.urgency, summary = self.claims, 1, {}
+        autorelease.week_schedule_lane(run, [], NOW, summary, board=self.board(self.card()), sent_at=self.sent_at)
+        self.assertEqual(summary['week_schedule']['weeks'], {MONDAY: 'week_schedule_names_no_drafts'})
+        self.assertEqual((run.holds, run.slots, self.buf.calls), ({'week_schedule_names_no_drafts': 1}, {'held': 1}, []))
+
+    def test_not_this_week_on_the_board_stops_an_earlier_yes(self):
+        for state in ('declined', 'changed'):
+            view = self.card()
+            view['model']['week_schedule'].update(state=state, approved_at=None)
+            run = autorelease.Run(self.buf.client(), NOW, True, fetch)
+            run.cc, run.urgency, summary = self.claims, 1, {}
+            autorelease.week_schedule_lane(run, [press(week_set([self.week.ig()]))], NOW, summary,
+                                           board=self.board(view), sent_at=self.sent_at)
+            self.assertEqual(summary['week_schedule']['weeks'], {MONDAY: 'not_approved'}, state)
+            self.assertNotIn('scheduled', run.slots)
+            self.assertNotIn('week_schedule_undated', run.holds)
+
+    def test_while_the_lane_is_off_the_board_is_never_asked(self):
+        with mock.patch.object(autorelease, 'WEEK_SCHEDULE_LIVE', False):
+            board = self.board(self.card())
+            found, codes = autorelease.week_schedule_presses([], board, [MONDAY])
+        self.assertEqual((found, codes, board.asked), ({MONDAY: []}, [], []))
 
     # A signed set releases exactly its lines
 

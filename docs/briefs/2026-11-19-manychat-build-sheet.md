@@ -55,9 +55,9 @@ The src rule: `dmb-` and the Reel's New York month and day (`dmf-` for a Faceboo
 trial, M3), at most 32 characters as the counter takes it. Never `home.makeyourmindup.ai/subscribe` and never an ad hoc
 UTM in a DM. Never one shared link across Reels: an older Reel's commenters never get a newer piece.
 
-**Not live yet.** Until `intensity.json` conversion `counted_route_live` is on, the verb prints the links with why they
-must not be used: makeyourmindup's `/go` exit does not yet carry `utm_content` through on its main. Nothing goes into a
-ManyChat message before then.
+**Not live yet.** Until `intensity.json` conversion `counted_route_live` is on, the verb prints the links and says
+not to use them yet. makeyourmindup's `/go` exit has carried `utm_content` through since 17 December 2026 (its #121), so
+what is left is Krish's switch. Nothing goes into a ManyChat message before then.
 
 The keyword-arm caption ends with the approved line "Want the three things to do about this tomorrow? Comment BRIEF and
 we'll send them to you." in place of the profile line. Bio-arm Reels keep the profile line (`specs/keywords.json`).

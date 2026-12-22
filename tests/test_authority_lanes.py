@@ -213,6 +213,15 @@ class LanesTests(unittest.TestCase):
         lanes['automations'] = [a for a in lanes['automations'] if a['name'] != entry['name']]
         self.assertIn('job file in no automation: jobs/edition.md', self.errors(lanes))
 
+    def test_the_weekly_mix_plan_has_a_written_job_a_session_runs_on_request(self):
+        # No job built or sent a plan from 29 October to 21 December 2026, so nothing was drafted. There are no Claude
+        # schedules here (Krish, 2026-10-29), so the step is on request, and the maker's notice names its file.
+        entry = next(a for a in self.lanes['automations'] if 'jobs/mix.md' in a['jobs'])
+        self.assertEqual((entry['source'], entry['status']), ('engine-session', 'on-request'))
+        text = (ROOT / 'jobs' / 'mix.md').read_text(encoding='utf-8')
+        for needle in ('growth.py mix plan --week-of', 'growth.py run handoff --event growth-mix-plan', 'repository_dispatch'):
+            self.assertIn(needle, text)
+
     def test_every_job_file_and_automation_is_named_exactly_once(self):
         (self.root / 'jobs' / 'brand-new.md').write_text('# synthetic\n', encoding='utf-8')
         self.assertIn('job file in no automation: jobs/brand-new.md', self.errors())

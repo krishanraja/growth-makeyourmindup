@@ -808,7 +808,8 @@ passed). He sees one of this engine's asks at a time, so the GitHub runner
 takes back, through the protocol's `withdrawn[]` with a one-line reason, each
 of its own undecided asks whose week or window is over: a past week's mix
 plan parts and mix ask, the standing plan after its last week, an experiment
-after its `end` day. It never deletes a row or answers for him, and nothing
+after its `end` day or its fortnight (one is asked at a time), and a recovery
+play once replaced or 7 days old. It never deletes a row or answers for him, and nothing
 new is asked about a week that has ended (`engine/stale_asks.py`;
 `docs/ENGINE.md`, "Nothing stale on his list").
 
@@ -975,6 +976,8 @@ starting its own line:
     Status: what is true now that this work changed
     Changed: optional, the why, for "What changed recently"
     Next: the single next action
+    Drop: optional, the start of one waiting item that is stale or done
+    Retire: optional, the start of one paragraph or bullet under "Where it is right now" that is no longer true
     North Star check (YYYY-MM-DD): holds.
 
 (or `North Star check (YYYY-MM-DD): recalibration proposed. <why>`). `python

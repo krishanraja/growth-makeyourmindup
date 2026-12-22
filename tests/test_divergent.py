@@ -114,6 +114,8 @@ class Recovery(unittest.TestCase):
         self.assertIn('wall paid', holds[0]['detail'])
         self.assertEqual(play['proposal_id'], 'makeyourmindup:divergent:2026-11-18')
         self.assertEqual((play['wall'], play['kind'], play['stage']), ('strategy', 'advice', 'plan'))
+        self.assertEqual(play['expires_at'], '2026-11-25T12:00:00Z', 'a play leaves his list after a week')
+        self.assertIn('divergence-engine was asked', play['why'])
         self.assertTrue(play['title'].endswith('Trade one reader question with one editor you name'))
         self.assertIn('First step: Pick one editor', play['exact_payload'])
         self.assertEqual(play['evidence'], [{'label': 'divergent-thinker spark 2, run ' + RUN, 'url': None}])
@@ -135,14 +137,14 @@ class Recovery(unittest.TestCase):
         play, lines, holds = divergent.recovery(served(sparks=bad, runId=RUN), {}, GAP, {}, NOW)
         self.assertIsNone(play)
         self.assertEqual(len(holds), 3)
-        self.assertTrue(any('No divergent-thinker spark cleared' in line for line in lines))
+        self.assertTrue(any('No divergence-engine spark cleared' in line for line in lines))
 
     def test_the_runner_report_carries_the_play_only_when_nothing_else_is_proposed(self):
         from engine.cc_loop import runner_report
         play = divergent.recovery(served(sparks=SPARKS, runId=RUN), {}, GAP, {}, NOW)
         root = Path(__file__).resolve().parents[1]
         checks = [{'name': 'self_test', 'ok': True, 'stdout': '', 'stderr': ''}]
-        with patch('engine.cc_loop.experiment_proposals', lambda r, n=None: []), \
+        with patch('engine.cc_loop.experiment_proposals', lambda r, n=None, s=None: []), \
                 patch('engine.cc_loop.standing_plan', lambda r: None), \
                 patch('engine.ai_answers.proposal_or_hold', lambda r: (None, None)):
             report, _ = runner_report(root, 'makeyourmindup:2026-11-18:runner', NOW, checks, 'synthetic', sent={},
@@ -150,15 +152,87 @@ class Recovery(unittest.TestCase):
         validate_report(report)
         self.assertEqual([p['proposal_id'] for p in report['proposals']], ['makeyourmindup:divergent:2026-11-18'])
         self.assertTrue(any('spark 3' in a['line'] for a in report['activity']))
-        self.assertTrue(any(h['reason'].startswith('A divergent-thinker spark') for h in report['holds']))
+        self.assertTrue(any(h['reason'].startswith('A divergence-engine spark') for h in report['holds']))
         other = divergent.proposal('makeyourmindup:experiment:x', 'Decide x', 'Synthetic', 'advice', 'strategy',
                                    'experiment_started', reference='x')
-        with patch('engine.cc_loop.experiment_proposals', lambda r, n=None: [other]), \
+        with patch('engine.cc_loop.experiment_proposals', lambda r, n=None, s=None: [other]), \
                 patch('engine.cc_loop.standing_plan', lambda r: None), \
                 patch('engine.ai_answers.proposal_or_hold', lambda r: (None, None)):
             report, _ = runner_report(root, 'makeyourmindup:2026-11-18:runner', NOW, checks, 'synthetic', sent={},
                                       gap=GAP, recovery=play, rev='abc1234')
         self.assertEqual([p['proposal_id'] for p in report['proposals']], ['makeyourmindup:experiment:x'])
+
+
+class EndedPlays(unittest.TestCase):
+    """Until 21 December 2026 a play had no expiry and was forgotten after a day, so 17 piled up on his list."""
+
+    class Reports:
+        def __init__(self, days, fail=None):
+            self.days, self.fail, self.reads = set(days), fail, []
+
+        def read_report(self, run_id):
+            self.reads.append(run_id)
+            if self.fail:
+                raise ProtocolError(self.fail, 500)
+            day = run_id.split(':')[1]
+            if day not in self.days:
+                raise ProtocolError('not_found', 404)
+            return {'report': {'mode': 'live', 'proposals': [{'proposal_id': divergent.PROPOSAL_PREFIX + day}]}}
+
+    PILE = ['2026-12-15', '2026-12-17', '2026-12-19', '2026-12-21']
+
+    def ids(self, found):
+        return [pid[len(divergent.PROPOSAL_PREFIX):] for pid, _ in found]
+
+    def test_the_pile_is_taken_back_but_the_newest(self):
+        newest = {divergent.PROPOSAL_PREFIX + '2026-12-21': 'pending'}
+        found, error = divergent.ended_plays(self.Reports(self.PILE), '2026-12-22T05:10:00Z', newest)
+        self.assertIsNone(error)
+        self.assertEqual(self.ids(found), self.PILE[:-1])
+        self.assertIn('newer recovery play', found[0][1])
+
+    def test_the_newest_goes_after_a_week_and_a_failed_read_takes_nothing_back(self):
+        newest = {divergent.PROPOSAL_PREFIX + '2026-12-21': 'pending'}
+        self.assertEqual(self.ids(divergent.ended_plays(self.Reports([]), '2026-12-27T12:00:00Z', newest)[0]), [])
+        self.assertEqual(self.ids(divergent.ended_plays(self.Reports([]), '2026-12-28T12:00:00Z', newest)[0]),
+                         ['2026-12-21'])
+        self.assertEqual(divergent.ended_plays(self.Reports([], 'server_error'), '2026-12-22T12:00:00Z', newest),
+                         ([], 'recovery_plays_server_error'))
+
+    def test_the_look_back_ends_and_reads_nothing_it_already_took_back(self):
+        taken = {divergent.PROPOSAL_PREFIX + day: 'withdrawn' for day in self.PILE}
+        reports = self.Reports(self.PILE)
+        divergent.ended_plays(reports, '2026-12-29T12:00:00Z', taken)
+        self.assertFalse([r for r in reports.reads if r.split(':')[1] in self.PILE])
+        late = self.Reports(self.PILE)
+        self.assertEqual(divergent.ended_plays(late, '2027-03-01T12:00:00Z', {}), ([], None))
+        self.assertEqual(late.reads, [], 'every later play carries its own expiry, so nothing is read')
+
+    def test_a_waiting_play_is_carried_so_the_next_runner_never_asks_again(self):
+        from engine.cc_loop import WAITING, already_sent, runner_report
+        root = Path(__file__).resolve().parents[1]
+        checks = [{'name': 'self_test', 'ok': True, 'stdout': '', 'stderr': ''}]
+        play = divergent.PROPOSAL_PREFIX + '2026-12-22'
+        pile = [(divergent.PROPOSAL_PREFIX + '2026-12-19', 'A newer recovery play took its place.')]
+        with patch('engine.cc_loop.experiment_proposals', lambda r, n=None, s=None: []), \
+                patch('engine.cc_loop.standing_plan', lambda r: None), \
+                patch('engine.ai_answers.proposal_or_hold', lambda r: (None, None)):
+            report, _ = runner_report(root, 'makeyourmindup:2026-12-23:runner', '2026-12-23T05:10:00Z', checks,
+                                      'live', sent={play: 'pending'}, gap=GAP, plays=(pile, None), rev='abc1234')
+        validate_report(report)
+        self.assertEqual([h['detail'] for h in report['holds'] if h['reason'] == WAITING], [play])
+        self.assertEqual([w['proposal_id'] for w in report['withdrawn']], [pile[0][0]])
+
+        class Ledger:
+            def decisions(self, since):
+                return []
+
+            def read_report(self, run_id):
+                if run_id != report['run_id']:
+                    raise ProtocolError('not_found', 404)
+                return {'report': report}
+        known = already_sent(Ledger(), '2026-12-24T05:10:00Z')
+        self.assertEqual(divergent.waiting(known), [play], 'on the second day it is still known, so none is asked')
 
 
 class Hooks(unittest.TestCase):
