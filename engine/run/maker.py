@@ -151,6 +151,10 @@ STANDING_PLAN = Path('specs') / 'standing-plan.json'
 # What week_state says when the week has no approved mix yet, waiting on the plan or on his press: the maker makes
 # nothing and asks him once. Every other hold (a record that does not match, a hash, a stop) stays as it was.
 NO_APPROVED_MIX = ('mix_plan_not_reported', 'mix_not_approved', 'mix_not_proposed')
+# The first of those is not his to answer: no plan was ever built and sent, so there is nothing on the board to press.
+# It is told as a hold naming the session's step, never as an ask, and a second week running fails that week's first run.
+NO_PLAN = 'mix_plan_not_reported'
+NO_PLAN_TWICE = 'no_mix_plan_two_weeks_running'
 ASK_TITLE = "This week's mix isn't approved"
 CONTENT_BOARD = 'https://controlcenter.krishraja.com/#/content?week='
 
@@ -619,6 +623,22 @@ def ask_report(monday, why, now, root, state=None):
                         [{'reason': 'week_mix_not_approved', 'detail': label + ': ' + why}], state=state)
 
 
+def no_plan_run_id(week_label):
+    return SLUG + ':mixplan-missing:' + week_label
+
+
+def no_plan_report(monday, now, root, state=None):
+    """The week's one notice that no mix plan was built: a hold for the session that builds it, never an ask of his."""
+    label = autorelease._week_label(monday)
+    return build_report(no_plan_run_id(label), 'live', now, revision(root), now, 'held', cc_records.objectives(),
+                        [{'line': 'Nothing drafted: no mix plan was built or sent for ' + label},
+                         {'line': 'Posted, sent, published and spent nothing'}], [], [],
+                        [{'reason': 'No mix plan was built for this week',
+                          'detail': label + ' (from ' + monday + '): a publication session builds it with growth.py mix plan'
+                          ' --week-of ' + monday + ' and sends it through the handoff (jobs/mix.md). Krish has nothing to'
+                          ' press until it is on the publish board.'}], state=state)
+
+
 class Maker:
     def __init__(self, cc, buffer, anthropic, now, deliver, fetch, root, out_path=None, deadline=None,
                  clock=time.monotonic):
@@ -878,9 +898,29 @@ def raise_ask(work, monday, why):
     return 'raised' if posted['accepted'] else 'already_raised'
 
 
+def tell_no_plan(work, monday):
+    """The week's one notice that no plan was built (no_plan_report), told once like raise_ask. Told for the second
+    week running it also fails that run, so GitHub emails Krish once a week instead of the engine going quiet."""
+    label = autorelease._week_label(monday)
+    try:
+        if cc_records.read_report(work.cc, no_plan_run_id(label)) is not None:
+            return 'already_told'
+        before = autorelease._week_label((dt.date.fromisoformat(monday) - dt.timedelta(days=7)).isoformat())
+        twice = cc_records.read_report(work.cc, cc_records.version_run_id(before, 1)) is None
+    except ValueError:
+        return 'notice_unreadable'
+    if not work.deliver:
+        return 'would_tell'
+    posted = work.cc.post_report(no_plan_report(monday, work.now, work.root, report_state(work)))
+    if posted['accepted'] and twice:
+        work.tally.hold(NO_PLAN_TWICE, loud=True)
+    return 'told' if posted['accepted'] else 'already_told'
+
+
 def make_week(work, monday, days, decisions, proposals, folder, cfg, voices):
     """Make the slots of days (all in the week starting monday) under that week's plan, or, with no approved mix
-    for the week, make nothing and raise the week's one ask (raise_ask)."""
+    for the week, make nothing and raise the week's one ask (raise_ask), or the one notice that no plan was
+    built (tell_no_plan)."""
     tally = work.tally
     label = autorelease._week_label(monday)
     state = autorelease.week_state(work.cc, monday, decisions, folder, work.now, work.root, proposals, work.board)
@@ -896,7 +936,11 @@ def make_week(work, monday, days, decisions, proposals, folder, cfg, voices):
     why = no_approved_mix(state)
     if why and work.standing_doc is not None and monday in work.standing_doc['weeks']:
         work.drafted_from[label] = 'no_approved_mix'
-        work.standing[label] = {'why': why, 'ask': raise_ask(work, monday, why)}
+        if why == NO_PLAN:
+            work.standing[label] = {'why': why, 'notice': 'week_over' if stale_asks.week_over(monday, work.now)
+                                    else tell_no_plan(work, monday)}
+        else:
+            work.standing[label] = {'why': why, 'ask': raise_ask(work, monday, why)}
         return
     if state.get('hold'):
         tally.hold(state['why'] if state['hold'] == 'concept_hold' and state.get('why') else state['hold'],
@@ -1066,6 +1110,10 @@ def step_summary(summary):
             lines.append('- ' + label + ": drafted from Krish's approved mix, with content-engine's captions.")
             continue
         counts = (summary.get('standing') or {}).get(label) or {}
+        if counts.get('why') == NO_PLAN:
+            lines.append('- ' + label + ': nothing drafted, no mix plan was built or sent (' + NO_PLAN
+                         + '). The notice: ' + str(counts.get('notice')) + '.')
+            continue
         lines.append('- ' + label + ': nothing drafted, no approved weekly mix (' + str(counts.get('why'))
                      + '). The ask: ' + str(counts.get('ask')) + '.')
     for label, code in sorted((summary.get('skipped_weeks') or {}).items()):

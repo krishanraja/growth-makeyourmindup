@@ -1,0 +1,186 @@
+{
+  "_about": "content-engine's own week schedule card on synthetic inputs, printed by its weekSchedule() (apps/control-plane/api/board/_weekSchedule.ts, contract 1.40.0, read on main 21 Dec 2026) with its switch on and the week signed. model.week_schedule is where its board view carries it. Never edited by hand.",
+  "ok": true,
+  "model": {
+    "week_schedule": {
+      "version": 1,
+      "week": "2026-12-14",
+      "channels": [
+        "instagram",
+        "youtube",
+        "substack-notes"
+      ],
+      "lines": [
+        {
+          "key": "mon-instagram-00000000",
+          "kind": "post",
+          "channel": "instagram",
+          "channel_name": "Instagram",
+          "day": "mon",
+          "date": "2026-12-14",
+          "due_at": "2026-12-14T12:30:00-05:00",
+          "item": "piece:00000000-0000-4000-8000-000000000001",
+          "piece_id": "00000000-0000-4000-8000-000000000001",
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "caption_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "title_sha256": null,
+          "assets": [
+            {
+              "name": "short_video",
+              "url": "https://drive.google.com/uc?export=download&id=aaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ],
+          "cover": {
+            "asset": "vertical_cover",
+            "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "cover_offset_ms": 4000
+          },
+          "link": {
+            "field": "bio",
+            "url": null,
+            "src": "mon-1214-00000000",
+            "utm_content": "piece-00000000-0000-4000-8000-000000000001-instagram"
+          },
+          "holds_until": null
+        },
+        {
+          "key": "mon-substack-notes-00000000",
+          "kind": "post",
+          "channel": "substack-notes",
+          "channel_name": "Substack Notes",
+          "day": "mon",
+          "date": "2026-12-14",
+          "due_at": "2026-12-14T12:30:00-05:00",
+          "item": "piece:00000000-0000-4000-8000-000000000001",
+          "piece_id": "00000000-0000-4000-8000-000000000001",
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "caption_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "title_sha256": null,
+          "assets": [
+            {
+              "name": "vertical_cover",
+              "url": "https://drive.google.com/uc?export=download&id=bbbbbbbbbbbbbbbbbbbbbbbbb",
+              "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "cover": null,
+          "link": {
+            "field": "link_attachment",
+            "url": "https://makeyourmindup.ai/go/subscribe?from=sn&src=mon-1214-00000000&utm_content=piece-00000000-0000-4000-8000-000000000001-substack-notes",
+            "src": "mon-1214-00000000",
+            "utm_content": "piece-00000000-0000-4000-8000-000000000001-substack-notes"
+          },
+          "holds_until": null
+        },
+        {
+          "key": "mon-youtube-00000000",
+          "kind": "post",
+          "channel": "youtube",
+          "channel_name": "YouTube",
+          "day": "mon",
+          "date": "2026-12-14",
+          "due_at": "2026-12-14T12:30:00-05:00",
+          "item": "piece:00000000-0000-4000-8000-000000000001",
+          "piece_id": "00000000-0000-4000-8000-000000000001",
+          "source_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "caption_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "title_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "assets": [
+            {
+              "name": "short_video",
+              "url": "https://drive.google.com/uc?export=download&id=aaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ],
+          "cover": {
+            "asset": "vertical_cover",
+            "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "cover_offset_ms": 4000
+          },
+          "link": {
+            "field": "description",
+            "url": "https://makeyourmindup.ai/go/subscribe?from=yt&src=mon-1214-00000000&utm_content=piece-00000000-0000-4000-8000-000000000001-youtube",
+            "src": "mon-1214-00000000",
+            "utm_content": "piece-00000000-0000-4000-8000-000000000001-youtube"
+          },
+          "holds_until": null
+        },
+        {
+          "key": "note-1219",
+          "kind": "note",
+          "channel": "substack-notes",
+          "channel_name": "Substack Notes",
+          "day": "sat",
+          "date": "2026-12-19",
+          "due_at": "2026-12-19T09:30:00-05:00",
+          "item": "edition:2026-12-19",
+          "piece_id": null,
+          "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "caption_sha256": "2c0b994bba443b7e864badc9ac1e59df424f5fdcc0444ae5bb223bcc74841ed3",
+          "title_sha256": null,
+          "assets": [],
+          "cover": null,
+          "link": {
+            "field": "link_attachment",
+            "url": "https://makeyourmindup.ai/go/subscribe?from=sn&src=note-1219&utm_content=note-1219-substack-notes",
+            "src": "note-1219",
+            "utm_content": "note-1219-substack-notes",
+            "title": "This week's question",
+            "description": "Three stories, one question. Brain Food, free every Saturday."
+          },
+          "text": "This week's question: Who gets paid when “AI” helps make the work?",
+          "holds_until": "edition_sent"
+        }
+      ],
+      "payload_sha256": "eed5f3a536e8a2596b40e210d77f7168dbf3f7822956e07b2fa7345ba3af9b16",
+      "supply": [
+        {
+          "channel": "instagram",
+          "channel_name": "Instagram",
+          "count": 1,
+          "floor": 2,
+          "short": true
+        },
+        {
+          "channel": "youtube",
+          "channel_name": "YouTube",
+          "count": 1,
+          "floor": 2,
+          "short": true
+        },
+        {
+          "channel": "substack-notes",
+          "channel_name": "Substack Notes",
+          "count": 1,
+          "floor": 2,
+          "short": true
+        }
+      ],
+      "gate": {
+        "edition_date": "2026-12-12",
+        "state": "sent",
+        "sent_at": "2026-12-12T13:00:05Z"
+      },
+      "note_gate": {
+        "edition_date": "2026-12-19",
+        "state": "unknown",
+        "sent_at": null
+      },
+      "title": "Schedule this week: 4 posts on Instagram, YouTube and Substack Notes, Mon 14 Dec to Sun 20 Dec.",
+      "sub": "Every caption, file, time and link is below. Nothing else will post.",
+      "approved_at": "2026-12-14T09:00:00Z",
+      "approved_sha256": "eed5f3a536e8a2596b40e210d77f7168dbf3f7822956e07b2fa7345ba3af9b16",
+      "state": "signed",
+      "says": [
+        "Only 1 approved post for Instagram this week.",
+        "Only 1 approved post for YouTube this week.",
+        "Only 1 approved post for Substack Notes this week.",
+        "Saturday Note held: Brain Food has not sent yet."
+      ],
+      "press": null,
+      "others": [],
+      "line": "Signed: exactly these 4 posts. Growth's release schedules each one at its time; nothing else will post."
+    }
+  }
+}

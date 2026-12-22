@@ -65,6 +65,22 @@ class Intensity(unittest.TestCase):
         self.assertEqual((gap['current'], gap['week_target'], gap['urgency']), (None, 86, 4))
         self.assertTrue(intensity.gap_line(gap).startswith('not measured of 86, U4, short by unknown'))
 
+    def test_the_whole_week_just_gone_is_read_against_its_own_target(self):
+        # Control Center counts a week once it has ended, dated its Sunday, so its line never names the week in hand:
+        # until 21 December 2026 every such reading was thrown away and each report said 'not measured'.
+        root = synthetic(self.folder, 20, '2026-11-01', 2, '20 of 25; at least three quarters')
+        for now in ('2026-11-02T15:00:00Z', '2026-11-08T15:00:00Z'):  # the Monday it is written, to that Sunday
+            gap = intensity.state(root, now)
+            self.assertEqual((gap['week_of'], gap['current'], gap['week_target'], gap['urgency'], gap['as_of']),
+                             ('2026-10-26', 20, 25, 2, '2026-11-01'), now)
+            self.assertTrue(intensity.gap_line(gap).startswith('20 of 25, U2, short by 5 '), intensity.gap_line(gap))
+            self.assertIn('week of 2026-10-26', intensity.gap_line(gap))
+        old = intensity.state(root, '2026-11-09T15:00:00Z')
+        self.assertEqual((old['week_of'], old['current'], old['week_target'], old['urgency']),
+                         ('2026-11-09', None, 162, 4), 'a week later it is no longer the newest week')
+        met = synthetic(self.folder, 30, '2026-11-01', 1, "30 of 25; at or above this week's target")
+        self.assertIn("that week's target", intensity.gap_line(intensity.state(met, '2026-11-02T15:00:00Z')))
+
     def test_on_pace_stays_at_default_caps(self):
         root = synthetic(self.folder, 30, '2026-10-28', 1, "at or above this week's target")
         gap = intensity.state(root, NOW)

@@ -613,7 +613,7 @@ class RuntimeTests(unittest.TestCase):
                          {'jobs/' + p.name for p in (ROOT / 'jobs').glob('*.md')
                           if p.name not in ('channel-audit.md', 'daily-growth.md', 'acquisition.md',
                                                          'engagement.md', 'publishing.md', 'measurement.md',
-                                                         'edition.md')})
+                                                         'edition.md', 'mix.md')})
         self.assertIn('jobs/channel-audit.md', (ROOT / 'jobs/conversion.md').read_text())
         conversion = next(r for r in config['automations'] if r['job'] == 'jobs/conversion.md')
         self.assertEqual(conversion['timezone'], 'Europe/London')

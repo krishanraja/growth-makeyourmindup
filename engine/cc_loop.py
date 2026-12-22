@@ -23,7 +23,7 @@ import tempfile
 from . import meter
 from .control_center import (ENGAGE_CHANNEL, ENGINE_ID, SLUG, STATE_FIELDS, ProtocolError, _decided_at, action_key,
                              action_errors, build_report, canonical_json, copy_open, engage_action, golive_review, iso,
-                             match_decisions, objective, proposal, without_state, _stops)
+                             match_decisions, objective, proposal, protocol_copy_line, without_state, _stops)
 from . import engage, engine_state, intensity, owners, stale_asks
 from .credits import credits_block, credits_lines
 from .copy_lint import copy_lint_errors
@@ -32,6 +32,7 @@ from .operations import aggregate, daily_queue, validate_observation
 # What this engine took back once its week or window was over, carried forward (engine/stale_asks.py).
 from .stale_asks import WITHDREW, WITHDRAWN
 # Its go-lives that still carried a LinkedIn line could not be read back (engine/run/handoff.py handed_off_golives).
+UNREAD_PLAYS = 'Could not read its own recovery plays, so none was taken back today'
 UNREAD_GOLIVES = 'Could not read its own go-lives, so none with a LinkedIn post was taken back or proposed again today'
 
 SECRET_ENV = ('CONTROL_CENTER_ENGINE_TOKEN', 'GROWTH_ENGINE_TOKEN', 'BUFFER_API_KEY', 'GITHUB_TOKEN')
@@ -362,19 +363,21 @@ def plan_proposals(mix):
     return items, None
 
 
-def experiment_proposals(root, now=None):
-    """Each planned experiment as an ask behind strategy. One whose window has closed is never asked
-    (engine/stale_asks.py: nothing is asked about a window that is over)."""
-    out = []
-    for exp in read_json(Path(root) / 'experiments.json')['experiments']:
-        if exp.get('status') != 'planned' or (now is not None and stale_asks.experiment_over(exp, now)):
-            continue
-        out.append(proposal(
-            SLUG + ':experiment:' + exp['experiment_id'],
-            'Decide whether to start the ' + exp['experiment_id'] + ' experiment',
-            exp['hypothesis'] + ' Rule: ' + exp['decision_rule'], 'advice', 'strategy', 'experiment_started',
-            objective_key='new_subscribers', reference=exp['experiment_id'], payload=exp))
-    return out
+def experiment_proposals(root, now, sent=None):
+    """The one planned experiment to ask about now, as a list of one or none, behind strategy (engine/stale_asks.py
+    best_experiment: never one whose window has closed, one he decided or one he ruled on). It expires at the end of
+    its two weeks, and that day is part of its payload: Control Center puts an ask back on his list only when its
+    payload changed, so asking again after it expired, or after it was taken back, is a new ask."""
+    exp = stale_asks.best_experiment(root, now, sent)
+    if exp is None:
+        return []
+    _, ends = stale_asks.ask_period(now)
+    return [proposal(
+        stale_asks.EXPERIMENT_PREFIX + exp['experiment_id'],
+        'Decide whether to start the ' + exp['experiment_id'] + ' experiment',
+        exp['hypothesis'] + ' Rule: ' + exp['decision_rule'], 'advice', 'strategy', 'experiment_started',
+        objective_key='new_subscribers', reference=exp['experiment_id'], payload=dict(exp, asked_until=iso(ends)),
+        expires_at=ends)]
 
 
 def id_holds(reason, entries):
@@ -450,7 +453,8 @@ def already_sent(client, now, directive=None, mode='live', include_today=False):
     ledger carries forward what it knew: its proposals and waiting hold as
     pending, its answered hold as answered, its taken-back hold as
     'withdrawn' (engine/stale_asks.py), so a decision past the route's
-    reach still counts. A report that could not read its ledger, or of the
+    reach still counts. An experiment ask that report left waiting in an
+    earlier two-week period has expired since: 'lapsed'. A report that could not read its ledger, or of the
     other mode, is passed over. Today's own report is never read, and a
     decision after now is not counted, so a rerun with the same --now makes
     the same report. A second wake the same day (include_today) reads that
@@ -491,6 +495,9 @@ def already_sent(client, now, directive=None, mode='live', include_today=False):
                 elif hold.get('reason') == WITHDREW:
                     # Taken back by this engine once its week or window was over (engine/stale_asks.py).
                     withdrawn.update({pid: WITHDRAWN for pid in entries})
+            if stale_asks.ask_period(cutoff - dt.timedelta(days=day))[0] != stale_asks.ask_period(cutoff)[0]:
+                known = {pid: stale_asks.LAPSED if pid.startswith(stale_asks.EXPERIMENT_PREFIX) else state
+                         for pid, state in known.items()}
             break
     except ProtocolError:
         return None
@@ -558,7 +565,7 @@ def backlog_line(backlog):
 
 def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False, rev=None, sent=None,
                   backlog=None, gap=None, extra_activity=(), directive=None, seen=False, events=(), weeks=None,
-                  golives=None, recovery=None):
+                  golives=None, recovery=None, plays=None):
     """The runner's held report. sent is already_sent(): asks Krish has, answered or pending, are
     never sent again, and None (not read) proposes nothing. backlog is backlog.for_runner():
     (inventory, None) or (None, reason); None means it was not read. extra_activity: lines
@@ -572,8 +579,9 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
     golives is engine/run/handoff.py handed_off_golives()'s (withdraw, code): its undecided go-lives that
     carried only a LinkedIn post, taken back the same way (Ruling, Krish, 2026-11-13: LinkedIn is
     growth-mindmake's), or why they could not be read; None means not read (a dry run). recovery is
-    engine/divergent.py recovery()'s (proposal, lines, holds): divergent-thinker's top play, proposed only when
-    nothing else is, with its notes and the sparks the walls held."""
+    engine/divergent.py recovery()'s (proposal, lines, holds): divergence-engine's top play, proposed only when
+    nothing else is, with its notes and the sparks the walls held. plays is engine/divergent.py ended_plays(): the
+    recovery plays to take back, or why they could not be read; None means not read (a dry run)."""
     root = Path(root)
     automations = automation_count(root)
     defined = 'the ' + str(automations) + ' ' if automations is not None else 'the '
@@ -617,7 +625,7 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
                         + ' draft and read dashboards there and report as their own runs; this runner checks the engine offline.'}]
     if failed:
         holds.append({'reason': 'Offline checks failed on the runner', 'detail': ', '.join(failed)})
-    proposals, plan, asks = [], standing_plan(root), experiment_proposals(root, now)
+    proposals, plan, asks = [], standing_plan(root), experiment_proposals(root, now, sent)
     # An ask whose week or window is over is never asked again, and taken back when it still waits on him.
     candidates = stale_asks.local_candidates(root, now)
     if plan and plan['proposal_id'] in {pid for pid, _ in candidates}:
@@ -628,8 +636,11 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
     handed_asks, golive_error = golives if golives is not None else ([], None)
     if golive_error:
         holds.append({'reason': UNREAD_GOLIVES, 'detail': golive_error})
+    old_plays, plays_error = plays if plays is not None else ([], None)
+    if plays_error:
+        holds.append({'reason': UNREAD_PLAYS, 'detail': plays_error})
     # The publication's AI-answer questions, proposed for his approval (Ruling, Krish, 2026-11-13).
-    from . import ai_answers
+    from . import ai_answers, divergent
     questions, questions_hold = ai_answers.proposal_or_hold(root)
     if questions_hold:
         holds.append(questions_hold)
@@ -642,7 +653,7 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
         waiting, answered = [], []
         for item in ([plan] if plan else []) + asks + ([questions] if questions else []):
             pid = item['proposal_id']
-            if pid not in sent:
+            if pid not in sent or (item in asks and sent[pid] in (stale_asks.LAPSED, WITHDRAWN)):
                 if pid not in settled:
                     proposals.append(item)
             elif sent[pid] == 'pending':
@@ -651,15 +662,26 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
                 answered.append(pid + '=' + sent[pid])
                 if plan and pid == plan['proposal_id']:
                     activity.append({'line': 'The standing W45 to W52 plan is answered (' + sent[pid] + '); not proposed again'})
-        count_answered = sum(1 for item in asks if sent.get(item['proposal_id'], 'pending') != 'pending')
+        # Every experiment he answered rides forward, though only the best open one is an ask today.
+        decided = [pid for pid in [stale_asks.EXPERIMENT_PREFIX + e['experiment_id'] for e in experiments]
+                   if sent.get(pid) not in (None, 'pending', stale_asks.LAPSED, WITHDRAWN)]
+        answered += [pid + '=' + sent[pid] for pid in decided]
+        count_answered = len(decided)
+        # A recovery play still on his list is carried whole too, or tomorrow's runner would forget it and ask again.
+        spent = {pid for pid, _ in old_plays}
+        waiting += [pid for pid in divergent.waiting(sent) if pid not in spent]
         if count_answered:
             activity.append({'line': 'Experiment asks Krish has answered: ' + str(count_answered) + '; none sent again'})
-        withdrawn, carried = stale_asks.withdrawals(candidates + list(week_asks) + list(handed_asks), sent,
+        replaced = stale_asks.other_experiments(root, now, sent) + list(old_plays)
+        withdrawn, carried = stale_asks.withdrawals(candidates + list(week_asks) + list(handed_asks) + replaced, sent,
                                                     [p['proposal_id'] for p in proposals])
         handed_ids = {pid for pid, _ in handed_asks}
-        line = stale_asks.activity_line([w for w in withdrawn if w['proposal_id'] not in handed_ids])
-        if line:
-            activity.append({'line': line})
+        queue_ids = {pid for pid, _ in replaced} - {pid for pid, _ in candidates}
+        for line in (stale_asks.activity_line([w for w in withdrawn if w['proposal_id'] not in handed_ids | queue_ids]),
+                     stale_asks.activity_line([w for w in withdrawn if w['proposal_id'] in queue_ids],
+                                              'that queued behind a better or newer one, or had waited a week')):
+            if line:
+                activity.append({'line': line})
         handed_out = [w['proposal_id'] for w in withdrawn if w['proposal_id'] in handed_ids]
         if handed_out:
             activity.append({'line': 'Withdrew ' + str(len(handed_out)) + ' of its own go-live'
@@ -1607,7 +1629,7 @@ def describe(directive, ledger=None):
     from . import ai_answers
     if ai_answers.detail_served(directive):
         n = len(ai_answers.kits(ai_answers.standing(directive)))
-        lines.append('AI-answer kits: ' + str(n) + ' from AEO-Engine in ' + state_label(AI_ANSWERS_FILE))
+        lines.append('AI-answer kits: ' + str(n) + ' from answers-engine in ' + state_label(AI_ANSWERS_FILE))
         notes = len(ai_answers.placement_notes(directive)['candidates'])
         lines.append('Placement-note candidates: ' + str(notes) + ' in ' + state_label(PLACEMENT_NOTES_FILE))
     lines.append(subscribers_line(subscribers_block(directive)))
@@ -1692,9 +1714,10 @@ def cli(args, root, make_client, out=print, checks=None):
                      subscribers_line(subscribers_block(directive))]
             # The share of each prepaid pool (1.16.0); the runner spends none of it (docs/CREDITS.md is how a session does).
             lines += credits_lines(credits_block(directive)) + [meter.cost_line('before this report')]
+            lines.append(protocol_copy_line(client, root))
             # AI answers are AEO-Engine's (protocol 1.22.0; Ruling, Krish, 2026-11-12): one line, and real reader questions to AEO.
             # His yes on the proposed questions is written first, so the same run asks AEO for them (Ruling, Krish, 2026-11-13).
-            from . import ai_answers
+            from . import ai_answers, divergent
             try:
                 decided = _decisions_until(client, clock())
             except ProtocolError:
@@ -1716,12 +1739,12 @@ def cli(args, root, make_client, out=print, checks=None):
             gap = intensity.state(root, clock(), directive)
             parts = dict(sent=sent, backlog=for_runner(root, clock()), gap=gap, extra_activity=lines,
                          directive=directive, seen=told, events=[event] if event else [],
-                         weeks=stale_asks.week_candidates(client, clock()), golives=golives)
+                         weeks=stale_asks.week_candidates(client, clock()), golives=golives,
+                         plays=divergent.ended_plays(client, clock(), sent, args.mode))
             ran = checks(root)
             report, error = runner_report(root, run_id, clock(), ran, args.mode, True, **parts)
             if not report['proposals'] and sent is not None:
-                # Nothing proposed at U4 or U5: divergent-thinker's recovery plays, when served (engine/divergent.py).
-                from . import divergent
+                # Nothing proposed at U4 or U5: divergence-engine's recovery plays, when served (engine/divergent.py).
                 play = divergent.recovery(client, directive, gap, sent, clock(), engine_state.held(directive))
                 if any(play):
                     report, error = runner_report(root, run_id, clock(), ran, args.mode, True, recovery=play, **parts)

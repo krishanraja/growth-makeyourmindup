@@ -173,7 +173,7 @@ class StateFieldTests(unittest.TestCase):
         gap = {'week_of': '2026-11-09', 'week_target': 162, 'current': 1, 'urgency': 5, 'reason': 'x'}
         found = engine_state.priorities(ROOT, gap)
         self.assertEqual([p['rank'] for p in found], [1, 2, 3, 4, 5])
-        self.assertIn('1 of 162 this week, U5, short by 161', found[0]['line'])
+        self.assertIn('1 of 162 in the week of 2026-11-09, U5, short by 161', found[0]['line'])
         self.assertIn('5 one-person Substack outreach drafts', found[2]['line'])
         self.assertIn('25 engagement taps', found[3]['line'])
         self.assertEqual(found[-1]['objective_key'], 'paid_boosts_usd')

@@ -124,7 +124,7 @@ STAGES = ('plan', 'go_live', 'check_in')
 GO_LIVE_WALLS = ('send', 'post', 'spend')
 TIMEZONE = 'America/New_York'
 TIMEOUT = 20
-DIVERGE_TIMEOUT = 300  # divergent-thinker's diverge runs up to 4 minutes (engine/divergent.py)
+DIVERGE_TIMEOUT = 300  # divergence-engine's diverge runs up to 4 minutes (engine/divergent.py)
 MAX_RESPONSE = 1000000
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / 'docs' / 'control-center' / 'engine-report.schema.json'
 CODE = re.compile(r'^[a-z][a-z0-9_]{0,63}$')
@@ -618,6 +618,25 @@ def without_state(report):
     return validate_report(plain)
 
 
+def protocol_copy_line(client, root=None):
+    """The one counted line the protocol asks of each run ("Keep one copy of this protocol"): whether docs/control-center/
+    is the bundle Control Center serves. Never a hold: a copy that is behind stops nothing, and is refreshed by hand from
+    Control Center's docs/app/growth/protocol-bundle/ (tests/test_protocol_bundle.py proves its bytes)."""
+    path = Path(root or Path(__file__).resolve().parents[1]) / 'docs' / 'control-center' / 'bundle.json'
+    try:
+        held = json.loads(path.read_text(encoding='utf-8'))['bundle_sha256']
+        served = client.capabilities().get('protocol_bundle')
+    except (ProtocolError, OSError, ValueError, KeyError, TypeError, AttributeError):
+        return 'protocol_copy: unknown'
+    if not isinstance(served, dict) or not isinstance(served.get('bundle_sha256'), str):
+        return 'protocol_copy: unknown'
+    if served['bundle_sha256'] == held:
+        return 'protocol_copy: current'
+    version = served.get('version')
+    return 'protocol_copy: behind ' + (version if isinstance(version, str) and re.match(r'^[0-9.]{1,20}$', version)
+                                       else 'an unnamed version')
+
+
 def validate_report(report):
     errors = schema_errors(report, load_schema())
     expected = report_version(report.get('proposals') if isinstance(report.get('proposals'), list) else [],
@@ -824,7 +843,7 @@ class Client:
         return result
 
     def divergent(self, body):
-        """One call to divergent-thinker, the fleet's divergent thinking engine, through Control Center's route
+        """One call to divergence-engine, the fleet's divergent thinking engine, through Control Center's route
         (features.divergent; control-center#963). score and record make no model call; diverge makes about 25 and
         takes up to 4 minutes, so it waits DIVERGE_TIMEOUT. Ideas only: it approves, sends and posts nothing
         (engine/divergent.py)."""

@@ -29,17 +29,20 @@ unknown surface raises, and a raise holds every release.
 
 - Repository: `krishanraja/content-engine`
 - Path: `config/copy-lint.json`
-- Commit: `d347ee2a0db69b232f3a9719b9077730c6c495b7` (branch
-  `claude/awesome-goldberg-0q1o79`, 1 Nov 2026; if a squash merge gives it
-  another commit on main, the sha256 below is the line that binds)
-- Version: `2026-11-01.1`: adds `markdown_heading`, `markdown_link`,
+- Commit: `b787fde81cc446037e685975a7e9fb8cd5dd0490` (main, 23 Nov 2026)
+- Version: `2026-11-23.1`: adds `off_day_tag`, the tag that is never on a post
+  (Krish, 18 and 19 November 2026: "off.day is NEVER to be used ever as a
+  tag"), and `antislop_emoji_bullet`, `antislop_caps_shout`,
+  `antislop_hype_phrase` and `antislop_vague_stat`. Copied on 21 December
+  2026; until then this copy lacked them. Before that,
+  `2026-11-01.1` added `markdown_heading`, `markdown_link`,
   `markdown_quote` and `backtick`, Markdown that shows raw on LinkedIn, X,
   Threads and Facebook (Krish, 1 November 2026: "Growth engine will start auto
   posting this through Buffer and we cannot risk crappy formatting"). List
   lines stay allowed. Before that, `2026-10-29.3` added the `no_name` pattern
   and the `article_body` surface; `2026-10-29.1` added "Krish's read" to
   `take_label` and the `illustration_label` pattern.
-- sha256: `ec4ac161f000963fa50a5416cd975cf0841bf8dbf528199925ebd5fcbb232f8c`
+- sha256: `f3e0d2c89e40bfd19fabce68d3c43f75524589c82b8cd458ebd967e8daaf6674`
 
 The vendored file is byte for byte the upstream file. `tests/test_copy_lint.py`
 checks its sha256 and version against the lines above, so a changed copy

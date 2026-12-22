@@ -1,6 +1,6 @@
 {
   "schema": "mymu-subscribe-route/2",
-  "note": "The one subscribe route for Make Your Mind Up (audit 2026-11-14, I-09; schema 2, the counted route of the plan Krish approved on 8 Dec 2026). engine/route.py, engine/intensity.py, engine/subscribe_gate.py and engine/run/ga4.py must equal it (tests/test_subscribe_route_spec.py). Other repositories vendor this file with its sha256 and build every subscribe link from it; change it here first, then in the code, in one pull request. Until live is true, build every link on legacy: the counted page is makeyourmindup's /go exit, and it goes live only once that exit carries utm_content through and is deployed and read back.",
+  "note": "The one subscribe route for Make Your Mind Up (audit 2026-11-14, I-09; schema 2, the counted route of the plan Krish approved on 8 Dec 2026). engine/route.py, engine/intensity.py, engine/subscribe_gate.py and engine/run/ga4.py must equal it (tests/test_subscribe_route_spec.py). Other repositories vendor this file with its sha256 and build every subscribe link from it; change it here first, then in the code, in one pull request. Until live is true, build every link on legacy: the counted page is makeyourmindup's /go exit, which has carried utm_content through since 17 December 2026 (its #121, apps/cover/lib/go.ts); switching live on is Krish's.",
   "live": false,
   "page": "https://makeyourmindup.ai/go/subscribe",
   "hosts": [
@@ -31,7 +31,7 @@
     "substack-notes": "sn",
     "tiktok": "tt"
   },
-  "from_rule": "Each key is a pinned channel and the from value the cover counter counts it by (makeyourmindup apps/cover/lib/utm.ts FROM). A pinned channel with no from value (threads, x) has no counted link: its links stay on legacy.",
+  "from_rule": "Each key is a pinned channel and the from value the cover counter counts it by (makeyourmindup apps/cover/lib/tally.ts FROM). A pinned channel with no from value (threads, x) has no counted link: its links stay on legacy.",
   "src_pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
   "src_rule": "The post key, as the cover counter takes it: lower case; each run of characters outside a-z and 0-9 becomes one -; no leading or trailing -; at most 32. A longer key keeps its first 23 characters and adds - and the first 8 hex characters of the sha256 of the whole key, so two posts never share one src (engine/route.py src_of). A post that is a publish-board item: src_of(<board item id>). A profile link: src=bio.",
   "utm_content_pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",

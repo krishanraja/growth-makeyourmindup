@@ -388,8 +388,8 @@ def kit_lines(s):
     """The report's kit line, counts only: kit words never leave the run's memory and the ignored local file."""
     found, counts = read_kits(s)
     n = len(found)
-    lines = [f'AEO-Engine serves {n} win kit{"" if n == 1 else "s"} for the publication; the answer job reads them first.'
-             if n else 'AEO-Engine serves no win kit for the publication today.']
+    lines = [f'answers-engine serves {n} win kit{"" if n == 1 else "s"} for the publication; the answer job reads them first.'
+             if n else 'answers-engine serves no win kit for the publication today.']
     if counts['dropped']:
         d = counts['dropped']
         lines.append(f'Left out {d} kit fix{"" if d == 1 else "es"} that would put author or Person work under '
@@ -554,11 +554,11 @@ def _tell_shipped(client, root, entries, hosts, now):
     try:
         out = client.answers_request(body)
     except Exception as error:  # noqa: BLE001 - one line, never a failed run
-        return [f'Could not tell AEO-Engine of {pieces} ({getattr(error, "code", "answers_request_failed")}); the next run tells it again.']
+        return [f'Could not tell answers-engine of {pieces} ({getattr(error, "code", "answers_request_failed")}); the next run tells it again.']
     out = out if isinstance(out, dict) else {}
     if not _record(root, shipped_sent={'sha256': digest, 'at': iso(now), 'request_id': out.get('request_id'), 'answers': n}):
-        return [f'Told AEO-Engine of {pieces}; could not record it, so the next run tells it again.']
-    return [f'Told AEO-Engine of {pieces}, to check each is cited, from its next research run.']
+        return [f'Told answers-engine of {pieces}; could not record it, so the next run tells it again.']
+    return [f'Told answers-engine of {pieces}, to check each is cited, from its next research run.']
 
 
 def sync(client, directive, root, now=None):
@@ -598,7 +598,7 @@ def sync(client, directive, root, now=None):
     if filed and not pending and not changed:
         return lines + _tell_shipped(client, root, ship, hosts, now)
     if not questions:
-        return lines + ['No real reader question is on file to ask AEO-Engine about yet; jobs/answer.md adds one when it finds one.']
+        return lines + ['No real reader question is on file to ask answers-engine about yet; jobs/answer.md adds one when it finds one.']
     body = {'questions': questions, 'domains': hosts}
     if detail:
         # Sent only once Control Center serves the detail: an older route would refuse fields it does not know.
@@ -608,7 +608,7 @@ def sync(client, directive, root, now=None):
     try:
         out = client.answers_request(body)
     except Exception as error:  # noqa: BLE001 - one line, never a failed run
-        return lines + [f'Could not ask AEO-Engine to track the publication\'s reader questions ({getattr(error, "code", "answers_request_failed")}); the next run asks again.']
+        return lines + [f'Could not ask answers-engine to track the publication\'s reader questions ({getattr(error, "code", "answers_request_failed")}); the next run asks again.']
     out = out if isinstance(out, dict) else {}
     n = out.get('questions', len(questions))
     record = {}
@@ -623,16 +623,16 @@ def sync(client, directive, root, now=None):
                                   'answers': len(ship)}
     if record and not _record(root, **record):
         if pending:
-            return lines + [f'Asked AEO-Engine to track {n} question{"" if n == 1 else "s"} Krish approved; could not record the ask, so the next run asks again.']
-        return lines + [f'Asked AEO-Engine to track {n} reader question{"" if n == 1 else "s"}; could not record the ask, '
+            return lines + [f'Asked answers-engine to track {n} question{"" if n == 1 else "s"} Krish approved; could not record the ask, so the next run asks again.']
+        return lines + [f'Asked answers-engine to track {n} reader question{"" if n == 1 else "s"}; could not record the ask, '
                         'so the next run may ask again.']
     told = f', with {len(ship)} shipped answer piece{"" if len(ship) == 1 else "s"}' if ship else ''
     if pending:
-        return lines + [f'Asked AEO-Engine to track the {n} question{"" if n == 1 else "s"} Krish approved{told}, from its next research run.']
+        return lines + [f'Asked answers-engine to track the {n} question{"" if n == 1 else "s"} Krish approved{told}, from its next research run.']
     if changed:
-        return lines + [f'Asked AEO-Engine again to track {n} reader question{"" if n == 1 else "s"}{told}, replacing the request '
+        return lines + [f'Asked answers-engine again to track {n} reader question{"" if n == 1 else "s"}{told}, replacing the request '
                         'on file, whose questions differ from the file\'s, from its next research run.']
-    return lines + [f'Asked AEO-Engine to track {n} reader question{"" if n == 1 else "s"}{told} from its next research run.']
+    return lines + [f'Asked answers-engine to track {n} reader question{"" if n == 1 else "s"}{told} from its next research run.']
 
 
 def block(directive):

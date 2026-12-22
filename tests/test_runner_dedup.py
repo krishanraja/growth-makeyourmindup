@@ -140,7 +140,7 @@ class AlreadySentTests(unittest.TestCase):
         # No report on the 16th; the 17th still finds every ask in the 15th's waiting hold.
         known = already_sent(FakeClient(reports={'makeyourmindup:2026-10-15:runner': day_two}), instant(NOW),
                              mode='synthetic')
-        self.assertEqual({pid for pid, state in known.items() if state == 'pending'}, {PLAN_ID, *EXPERIMENTS, QUESTIONS_ID})
+        self.assertEqual({pid for pid, state in known.items() if state == 'pending'}, {PLAN_ID, EXPERIMENTS[0], QUESTIONS_ID})
 
     def test_an_unread_day_is_passed_over_so_nothing_is_sent_again(self):
         # Day one sends the plan and the experiments; day two cannot read its ledger.
@@ -151,7 +151,7 @@ class AlreadySentTests(unittest.TestCase):
         client = FakeClient(reports={'makeyourmindup:2026-10-15:runner': day_one,
                                      'makeyourmindup:2026-10-16:runner': day_two})
         known = already_sent(client, instant(NOW), mode='synthetic')
-        self.assertEqual({pid for pid, state in known.items() if state == 'pending'}, {PLAN_ID, *EXPERIMENTS, QUESTIONS_ID})
+        self.assertEqual({pid for pid, state in known.items() if state == 'pending'}, {PLAN_ID, EXPERIMENTS[0], QUESTIONS_ID})
         day_three = runner_report(ROOT, YESTERDAY, NOW, checks(), 'synthetic', True, 'fixture', sent=known)[0]
         self.assertEqual(day_three['proposals'], [])
 
@@ -209,10 +209,10 @@ class RunnerDedupTests(unittest.TestCase):
                              sent=sent)[0]
 
     def test_first_run_proposes_the_plan_once(self):
-        report = self.report({**{EXPERIMENTS[i]: 'pending' for i in range(len(EXPERIMENTS))}, QUESTIONS_ID: 'pending'})
+        report = self.report({EXPERIMENTS[0]: 'pending', QUESTIONS_ID: 'pending'})
         self.assertEqual(ids(report), [PLAN_ID])
         self.assertEqual(report['schema_version'], '1.1.0')
-        self.assertEqual(holds(report, cc_loop.WAITING), [', '.join(EXPERIMENTS + [QUESTIONS_ID])])
+        self.assertEqual(holds(report, cc_loop.WAITING), [', '.join([EXPERIMENTS[0], QUESTIONS_ID])])
         self.assertEqual(holds(report, cc_loop.ANSWERED), [])
 
     def test_pending_plan_is_not_sent_again(self):
@@ -231,7 +231,8 @@ class RunnerDedupTests(unittest.TestCase):
     def test_answered_experiments_are_never_sent_again(self):
         sent = {PLAN_ID: 'pending', EXPERIMENTS[0]: 'declined', EXPERIMENTS[1]: 'approved'}
         report = self.report(sent)
-        self.assertEqual(ids(report), EXPERIMENTS[2:] + [QUESTIONS_ID])
+        # One experiment at a time: the next judged on new subscribers, never one he answered.
+        self.assertEqual(ids(report), ['makeyourmindup:experiment:keyword-dm', QUESTIONS_ID])
         self.assertIn('Experiment asks Krish has answered: 2; none sent again', [a['line'] for a in report['activity']])
 
     def test_unread_ledger_proposes_nothing(self):
@@ -293,11 +294,11 @@ class RunnerCliDedupTests(unittest.TestCase):
     def test_two_days_send_each_ask_once_and_a_decision_ends_it(self):
         with CapableStandIn() as stand, tempfile.TemporaryDirectory() as folder:
             workspace(folder)
-            # Yesterday's report, as the runner sent it before this change: the four experiments daily.
+            # Yesterday's report, as the runner sent it before this change: an experiment waiting on him.
             stand.reports[YESTERDAY] = build_report(
                 YESTERDAY, 'synthetic', NOW, 'fixture', NOW, 'held',
                 [objective('new_subscribers', reason='Fixture: not measured')], [{'line': 'Fixture run'}],
-                cc_loop.experiment_proposals(folder))
+                cc_loop.experiment_proposals(folder, NOW))
             code, text = self.runner(stand, folder)
             self.assertEqual(code, 0, text)
             today = stand.reports[run_id_for('runner', instant(NOW))]
@@ -310,15 +311,16 @@ class RunnerCliDedupTests(unittest.TestCase):
             self.assertEqual(code, 0, text)
             tomorrow = stand.reports['makeyourmindup:2026-10-18:runner']
             self.assertEqual(tomorrow['proposals'], [])
-            self.assertEqual(set(holds(tomorrow, cc_loop.WAITING)[0].split(', ')), {PLAN_ID, *EXPERIMENTS})
+            self.assertEqual(set(holds(tomorrow, cc_loop.WAITING)[0].split(', ')), {PLAN_ID, EXPERIMENTS[0]})
 
-            # He approves the plan: it is answered, and still never sent again.
+            # He approves the plan: it is answered, and still never sent again. The experiment's two weeks ended on
+            # Sunday 18 October, so it is asked once more.
             stand.decisions = [decision(today['proposals'][0], at='2026-10-18T20:00:00Z')]
             code, text = self.runner_on(stand, folder, '2026-10-19T18:00:00Z')
             self.assertEqual(code, 0, text)
             after = stand.reports['makeyourmindup:2026-10-19:runner']
-            self.assertEqual(after['proposals'], [])
-            self.assertNotIn(PLAN_ID, holds(after, cc_loop.WAITING)[0])
+            self.assertEqual(ids(after), [EXPERIMENTS[0]])
+            self.assertNotIn(PLAN_ID, ' '.join(holds(after, cc_loop.WAITING)))
             self.assertIn('The standing W45 to W52 plan is answered (approved); not proposed again',
                           [a['line'] for a in after['activity']])
             self.assertEqual(['Pilot awaiting measurement'],

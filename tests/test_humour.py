@@ -149,6 +149,10 @@ class HumourConsult(unittest.TestCase):
         self.assertEqual(o['status'], 'pass', o)
         self.assertIn('incongruity', o['labels']['mechanism'])
         json.dumps(o)
+        # One key the reading's shape does not know is dropped, never the whole reading (the pin before 21 Dec 2026
+        # answered unavailable, and this engine allows one call).
+        payload['interpretations'][0]['a_key_nobody_asked_for'] = 1
+        self.assertEqual(humour.consult([line], 'caption', read=humour.reader(FakeCC(payload=payload)))['status'], 'pass')
 
 
 if __name__ == '__main__':

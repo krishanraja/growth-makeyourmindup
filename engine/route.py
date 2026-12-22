@@ -22,9 +22,10 @@ https://makeyourmindup.ai/go/subscribe?from=<ig|fb|yt|sn|tt>&src=<post key>&utm_
 makeyourmindup's cover counter counts the arrival by from and src, and GA4 and Control Center join it to its post by
 utm_content. src_of makes a post key the counter takes (at most 32 characters); link_field says which field of a
 channel's post carries the one link and which link it is. Until intensity.json conversion counted_route_live (and the
-spec's live) is true, every builder here builds the legacy link below, exactly as before: the /go exit goes live in
-another repository first. A channel with no from value (threads, x) stays on the legacy route. The gate and GA4 credit
-both routes either way, so nothing already drafted is held by this change.
+spec's live) is true, every builder here builds the legacy link below, exactly as before. The /go exit has carried
+utm_content through since 17 December 2026 (makeyourmindup #121), so the switch is Krish's and nothing else. A channel
+with no from value (threads, x) stays on the legacy route. The gate and GA4 credit both routes either way, so nothing
+already drafted is held by this change.
 
 The weekly edition (Krish, 2026-11-25: one email a week, Saturday 08:00 New York) has its own tags, the spec's
 `edition` block: utm_source=newsletter, utm_medium=email, utm_campaign=weekly and
@@ -255,8 +256,8 @@ def edition_tags(url, root=intensity.ROOT):
 # it (engine/run/measure.py keyword_ledger). Facebook's door runs only inside the Facebook trial (M3).
 DM_DOOR = {'instagram': 'dmb', 'facebook': 'dmf'}
 DM_SRC = re.compile(r'^(dmb|dmf)-[0-9]{4}$')
-DM_NOT_LIVE = ('not live: counted_route_live is off (intensity.json conversion), so makeyourmindup\'s /go exit is not '
-               'yet read back carrying utm_content; do not put these links in a ManyChat message until it is on')
+DM_NOT_LIVE = ('not live: counted_route_live is off (intensity.json conversion), and Krish switches it on; do not put '
+               'these links in a ManyChat message until it is on')
 
 
 def dm_src(channel, day):

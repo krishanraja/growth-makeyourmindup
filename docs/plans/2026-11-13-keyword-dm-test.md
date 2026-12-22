@@ -41,7 +41,7 @@ The links come from `growth.py link dm <piece id> --article <the piece's address
 - `{SUBSCRIBE_LINK}` is `https://makeyourmindup.ai/go/subscribe?from=ig&src=dmb-<MMDD>&utm_content=<piece id>-dmb-<MMDD>`.
 - `{ARTICLE_LINK}` is the piece's own makeyourmindup.ai address with `?from=ig&src=dmb-<MMDD>`.
 - The src rule: `dmb-` and the Reel's New York month and day (`dmf-` on Facebook, only inside the Facebook trial), at most 32 characters. Never `home.makeyourmindup.ai/subscribe` and never an ad hoc UTM in a DM.
-- Until `counted_route_live` is on, the verb prints the links with why they must not be used yet: makeyourmindup's `/go` exit does not yet carry `utm_content` through on its main.
+- Until `counted_route_live` is on, the verb prints the links and says not to use them yet. makeyourmindup's `/go` exit has carried `utm_content` through since 17 December 2026 (its #121), so what is left is Krish's switch.
 
 **The arming rule.** A Buffer-scheduled Reel has no Instagram post id until it publishes. Once it sends, the engine report carries "Arm BRIEF on Instagram post {id}, published {time}" (`engine/run/measure.py arm_steps`, first in the measure report's next steps; autorelease only counts it), the automation is attached to that post and switched Active, and the post gets a row in `specs/keywords.json` `armed_posts`. "Next post" is used only when the keyword Reel is the next Instagram item in the Buffer queue, and "any post" never.
 

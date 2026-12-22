@@ -26,7 +26,7 @@ for that week by itself. The older path reads verdict/<slot>.json under a run
 folder. Nothing is invented: a lane with too few judged posts keeps its
 weight.
 
-Hooks: given --ideas, `mix plan` asks divergent-thinker (engine/divergent.py) to score the plan's caption hooks and
+Hooks: given --ideas, `mix plan` asks divergence-engine (engine/divergent.py) to score the plan's caption hooks and
 each idea's planned Substack Note (`note`) against the live posts held here, with zero model calls, and flags a hook
 that sits on the obvious one or repeats one already live (`hook_guard`); none is dropped. It is the one network read
 here, dormant until Control Center serves it; --offline skips it.
@@ -773,7 +773,7 @@ LIVE_FILE = divergent.LIVE_FILE  # written by growth.py run measure auto
 
 
 def hook_guard(mix, ideas, client_factory, live_path):
-    """divergent-thinker's score on the plan's hooks against the live posts held here (zero model calls), added to
+    """divergence-engine's score on the plan's hooks against the live posts held here (zero model calls), added to
     the plan as hook_guard: a repeated or obvious hook is flagged, never dropped. Dormant until served."""
     try:
         client = client_factory() if client_factory else None
@@ -825,7 +825,7 @@ def command(argv, root=ROOT, client_factory=None):
     p.add_argument('--no-learn', action='store_true', help='plan on mix.json weights alone')
     p.add_argument('--urgency', type=int, choices=range(1, 6))
     p.add_argument('--live', help='JSON list of live post words for the hook score (default: ' + str(LIVE_FILE) + ')')
-    p.add_argument('--offline', action='store_true', help='no divergent-thinker hook score, even when served')
+    p.add_argument('--offline', action='store_true', help='no divergence-engine hook score, even when served')
     p.add_argument('--out')
     lp = sub.add_parser('learn', help="last week's verdicts by concept, lane and channel")
     lp.add_argument('specs', nargs='*'); lp.add_argument('--runs-dir'); lp.add_argument('--out')

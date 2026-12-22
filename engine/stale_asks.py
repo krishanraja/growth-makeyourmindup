@@ -23,7 +23,12 @@ left as it is. The asks it takes back:
 - the standing plan (specs/standing-plan.json), once the last of its weeks
   has ended;
 - an experiment's ask (`makeyourmindup:experiment:<id>`), once its window has
-  closed: the `end` day experiments.json gives it has passed.
+  closed: the `end` day experiments.json gives it has passed; and every
+  experiment ask but the one best (best_experiment), so a planned experiment
+  never queues behind nine others. The one asked expires at the end of its two
+  weeks (ask_period) and is asked again then if it is still the best;
+- a recovery play (`makeyourmindup:divergent:<day>`, engine/divergent.py
+  ended_plays), once a newer one is on his list or it has waited 7 days.
 
 It never deletes a row, never answers for Krish and never touches an ask that
 is still live. What it took back rides forward in a hold (WITHDREW), so the
@@ -45,6 +50,13 @@ from .core import UTC, calendar_date, instant, ny_time, read_json
 WITHDREW = 'Taken back by this engine: its week or window is over'
 UNREAD_WEEKS = 'Could not read its own week records, so no week ask was taken back today'
 WITHDRAWN = 'withdrawn'
+# An experiment ask from an earlier two-week period: it has expired in Control Center, so it may be asked again.
+LAPSED = 'lapsed'
+EXPERIMENT_PREFIX = SLUG + ':experiment:'
+# An experiment is asked for two weeks at a time, counted from this Monday (New York).
+ASK_WEEKS, ASK_ANCHOR = 2, dt.date(2026, 12, 14)
+# The metric the North Star counts (new free subscribers): an experiment judged on it is asked first.
+STAR_METRIC = 'new_free'
 # Control Center takes at most 40 a report (WITHDRAWN_MAX); the rest go on the next run.
 WITHDRAWN_MAX = 40
 REASON_MAX = 300
@@ -109,6 +121,32 @@ def experiment_over(experiment, now):
     return window_over((experiment or {}).get('end'), now)
 
 
+def ask_period(now):
+    """The Monday of the two weeks now falls in, and the moment they end (midnight in New York)."""
+    days = ASK_WEEKS * 7
+    start = ASK_ANCHOR + dt.timedelta(days=(ny_time(instant(now)).date() - ASK_ANCHOR).days // days * days)
+    return start, _midnight(start + dt.timedelta(days=days))
+
+
+def best_experiment(root, now, sent):
+    """The one planned experiment to ask him about now, or None: open, not decided by him (sent) nor already ruled
+    on (experiments.json `ruling`), one judged on new subscribers before any other, then the file's own order."""
+    open_asks = [exp for exp in read_json(Path(root) / EXPERIMENTS_FILE)['experiments']
+                 if exp.get('status') == 'planned' and not experiment_over(exp, now) and not exp.get('ruling')
+                 and (sent or {}).get(EXPERIMENT_PREFIX + exp['experiment_id']) in (None, 'pending', LAPSED, WITHDRAWN)]
+    open_asks.sort(key=lambda exp: exp.get('primary_metric') != STAR_METRIC)  # a stable sort keeps the file's order
+    return open_asks[0] if open_asks else None
+
+
+def other_experiments(root, now, sent):
+    """[(proposal_id, reason)] for every experiment ask on his list but the one best: one is asked at a time."""
+    best = best_experiment(root, now, sent)
+    keep = EXPERIMENT_PREFIX + best['experiment_id'] if best else None
+    return [(pid, 'One planned experiment is asked at a time, the best first; this one waits its turn off your list.')
+            for pid in sorted(sent or {}) if pid.startswith(EXPERIMENT_PREFIX) and pid != keep
+            and sent[pid] in ('pending', LAPSED, WITHDRAWN)]
+
+
 def _sunday(monday):
     return (monday + dt.timedelta(days=6)).isoformat()
 
@@ -128,7 +166,7 @@ def local_candidates(root, now):
                         + last.isoformat() + ' (' + week_label(last) + '), so it can no longer be approved.'))
     for exp in read_json(root / EXPERIMENTS_FILE)['experiments']:
         if exp.get('status') == 'planned' and experiment_over(exp, now):
-            out.append((SLUG + ':experiment:' + exp['experiment_id'],
+            out.append((EXPERIMENT_PREFIX + exp['experiment_id'],
                         'The ' + exp['experiment_id'] + ' experiment window closed on ' + str(exp['end'])[:10]
                         + ', so there is nothing left to start.'))
     return out
@@ -188,18 +226,18 @@ def withdrawals(candidates, sent, proposed=()):
         state = sent.get(pid)
         if state == WITHDRAWN:
             carried.append(pid)
-        elif state in (None, 'pending') and len(out) < WITHDRAWN_MAX:
+        elif state in (None, 'pending', LAPSED) and len(out) < WITHDRAWN_MAX:
             out.append({'proposal_id': pid, 'reason': ' '.join(reason.split())[:REASON_MAX]})
             carried.append(pid)
     return out, carried
 
 
-def activity_line(withdrawn):
+def activity_line(withdrawn, why='whose week or window is over'):
     """One plain line naming what this report took back, by id: never an address, never his words."""
     if not withdrawn:
         return None
     ids = ', '.join(w['proposal_id'] for w in withdrawn)
     head = ('Withdrew ' + str(len(withdrawn)) + ' of its own ask' + ('' if len(withdrawn) == 1 else 's')
-            + " whose week or window is over, so none waits on Krish's list; any he had decided stays as it is: ")
+            + ' ' + why + ", so none waits on Krish's list; any he had decided stays as it is: ")
     line = head + ids
     return line if len(line) <= 500 else head + str(len(withdrawn)) + ' asks, each named in the report'

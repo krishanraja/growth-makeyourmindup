@@ -28,7 +28,7 @@
       "trigger": "repository_dispatch cc-growth-directive from Control Center, 05:10 UTC daily; a 05:40 UTC backup that runs only when no dispatch run succeeded today; or by hand",
       "may_write": [
         "Control Center engine reports and attempt journal entries, read back by digest",
-        "a request to AEO-Engine to track the publication's AI-answer questions (POST answers, protocol 1.22.0)",
+        "a request to answers-engine to track the publication's AI-answer questions (POST answers, protocol 1.22.0)",
         "config/ai-answer-questions.json on main: only the questions Krish approved on his list, word for word in his version, the record of each AEO ask made for the file's questions, and the record that AEO was told of the shipped answer pieces (shipped_sent), committed by its commit job (Ruling, Krish, 2026-11-13)"
       ],
       "never": [
@@ -560,6 +560,15 @@
       "source": "engine-session",
       "jobs": [
         "jobs/measurement.md"
+      ],
+      "status": "on-request",
+      "successor": null
+    },
+    {
+      "name": "Session on request: next week's mix plan",
+      "source": "engine-session",
+      "jobs": [
+        "jobs/mix.md"
       ],
       "status": "on-request",
       "successor": null

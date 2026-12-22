@@ -118,11 +118,10 @@ Ruling (Krish, 2026-11-12): with no approved weekly mix, the maker asks him once
 26 November 2026 it also drafted X posts from the standing plan; that writer left with the rest of production
 (Ruling, Krish, 2026-11-26: content-engine writes every caption), so a week with no approved mix now makes nothing.
 
-**When.** Step 1 says the week has no approved mix yet: its plan is not
-reported (`mix_plan_not_reported`), or it is reported and he has not
-approved it on the board (`mix_not_approved`, `mix_not_proposed`), and the
-standing plan (`specs/standing-plan.json`, W45 to W52) covers the week and
-he has not said no to it. Every other hold stays exactly as it was, and once
+**When.** Step 1 says the week has no approved mix yet: its plan is reported
+and he has not approved it on the board (`mix_not_approved`,
+`mix_not_proposed`), and the standing plan (`specs/standing-plan.json`, W45 to
+W52) covers the week and he has not said no to it. Every other hold stays exactly as it was, and once
 he has said no to the standing plan the week holds loudly, as before.
 
 **The ask.** The first run that finds such a week puts one ask on his list
@@ -139,6 +138,17 @@ week ends (`engine/stale_asks.py`). It carries the engine's state
 `features.engine_state` (`report_state`). A dry run says `would_raise` and
 writes nothing.
 
+**With no plan at all.** When no plan was ever built and sent for the week
+(`mix_plan_not_reported`) there is nothing on the board to press, so he is
+asked nothing. The first run that finds it reports one hold, at
+`makeyourmindup:mixplan-missing:<ISO week>`, naming the step a session runs
+(`jobs/mix.md`); later runs that week say `already_told`. When the week before
+had no plan either, that first run also fails (`no_mix_plan_two_weeks_running`),
+so GitHub emails him once a week and an engine that posts nothing never looks
+healthy. Until 21 December 2026 this case asked him to approve a mix nobody had
+built, and the runs stayed green for weeks. Once the plan is reported, the ask
+above applies.
+
 **Switching to his plan.** Every run reads the week's authority first. Once
 his mix is approved, the next run makes his plan's drafts (step 2 onwards).
 
@@ -149,7 +159,7 @@ failing the run.
 
 **What it says.** The run's JSON line names what each week was drafted
 from (`drafted_from`: `his_mix` or `no_approved_mix`), each such week's
-reason and ask (`standing`), and the skipped weeks (`skipped_weeks`),
+reason and ask or notice (`standing`), and the skipped weeks (`skipped_weeks`),
 codes and counts only; the job summary says the same in a line a week.
 
 ## What it never does

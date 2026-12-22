@@ -26,8 +26,11 @@ from test_runner_dedup import EXPERIMENTS, PLAN_ID, QUESTIONS_ID, ids, holds, wo
 ROOT = Path(__file__).resolve().parents[1]
 NOW = '2026-11-13T12:00:00Z'  # Friday of the week of 9 November (W46): the week of 2 November (W45) is over
 W45 = ['makeyourmindup:mix:2026-W45', 'makeyourmindup:mix:2026-W45:p2', 'makeyourmindup:mix:2026-W45:p3']
+SLUG_EXPERIMENT = 'makeyourmindup:experiment:'
+NEXT_EXPERIMENT = SLUG_EXPERIMENT + 'keyword-dm'  # the next one judged on new subscribers
 ASK_W45, ASK_W46 = 'makeyourmindup:mixask:2026-W45', 'makeyourmindup:mixask:2026-W46'
-LIVE = {PLAN_ID: 'pending', **{e: 'pending' for e in EXPERIMENTS}, QUESTIONS_ID: 'pending'}
+# What waits on him: the standing plan, the one experiment asked and the questions (one experiment at a time).
+LIVE = {PLAN_ID: 'pending', EXPERIMENTS[0]: 'pending', QUESTIONS_ID: 'pending'}
 
 
 def setUpModule():
@@ -182,7 +185,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_after_its_last_week_the_standing_plan_is_never_asked_and_taken_back_if_it_waits(self):
         late = '2026-12-28T12:00:00Z'
-        fresh = self.report({e: 'pending' for e in EXPERIMENTS}, ([], None), late, 'makeyourmindup:2026-12-28:runner')
+        fresh = self.report({EXPERIMENTS[0]: 'pending'}, ([], None), late, 'makeyourmindup:2026-12-28:runner')
         self.assertNotIn(PLAN_ID, ids(fresh))
         waiting = self.report(dict(LIVE), ([], None), late, 'makeyourmindup:2026-12-28:runner')
         self.assertEqual([w['proposal_id'] for w in waiting['withdrawn']], [PLAN_ID])
@@ -198,9 +201,63 @@ class RunnerTests(unittest.TestCase):
             write_json(Path(folder) / 'experiments.json', data)
             fresh = self.report({PLAN_ID: 'pending'}, ([], None), root=folder)
             self.assertNotIn(EXPERIMENTS[0], ids(fresh))
-            self.assertIn(EXPERIMENTS[1], ids(fresh))
+            self.assertIn(NEXT_EXPERIMENT, ids(fresh))
             waiting = self.report(dict(LIVE), ([], None), root=folder)
             self.assertEqual([w['proposal_id'] for w in waiting['withdrawn']], [EXPERIMENTS[0]])
+
+
+class OneExperimentTests(unittest.TestCase):
+    """Ten planned experiments sat on his list from October with no expiry; now the best one is asked, for two weeks."""
+
+    def report(self, sent, now, day):
+        return runner_report(ROOT, 'makeyourmindup:' + day + ':runner', now, checks(), 'synthetic', True, 'fixture',
+                             sent=sent)[0]
+
+    def test_a_period_is_two_new_york_weeks(self):
+        start, ends = stale_asks.ask_period('2026-12-22T05:10:00Z')
+        self.assertEqual((start.isoformat(), ends), ('2026-12-14', instant('2026-12-28T05:00:00Z')))
+        self.assertEqual(stale_asks.ask_period('2026-12-28T05:10:00Z')[0].isoformat(), '2026-12-28')
+
+    def test_every_other_waiting_experiment_is_taken_back(self):
+        report = self.report({PLAN_ID: 'pending', QUESTIONS_ID: 'pending', **{e: 'pending' for e in EXPERIMENTS}},
+                             '2026-12-22T05:10:00Z', '2026-12-22')
+        validate_report(report)
+        self.assertEqual({w['proposal_id'] for w in report['withdrawn']}, set(EXPERIMENTS[1:]))
+        self.assertEqual(ids(report), [])
+        self.assertIn(EXPERIMENTS[0], holds(report, cc_loop.WAITING)[0])
+
+    def test_the_best_is_judged_on_subscribers_and_never_one_he_ruled_on_or_answered(self):
+        now = instant(NOW)
+        best = lambda sent: stale_asks.best_experiment(ROOT, now, sent)['experiment_id']
+        self.assertEqual(best({}), 'topic-landing')
+        self.assertEqual(SLUG_EXPERIMENT + best({EXPERIMENTS[0]: 'declined'}), NEXT_EXPERIMENT)
+        ruled = [e for e in read_json(ROOT / 'experiments.json')['experiments'] if e.get('ruling')]
+        self.assertTrue(ruled)
+        sent = {e: 'approved' for e in EXPERIMENTS if e not in [SLUG_EXPERIMENT + r['experiment_id'] for r in ruled]}
+        self.assertIsNone(stale_asks.best_experiment(ROOT, now, sent))
+
+    def test_it_expires_and_is_asked_again_in_the_next_two_weeks_as_a_new_payload(self):
+        first = cc_loop.experiment_proposals(ROOT, '2026-12-28T05:10:00Z')[0]
+        self.assertEqual(first['expires_at'], '2027-01-11T05:00:00Z')
+        asked = self.report({PLAN_ID: 'approved', QUESTIONS_ID: 'approved'}, '2026-12-28T12:00:00Z', '2026-12-28')
+        self.assertEqual(ids(asked), [EXPERIMENTS[0]])
+        same = already_sent(_Ledger(asked), instant('2026-12-29T12:00:00Z'), mode='synthetic')
+        self.assertEqual(ids(self.report(same, '2026-12-29T12:00:00Z', '2026-12-29')), [])
+        # A fortnight on it has expired in Control Center: asked once more, and never beside its old self.
+        later = already_sent(_Ledger(asked), instant('2027-01-11T12:00:00Z'), mode='synthetic')
+        self.assertEqual(later[EXPERIMENTS[0]], stale_asks.LAPSED)
+        again = self.report(later, '2027-01-11T12:00:00Z', '2027-01-11')
+        self.assertEqual(ids(again), [EXPERIMENTS[0]])
+        self.assertNotIn(EXPERIMENTS[0], [w['proposal_id'] for w in again.get('withdrawn') or []])
+        self.assertNotEqual(again['proposals'][0]['payload_sha256'], first['payload_sha256'])
+
+    def test_one_taken_back_is_asked_when_its_turn_comes(self):
+        sent = {PLAN_ID: 'pending', QUESTIONS_ID: 'pending', EXPERIMENTS[0]: 'declined',
+                **{e: stale_asks.WITHDRAWN for e in EXPERIMENTS[1:]}}
+        report = self.report(sent, '2026-12-23T05:10:00Z', '2026-12-23')
+        self.assertEqual(ids(report), [NEXT_EXPERIMENT])
+        self.assertNotIn('withdrawn', report)
+        self.assertNotIn(NEXT_EXPERIMENT, holds(report, stale_asks.WITHDREW)[0])
 
 
 class _Ledger:
@@ -234,7 +291,7 @@ class ProtocolTests(unittest.TestCase):
                     [{'proposal_id': W45[0], 'reason': 'Once.'}, {'proposal_id': W45[0], 'reason': 'Twice.'}]):
             with self.assertRaises(ValueError):
                 self.report(bad)
-        item = cc_loop.experiment_proposals(ROOT)[0]
+        item = cc_loop.experiment_proposals(ROOT, instant(NOW))[0]
         with self.assertRaises(ValueError):
             self.report([{'proposal_id': item['proposal_id'], 'reason': 'Both.'}], [item])
 

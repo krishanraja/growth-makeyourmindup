@@ -523,8 +523,9 @@ def _gap_head(gap):
         return 'the gap is not known this week (' + str(gap.get('reason') or 'no reading') + ')'
     if gap.get('current') is None:
         return 'not measured this week, target {:,}, U{}'.format(target, level)
-    return '{:,} of {:,} this week, U{}, short by {:,}'.format(gap['current'], target, level,
-                                                            max(0, target - gap['current']))
+    # The reading names its own week: Control Center's is the whole week just gone, never the week in hand.
+    return '{:,} of {:,} in the week of {}, U{}, short by {:,}'.format(gap['current'], target, gap['week_of'], level,
+                                                                     max(0, target - gap['current']))
 
 
 def priorities(root, gap):

@@ -52,8 +52,8 @@ class AiAnswersTest(unittest.TestCase):
             client = FakeClient()
             lines = ai_answers.sync(client, directive({'tracked': False, 'latest': None, 'request': None}), tmp)
             self.assertEqual(client.posted, [{'questions': ['Who actually gets paid when AI licenses the news?'], 'domains': ['home.makeyourmindup.ai']}])
-            self.assertIn('Asked AEO-Engine to track 1 reader question', lines[-1])
-            self.assertEqual(ai_answers.sync(FakeClient(fail=True), directive(None), tmp)[-1][:30], 'Could not ask AEO-Engine to tr')
+            self.assertIn('Asked answers-engine to track 1 reader question', lines[-1])
+            self.assertEqual(ai_answers.sync(FakeClient(fail=True), directive(None), tmp)[-1][:34], 'Could not ask answers-engine to tr')
 
     def test_a_request_on_file_or_an_unserved_directive_asks_nothing(self):
         client = FakeClient()
@@ -208,7 +208,7 @@ class ProposedQuestionsTest(unittest.TestCase):
     def test_a_failed_ask_stays_pending_for_the_next_run(self):
         ai_answers.approved_write(self.tmp, [decision(self.item)], NOW)
         lines = ai_answers.sync(FakeClient(fail=True), directive({'tracked': False, 'latest': None, 'request': None}), self.tmp, NOW)
-        self.assertIn('Could not ask AEO-Engine', lines[-1])
+        self.assertIn('Could not ask answers-engine', lines[-1])
         self.assertEqual(self.file()['ask'], 'pending')
 
     @mock.patch.object(ai_answers, 'decided', return_value=False)  # as the set stood before his ruling
@@ -461,7 +461,7 @@ class KitsTest(unittest.TestCase):
         standing = {'tracked': True, 'latest': None, 'request': {'id': 'r0', 'state': 'served', 'questions': 1},
                     'kits': [KIT_A, KIT_B, KIT_C, 'x'], 'misses': [{'question': 'Synthetic miss question?'}]}
         lines = ai_answers.sync(FakeClient(), detailed(standing), self.root)
-        self.assertIn('AEO-Engine serves 3 win kits for the publication; the answer job reads them first.', lines)
+        self.assertIn('answers-engine serves 3 win kits for the publication; the answer job reads them first.', lines)
         self.assertTrue(any(l.startswith('Left out 4 kit fixes that would put author or Person work') for l in lines))
         self.assertIn('1 kit could not be read and was left out.', lines)
         joined = '\n'.join(lines)
@@ -498,7 +498,7 @@ class KitsTest(unittest.TestCase):
             self.assertEqual(client.posted, [])
             lines = ai_answers.sync(client, detailed(other), tmp, NOW)
             self.assertEqual(client.posted, [{'questions': mine, 'domains': HOSTS, 'mode': 'replace'}])
-            self.assertIn('Asked AEO-Engine again to track 2 reader questions, replacing the request on file', lines[-1])
+            self.assertIn('Asked answers-engine again to track 2 reader questions, replacing the request on file', lines[-1])
             self.assertEqual(read_file(tmp)['ask'], {'request_id': 'r', 'asked_at': NOW, 'questions': 2,
                                                      'digest': ai_answers.request_digest(mine)})
             # The request on file still reads otherwise (Control Center kept fewer, say): never asked every day.
@@ -526,7 +526,7 @@ class KitsTest(unittest.TestCase):
             client = FakeClient()
             lines = ai_answers.sync(client, directive(other), tmp, NOW)
             self.assertEqual(client.posted, [{'questions': mine, 'domains': HOSTS}])
-            self.assertIn('Asked AEO-Engine again to track 2 reader questions, replacing the request on file', lines[-1])
+            self.assertIn('Asked answers-engine again to track 2 reader questions, replacing the request on file', lines[-1])
             self.assertFalse(any('win kit' in l for l in lines))
             data = read_file(tmp)
             self.assertEqual(data['ask'], {'request_id': 'r', 'asked_at': NOW, 'questions': 2,
@@ -609,14 +609,14 @@ class KitsTest(unittest.TestCase):
             filed = {'tracked': True, 'latest': None, 'request': {'id': 'r0', 'state': 'served', 'questions': 2,
                                                                   'digest': ai_answers.request_digest(ai_answers.configured(tmp)[0])}}
             lines = ai_answers.sync(FakeClient(fail=True), detailed(filed), tmp, NOW)
-            self.assertIn('Could not tell AEO-Engine of 1 shipped answer piece', lines[-1])
+            self.assertIn('Could not tell answers-engine of 1 shipped answer piece', lines[-1])
             self.assertNotIn('shipped_sent', read_file(tmp))
             client = FakeClient()
             lines = ai_answers.sync(client, detailed(filed), tmp, NOW)
             entry = {'question': SHIPPED['question'], **SHIPPED['shipped']}
             self.assertEqual(client.posted, [{'questions': [SHIPPED['question']], 'domains': HOSTS, 'mode': 'append',
                                               'shipped': [entry]}])
-            self.assertIn('Told AEO-Engine of 1 shipped answer piece', lines[-1])
+            self.assertIn('Told answers-engine of 1 shipped answer piece', lines[-1])
             self.assertNotIn(SHIPPED['question'], '\n'.join(lines))
             ai_answers.sync(client, detailed(filed), tmp, NOW)
             self.assertEqual(len(client.posted), 1)
@@ -673,7 +673,7 @@ class KitsCliTest(unittest.TestCase):
             code, text = cli.capture(['cc', 'start', '--job', 'daily', '--deliver', '--mode', 'synthetic', '--now', CC_NOW],
                                      stand, tmp)
             self.assertEqual(code, 0, text)
-            self.assertIn('AI-answer kits: 2 from AEO-Engine in ' + str(Path('.scratch/cc/ai-answers.txt')), text)
+            self.assertIn('AI-answer kits: 2 from answers-engine in ' + str(Path('.scratch/cc/ai-answers.txt')), text)
             saved = (Path(tmp) / '.scratch/cc/ai-answers.txt').read_text(encoding='utf-8')
             self.assertIn('Synthetic kit title alpha', saved)
             for words in KIT_WORDS:
@@ -713,7 +713,7 @@ class KitsCliTest(unittest.TestCase):
             self.assertEqual(asked[0]['body']['mode'], 'replace')
             self.assertEqual(asked[0]['body']['shipped'], [{'question': SHIPPED['question'], **SHIPPED['shipped']}])
             report = canonical_json(stand.posts('reports')[0]['body'])
-            self.assertIn('AEO-Engine serves 2 win kits for the publication', report)
+            self.assertIn('answers-engine serves 2 win kits for the publication', report)
             self.assertIn('Left out 4 kit fixes', report)
             for words in KIT_WORDS + (SHIPPED['question'], PLAIN['question']):
                 self.assertNotIn(words, text)
