@@ -1,0 +1,4 @@
+Status: The humour reads no longer lose a sound reading to how the reply cites a supplied fact. The pinned engine threw a whole reading away when the reply named the fact as `provided_facts[0]`, or put a target or an extra label where only one value fits: three of eight real replies saved from another caller. The pin is now f23129a, which keeps all eight and still refuses a fact that was not supplied or a quote that is not in the text. Not yet proven on a live read here.
+Next: Growth Publishing checks Content Engine's finished package and the handoff for the week of 28 December in jobs/mix.md by Sunday 27 December. Only a verified plan goes to the board.
+Retire: The humour reads install working code again.
+North Star check (2026-12-22): recalibration proposed. Keep the current ladder pending a fresh Substack source reading and Krish's decision. These checks measured no new subscribers.
