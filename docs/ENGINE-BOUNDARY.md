@@ -88,7 +88,8 @@ Growth reads nothing new:
   Growth has two kinds of row only: it is informed (stage 9: the finished, approved assets with their captions in the
   piece manifest, and the board pieces) and it is read (stages 0 and 10: its latest performance review in
   `docs/reviews`, at week open and at learn). The mix Growth plans is read through content-engine's pinned vendored
-  copy of `mix.json`, re-vendored when Growth changes it.
+  copy of `mix.json`, re-vendored when Growth changes it. `specs/vendored-copies.json` lists every Growth file
+  content-engine copies, with the places to update; the self-test fails when one changes and the record does not.
 
 Growth receives finished assets with their captions in the manifest and posts them; content-engine reads its reviews
 and the mix at week open and at learn.
