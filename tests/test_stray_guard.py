@@ -97,6 +97,22 @@ class StrayGuard(unittest.TestCase):
             self.assertFalse(self.guard(green(), [run('Outside app', None, status)]), status)
         self.assertFalse(self.guard(green(), statuses=[{'context': 'Outside status', 'state': 'pending'}]))
 
+    def test_judges_a_check_run_left_in_progress_by_its_conclusion_once_it_has_finished(self):
+        # content-engine #1065: now-md-untouched ended in success and still said in_progress three weeks later.
+        def left(conclusion, completed_at='2026-12-01T21:57:48Z', status='in_progress'):
+            return dict(run('Left running', conclusion, status), completed_at=completed_at)
+        for conclusion in ('success', 'skipped', 'neutral'):
+            for status in ('in_progress', 'queued'):
+                self.assertTrue(self.guard(green(), [left(conclusion, status=status)]), (conclusion, status))
+        for conclusion in ('failure', 'cancelled', 'timed_out', 'action_required', 'startup_failure', 'stale'):
+            self.assertFalse(self.guard(green(), [left(conclusion)]), conclusion)
+            self.assertIn(f'Left running: {conclusion}', self.said.getvalue())
+        # With no conclusion, or no time it ended, it is still running; so is a workflow run, which GitHub gives no such time.
+        for running in (left(None), left(''), left(None, None), left('success', None), left('success', '')):
+            self.assertFalse(self.guard(green(), [running]), running)
+            self.assertIn('Left running: pending', self.said.getvalue())
+        self.assertFalse(self.guard(green() + [left('success')]))
+
     def test_never_merges_until_every_required_workflow_has_run_and_succeeded(self):
         self.assertFalse(self.guard([]))
         self.assertFalse(self.guard([run('Another check')], [run('Outside app')]))
@@ -111,8 +127,9 @@ class StrayGuard(unittest.TestCase):
         self.assertFalse(self.guard(green(), more=1))
 
     def test_never_touches_a_pull_request_labelled_keep(self):
-        self.assertFalse(self.guard(green(), labels=['keep']))
-        self.assertEqual(self.wrote, [])
+        for label in ('keep', 'Keep', 'KEEP'):
+            self.assertFalse(self.guard(green(), labels=[label]), label)
+            self.assertEqual(self.wrote, [], label)
         self.assertTrue(self.guard(green(), labels=['docs']))
 
     def test_every_workflow_that_checks_a_pull_request_is_required(self):
