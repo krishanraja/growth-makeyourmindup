@@ -2,7 +2,7 @@
 repo: krishanraja/growth-makeyourmindup
 product: makeyourmindup growth engine
 as_of: 2026-12-22
-head: 5d82cce
+head: 26667e8
 lifecycle: live
 production_url: none
 state_doc: README.md
@@ -31,17 +31,20 @@ People who make the calls or make the work in the creative, arts, music, enterta
 
 Lifecycle: live. The detail is in `README.md`.
 
+- The stray guard and auto-merge merge a pull request only when every check on its head commit is finished and green, whatever its name, and the check workflow has run there. (2026-12-22)
+- The humour reads install working code again. humour-engine deleted an old build folder on 22 December, and pip then packaged the old copy still sitting in the commit this repository pinned, so the reader could not load. The pin is now ec752c3, which has no build folder. The readiness check now tries the reader itself, not only the package name. (2026-12-22)
+- The protocol copy is Control Center's 1.61.0 bundle, byte for byte. The weekly number has a reading again: the week of 14 December brought 0 new subscribers, counted by Control Center from Substack's emails. The maker drafts nothing until a weekly mix is approved, and no Brain Food has ever been sent; its next slot is Saturday 26 December, held until `run edition readiness` answers 4 of 4 and Krish approves its card. Whether any PC automation kept until 15 November still runs is unverified. (2026-12-22)
+- GitHub sometimes leaves a finished check saying it is still in progress. The stray guard now treats a check run that has a result and an end time as finished, and judges it by that result; a failed one still holds the merge, and one with no result yet is still running. The stray guard and auto-merge both leave a pull request labelled keep for Krish however the label is capitalised. (2026-12-22)
 - `specs/vendored-copies.json` now lists the two files content-engine copies from here, `specs/subscribe-route.json` and `mix.json`, and the self-test fails when either changes without that record. Content-engine's two copies equal these files as of 22 December (its #1184 for the route). (2026-12-22)
-- The engine now uses the weekly number Control Center writes, says plainly when no mix plan was built, and asks Krish one live question at a time. The North Star line changes only on a measured reading; no week after 9 November has one here. No plan exists for the week of 28 December. Whether any PC automation kept until 15 November still runs is unverified. (2026-12-21)
-- The runs are green and the number is not moving. The last measured week, 9 November, brought 0 new subscribers and that reading is five weeks old; the maker has drafted 0 posts a day for want of an approved weekly mix; and no Brain Food has ever been sent (makeyourmindup's publication.json, read 21 Dec, says sending false). The next Brain Food slot is Saturday 26 December, held until `run edition readiness` answers 4 of 4 and Krish approves its card. Each living document now points at the number and the next step. (2026-12-21)
 - The scheduled jobs all report green while the engine posts nothing: the maker has drafted 0 posts every day since at least 12 Nov (no approved weekly mix, mix_plan_not_reported), release reads 0 decisions and finds nothing to do on every run, measure judges 54 of 54 posts insufficient, and learn judged weeks with 0 posts (week of 30 Nov) and 1 post (week of 23 Nov). learn.yml now fails loudly when the judged week had no posts, after its file is committed. (2026-12-19)
 - Two format hypotheses from the Instagram inspo workbook are on file as lessons (instagram-sourced-headline-card, instagram-proof-on-slide-two), each seen on two independent accounts, and two planned experiments test them (ig-sourced-news-card, ig-proof-on-slide-two), on Krish's yes of 17 Dec 2026. Neither has started; content-engine makes both variants of each. (2026-12-17)
 - The first pair of experiment ig-sourced-news-card is set, on Krish's ruling of 17 Dec 2026: the Google Research Green Light card (content-engine made its command and facts; it is drawn on his computer) against the 26 Dec good-news carousel. The carousel carries several stories and the card one, so the pair is one observation of six, not a like-for-like test. (2026-12-17)
-- knowledge/README.md now points to Krish's Instagram inspo workbook in Drive by id, read by reference and never copied, with its reliance rules (capture status gates use, Published for chronology and Retrieved for capture history, verbatim text kept apart from analysis, repeats are not corroboration, cite the named producer) and the account roles; content-engine's lookalike step stays its one reader for ideas, identical-caption repost groups never steer a tool or price view, and it can never move a mix.json weight. Nothing was sent, posted, scheduled or spent. (2026-12-17) (2026-12-17)
-- AEO's win kits now reach Acquisition as candidate targets: each off-site move (with its route, page and reason when AEO serves them, else its host and source type) is written into the ignored .scratch/cc/ai-answers.txt with the job that drafts it, pitches, swaps, Acquisition or Engagement, under rule 5 and R100, and the report carries its count only. The weekly discoverability reading also counts, by public GET, the desk and newest edition pages that carry a text/markdown alternate and an llms.txt entry, counts only and only in Control Center. Nothing was sent, posted, scheduled or spent. (2026-12-15) (2026-12-15)
 
 ## What changed recently
 
+- 2026-12-22 Both counted only the runs named check. That is the only workflow on pull requests here today, so nothing slipped through, but a second one could have been red and ignored. The same gap was live in makeyourmindup's guard. A test now fails until a new workflow on pull requests is added to the guard's list.
+- 2026-12-22 The protocol copy was one version behind: Control Center moved to 1.61.0 at 01:32 UTC on 22 December, so the 21 December line that calls it current was true of 1.60.0 only. Each run says when the copy falls behind again (`protocol_copy`); a session then copies the bundle over byte for byte.
+- 2026-12-22 The stuck check was seen in content-engine (#1065), and this guard reads checks the same way. Both keep rules matched only the lower-case label.
 - 2026-12-22 #191 reworded `specs/subscribe-route.json` and did not say that content-engine's pinned copy was left behind; content-engine's #1184 brought it up to date.
 - 2026-12-21 Fleet sweep: the last whole week's reading counts for a week; no mix plan is a notice naming `jobs/mix.md`, loud once a week from the second week; experiments and recovery plays expire and are taken back; copy lint, protocol bundle and humour-engine are current; content-engine's week press can be read, both switches off. Nothing was sent, posted or spent.
 - 2026-12-21 README, AGENTS.md, the lanes page and the handover still described November as current, and named two repositories by their old names.
@@ -49,9 +52,6 @@ Lifecycle: live. The detail is in `README.md`.
 - 2026-12-15 Ruling (Krish, 2026-12-15) on Markdown copies, llms.txt and off-site citation routes prepared up to the send.
 - 2026-12-15 Ruling (Krish, 2026-12-15): do all the rest, approving the open AI-answers decisions.
 - 2026-12-10 Krish locked the plan on 10 Dec 2026 (questions 1, 3 and 4 answered yes).
-- 2026-12-09 B3, B4 and M1 of the ManyChat and Buffer plan Krish approved on 8 Dec 2026, the growth side. jobs/edition.md part C now records sent_at. Nothing was sent, posted, scheduled or spent, and no Buffer, ManyChat or Substack call was made.
-- 2026-12-09 B2 of the ManyChat and Buffer plan Krish approved on 8 Dec 2026, the gate and the link field. Nothing was sent, posted, scheduled or spent, and no Buffer or ManyChat call was made.
-- 2026-12-09 jobs/channel-audit.md (one section).
 
 ## What is next and what is waiting on Krish
 
@@ -63,7 +63,7 @@ Lifecycle: live. The detail is in `README.md`.
 - Waiting on Krish (29 October, not re-checked since): six set-up answers. The Canva Cowork prompt (retired with the Canva lane on 26 November); the Substack handle (@mindmake belongs to another profile named Mindmake); the Buffer plan purchase, his click; whether the blind send-test reader gets the North Star persona (`send_test.reader` in `social/share.json`) and whether share asks are refused beyond snackable posts (`share_cta_scope`); and his own handles and address that spell his name, which public copy can no longer carry.
 - Waiting on Krish (11 November, optional): one instruction from Control Centre's Engine drawer, to prove protocol 1.20.0 live end to end. The runner acks it received, then a workspace job or an engine session acks started, done or blocked.
 - Open elsewhere: the GA4 paid event name (`invariants/ga4.json`; `sign_up` is verified, 12 November), and the Wave 2 fields Control Center was asked to name on 29 October, not re-checked since (`docs/briefs/2026-10-29-wave2-content-engine-and-control-center.md`).
-- North Star check (2026-12-22): recalibration proposed. The deadline is 28 December and the last measured week, 9 November, brought 0, so the target cannot be met on time; Krish decides whether to rebase it, and a fresh Substack read (`jobs/subscribers.md`) comes first.
+- North Star check (2026-12-22): recalibration proposed. The deadline is 28 December and the week of 14 December brought 0, so the target cannot be met on time; Krish decides whether to rebase it, and a fresh Substack read (`jobs/subscribers.md`) comes first.
 
 ## Read next
 

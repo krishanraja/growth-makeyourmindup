@@ -1,4 +1,0 @@
-Status: The stray guard and auto-merge merge a pull request only when every check on its head commit is finished and green, whatever its name, and the check workflow has run there.
-Changed: Both counted only the runs named check. That is the only workflow on pull requests here today, so nothing slipped through, but a second one could have been red and ignored. The same gap was live in makeyourmindup's guard. A test now fails until a new workflow on pull requests is added to the guard's list.
-Next: a session builds and hands off the mix plan for the week of 28 December (`jobs/mix.md`), and Krish approves it on the publish board by Sunday 27 December.
-North Star check (2026-12-22): recalibration proposed. The deadline is 28 December and the week of 14 December brought 0, so the target cannot be met on time; Krish decides whether to rebase it, and a fresh Substack read (`jobs/subscribers.md`) comes first.

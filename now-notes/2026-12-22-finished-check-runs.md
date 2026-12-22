@@ -1,4 +1,0 @@
-Status: GitHub sometimes leaves a finished check saying it is still in progress. The stray guard now treats a check run that has a result and an end time as finished, and judges it by that result; a failed one still holds the merge, and one with no result yet is still running. The stray guard and auto-merge both leave a pull request labelled keep for Krish however the label is capitalised.
-Changed: The stuck check was seen in content-engine (#1065), and this guard reads checks the same way. Both keep rules matched only the lower-case label.
-Next: a session builds and hands off the mix plan for the week of 28 December (`jobs/mix.md`), and Krish approves it on the publish board by Sunday 27 December.
-North Star check (2026-12-22): recalibration proposed. The deadline is 28 December and the week of 14 December brought 0, so the target cannot be met on time; Krish decides whether to rebase it, and a fresh Substack read (`jobs/subscribers.md`) comes first.

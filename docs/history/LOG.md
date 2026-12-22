@@ -4,6 +4,23 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-22
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "What changed recently":
+
+- 2026-12-09 B3, B4 and M1 of the ManyChat and Buffer plan Krish approved on 8 Dec 2026, the growth side. jobs/edition.md part C now records sent_at. Nothing was sent, posted, scheduled or spent, and no Buffer, ManyChat or Substack call was made.
+- 2026-12-09 B2 of the ManyChat and Buffer plan Krish approved on 8 Dec 2026, the gate and the link field. Nothing was sent, posted, scheduled or spent, and no Buffer or ManyChat call was made.
+- 2026-12-09 jobs/channel-audit.md (one section).
+
+From "Where it is right now":
+
+- The engine now uses the weekly number Control Center writes, says plainly when no mix plan was built, and asks Krish one live question at a time. The North Star line changes only on a measured reading; no week after 9 November has one here. No plan exists for the week of 28 December. Whether any PC automation kept until 15 November still runs is unverified. (2026-12-21)
+- The runs are green and the number is not moving. The last measured week, 9 November, brought 0 new subscribers and that reading is five weeks old; the maker has drafted 0 posts a day for want of an approved weekly mix; and no Brain Food has ever been sent (makeyourmindup's publication.json, read 21 Dec, says sending false). The next Brain Food slot is Saturday 26 December, held until `run edition readiness` answers 4 of 4 and Krish approves its card. Each living document now points at the number and the next step. (2026-12-21)
+- knowledge/README.md now points to Krish's Instagram inspo workbook in Drive by id, read by reference and never copied, with its reliance rules (capture status gates use, Published for chronology and Retrieved for capture history, verbatim text kept apart from analysis, repeats are not corroboration, cite the named producer) and the account roles; content-engine's lookalike step stays its one reader for ideas, identical-caption repost groups never steer a tool or price view, and it can never move a mix.json weight. Nothing was sent, posted, scheduled or spent. (2026-12-17) (2026-12-17)
+- AEO's win kits now reach Acquisition as candidate targets: each off-site move (with its route, page and reason when AEO serves them, else its host and source type) is written into the ignored .scratch/cc/ai-answers.txt with the job that drafts it, pitches, swaps, Acquisition or Engagement, under rule 5 and R100, and the report carries its count only. The weekly discoverability reading also counts, by public GET, the desk and newest edition pages that carry a text/markdown alternate and an llms.txt entry, counts only and only in Control Center. Nothing was sent, posted, scheduled or spent. (2026-12-15) (2026-12-15)
+
 ## 2026-12-21
 
 Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
