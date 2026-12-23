@@ -1,28 +1,42 @@
-# Job: mix (next week's mix plan, built and sent)
+# Weekly mix handoff
 
-The maker drafts nothing until the week has a mix plan on Krish's publish board, and no scheduled job builds one: from
-29 October to 21 December 2026 no plan was sent, so the engine posted nothing while its runs stayed green. This is the
-written step. Claude owns the week's plan and mix (`AGENTS.md`, "Claude and Codex: who does what"), and there are no
-Claude schedules here (Ruling, Krish, 2026-10-29), so a publication session runs it on request, by Sunday, for the
-week that starts the next day. The maker names it on every week that has none (`docs/MAKER.md`, "With no plan at all").
-
-Read first: `docs/V5-REBRAND.md`, `docs/MIX.md`, `mix.json`, and `lists/mix-learn/for-<Monday>.json`, which the
-planner reads by itself.
+Growth Publishing checks the week starting on the next New York Monday by
+Sunday. No scheduled job builds the plan. An authorised publication session
+owns the mix. Content Engine owns the research, production and final copy.
+Check [the v5 rules](../docs/V5-REBRAND.md), [planner inputs](../docs/MIX.md),
+[`mix.json`](../mix.json) and any `lists/mix-learn/for-<Monday>.json` first.
 
 ## Check the handoff before asking for a decision
 
-| Most recent readback | Who acts next |
-|---|---|
-| `mix_plan_not_reported` or `no_mix_plan_two_weeks_running` | Growth Publishing checks the upcoming Monday and requests the missing package from Content Engine through the authorised session. There is no plan for Krish to approve. |
-| `slots_record_missing`, `mock_file_missing`, `mock_hash_mismatch` or `caption_missing` | Reconcile the exact version, slots and files against Content Engine’s manifest. Do not invent, substitute or reword anything. |
-| `mix_not_approved` | Verify that the correct current plan and exact decision are visible on the publish board. Only then can Krish decide. A decline, amendment or stale digest still holds. |
+1. **Match the week.** Read the target Monday on the Control Center Content
+   board. Compare its decisions with the latest merged Content Engine
+   `docs/plans/<Monday>-week/` gate, report and ideas. A later revision can
+   replace earlier refusals. Check the actual board day after any move.
+   Never infer a selection from an open idea, a research entry or a passed review.
+2. **Check the inputs.** Verify the claim, original primary source and
+   [source date](../docs/MIX.md#which-source-dates-qualify). For a clip,
+   check the actual footage and usage rights. Retain the current limits on
+   humour checks. Return any missing or failed evidence to Content Engine.
+3. **Check the package.** Match the exact files, hashes, covers, captions,
+   channel titles, review and any required manifest to the approved version.
+   Verify [Brain Food status](../docs/REFERRAL-EVIDENCE.md#is-a-saturday-promise-supportable)
+   before using a timing promise. An old mock or a placeholder cannot fill a gap.
+4. **Check distribution separately.** Verify the version, plan parts, slots
+   and [board decision](../docs/CONCEPT-MANIFEST.md#on-github-actions).
+   Apply [channel restrictions](../docs/PUBLISHING-AUTHORITY.md#current-channel-rules)
+   to the actual action. Report gaps without reallocating slots.
 
-Read the current week’s plan, previous decision and [channel restrictions](../engine/buffer_channels.py)
-before proposing new work. Keep the planning and publication steps separate.
-If a required source or humour check is unavailable or outside the authorised
-budget, leave that input unverified. Check [Brain Food status](../docs/REFERRAL-EVIDENCE.md#is-a-saturday-promise-supportable)
-before using a timing promise. A research record, placeholder or old mock
-does not satisfy the package check.
+| Evidence for the target week | Growth Publishing’s next step |
+|---|---|
+| `mix_plan_not_reported` or `no_mix_plan_two_weeks_running` | Check the package and the plan handoff. There is no Growth plan for Krish to approve. |
+| `slots_record_missing`, `mock_file_missing`, `mock_hash_mismatch` or `caption_missing` | Reconcile the exact records with Content Engine. Keep the affected work held. |
+| `mix_not_proposed` | Check whether any days have enough eligible options to show. Verify a real proposal exists before seeking a decision. |
+| `mix_not_approved` | Check the proposed IDs against approved options and their current days. Verify the weekly decision only if there are no individual approvals. |
+| `mix_hash_mismatch` or unreadable board | Hold the plan. Reconcile the version, days and formats against the board. Preserve all stops and declines. |
+
+[Reminder coverage](../docs/MAKER.md#with-no-approved-mix) depends on the
+standing plan’s listed Mondays. Verify the target week directly even when
+the maker exits successfully or no reminder arrives.
 
 ## Steps
 
@@ -53,8 +67,12 @@ does not satisfy the package check.
 
 ## Done means
 
-The handoff run is green, the week's plan is on the board, and the next maker run says `mix_not_approved` (waiting on
-his press) or drafts, never `mix_plan_not_reported`. Until his press nothing is drafted; until release, nothing posts.
+Read back the current version, parts, slots and mocks by digest. Confirm the
+matching proposal on the board. In the next existing maker receipt, check
+that `days` actually includes the target week. A matching plan awaiting a
+decision is still pending. A draft needs its own readback. Count delivery
+only from a matching sent receipt and use the [referral guide](../docs/REFERRAL-EVIDENCE.md)
+for attribution. Never rerun a live job to produce proof.
 
 ## Never
 

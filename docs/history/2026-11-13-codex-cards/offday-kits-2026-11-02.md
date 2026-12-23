@@ -1,3 +1,7 @@
+> **Historical.** Archived 13 November 2026. Do not run this card.
+> The current [ownership rules](../../ENGINE-BOUNDARY.md) apply.
+> Content Engine now makes every asset and writes every caption.
+
 ---
 card: offday-kits-2026-11-02
 kind: piece_kit

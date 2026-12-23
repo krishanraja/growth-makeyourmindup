@@ -4,6 +4,16 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-23
+
+Labelled four archived production cards as historical. The original text remains
+verbatim below each banner. See [production ownership](../ENGINE-BOUNDARY.md).
+
+- Archived [`offday-kits-2026-11-02.md`](2026-11-13-codex-cards/offday-kits-2026-11-02.md)
+- Archived [`sat-goodnews-photos-2026-11-07.md`](2026-11-13-codex-cards/sat-goodnews-photos-2026-11-07.md)
+- Archived [`sat-goodnews-v2-2026-11-07.md`](2026-11-13-codex-cards/sat-goodnews-v2-2026-11-07.md)
+- Archived [`sat-goodnews-v3-2026-11-07.md`](2026-11-13-codex-cards/sat-goodnews-v3-2026-11-07.md)
+
 ## 2026-12-22
 
 Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).

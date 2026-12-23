@@ -18,9 +18,8 @@ plan. For each week, in order:
 
 1. His authority: engine/run/autorelease.py week_state, the same rules release applies
    (the plan read back from Control Center by digest, his stops through decision.cc_readback,
-   and his one press on the board's mix, bound to the hash of the mix Growth proposes:
-   Ruling, Krish, 2026-10-30, "approve the week's mix once, let Growth fill it"). A no on the
-   week makes nothing; a hold makes nothing; a slot outside the approved mix is never made.
+   and his approved board options or a matching weekly decision). A decline or hold
+   blocks the week. A slot outside the approved mix is never made.
 2. The week's slots, from the slots record the handoff wrote beside the plan
    (cc_records.SLOTS, keyed by the plan's part digests). They are checked twice before
    use: rebuilt with the handoff's own validate_mix_plan against the concepts each part
@@ -75,15 +74,10 @@ plan. For each week, in order:
    Nothing here schedules, publishes or deletes; release.yml schedules each post, later,
    only while every gate still passes.
 
-With no approved weekly mix (Ruling, Krish, 2026-11-12: the maker asks him once a week instead of
-failing): when week_state says the week's plan is not reported, or reported and not yet approved
-on the board (NO_APPROVED_MIX), and the standing plan (specs/standing-plan.json) covers the week and
-he has not declined it, the maker makes nothing for that week and raises one ask on his list,
-"This week's mix isn't approved" (makeyourmindup:mixask:<ISO week>), only when that address is
-still empty, so every other run that week is silent about it. Until 26 Nov 2026 it also drafted X
-posts from the standing plan; that writer left with the rest of production (Ruling, Krish,
-2026-11-26: content-engine writes every caption). Once his mix is approved, the next run makes his
-plan.
+With no approved mix the maker drafts nothing. In weeks covered by the standing plan
+that he has not declined, a missing plan gets one notice (tell_no_plan) and a
+reported plan awaiting a board decision gets one ask (raise_ask). Outside those
+weeks the ordinary holds apply, with no standing notice or ask (make_week).
 A week whose only days in this run are rest days (the Sunday that ends a past week) has nothing
 to make: it is skipped and its hold, if any, noted in skipped_weeks, never failing the run.
 

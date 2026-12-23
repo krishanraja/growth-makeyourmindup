@@ -6,27 +6,18 @@ make time (its captions step), and the mix dispatch hands Growth the finished fi
 them into Buffer drafts, checks them and hands them off; a caption that fails a check goes back to content-engine and
 is never rewritten here (`docs/ENGINE-BOUNDARY.md`, "26 November 2026").
 
-The maker is a GitHub Actions job in lane L0 (`.github/workflows/maker.yml`,
-`engine/run/maker.py`, `growth.py run maker`). Every day at 04:30 UTC, just
-before or just after midnight in New York (Control Center's clock knocks it,
-with repository_dispatch `growth-mymu-maker` or a workflow_dispatch whose
-`trigger` is `control-center-clock`, both delivering as the schedule does;
-GitHub's own schedule at 04:33 is the backup), it makes the posts of the rest of
-today in New York (the slots release can still schedule) and all of
-tomorrow from the ideas Krish approved in the week's mix plan
-(`docs/MIX.md`), with content-engine's files and captions, saves each one in Buffer as a draft, and hands it off with
-its review. Because it always covers today as well as tomorrow, a run that
-starts late, or a night that was missed, never skips a day; what an earlier
-run made is already made, so the overlap makes nothing twice. Release (`release.yml`) then schedules each post about an hour
-before it is due, only while every gate still passes
-(`docs/CONCEPT-MANIFEST.md`). Without the maker, nothing turned an approved
-idea into a post unless a session did it.
+Control Center targets 04:30 UTC daily. GitHub’s 04:33 UTC schedule is the backup.
+The [maker workflow](../.github/workflows/maker.yml) checks the remaining
+slots today and those due tomorrow in New York. It uses the
+[board decision](CONCEPT-MANIFEST.md#on-github-actions) and the current
+plan for each day. A late run can overlap an earlier one, so the maker
+checks prior drafts before saving another. Release checks the exact
+placement again before any scheduling.
 
-It moves the North Star by keeping Instagram, YouTube Shorts, TikTok and X
-at three or four posts a day from the moment Krish says yes, with no session
-and no PC. Until he says yes to a week's mix, it makes nothing that week
-and asks him once only when the current plan is actually available for a
-decision. With no plan, [Growth Publishing owns the handoff](../jobs/mix.md).
+Read the run’s `days` and `weeks` first. A successful run covering this
+Wednesday and Thursday tells you nothing about next Monday. A slot in
+the plan can still be blocked by the [current channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules).
+With no plan, [Growth Publishing owns the handoff](../jobs/mix.md).
 
 **Before relying on a timing claim**, check the [publication evidence](REFERRAL-EVIDENCE.md#is-a-saturday-promise-supportable).
 The profile fallback can add a Saturday promise even when the edition is
@@ -120,15 +111,31 @@ that morning.
 
 ## With no approved mix
 
-Ruling (Krish, 2026-11-12): with no approved weekly mix, the maker asks him once a week instead of failing. Until
-26 November 2026 it also drafted X posts from the standing plan; that writer left with the rest of production
-(Ruling, Krish, 2026-11-26: content-engine writes every caption), so a week with no approved mix now makes nothing.
+The maker **makes nothing** for a week without an approved mix.
+Ruling (Krish, 2026-11-12) allows one weekly reminder. The standing plan
+stopped supplying X drafts when Content Engine took over every caption
+(Ruling, Krish, 2026-11-26).
 
-**When.** Step 1 says the week has no approved mix yet: its plan is reported
-and he has not approved it on the board (`mix_not_approved`,
-`mix_not_proposed`), and the standing plan (`specs/standing-plan.json`, W45 to
-W52) covers the week and he has not said no to it. Every other hold stays exactly as it was, and once
-he has said no to the standing plan the week holds loudly, as before.
+Inspect
+`holds`, `standing`, `skipped_weeks` and `drafted_from` together.
+The [standing plan](../specs/standing-plan.json) covers the Mondays of
+2 November through 21 December 2026. The reminder path applies only to
+a listed week while the plan is available and has not been declined.
+
+| What the maker reads | Inside the standing plan | Outside the standing plan |
+|---|---|---|
+| No reported plan | One missing-plan notice. A second consecutive week can fail the first run. | `mix_plan_not_reported` fails the run. No reminder or request for approval. |
+| No proposed days or no matching approval | One weekly request, subject to the checks below. Verify there is a real proposal before asking Krish. | `mix_not_proposed` or `mix_not_approved` can hold quietly with exit code 0. No reminder. |
+| Valid plan and matching approval | Apply all placement checks. | Apply the same checks. Reminder coverage grants no authority. |
+
+**Year change.** A run covering Sunday 27 and Monday 28 December can skip
+the Sunday in `2026-W52` and hold Monday in `2026-W53`. Friday 1 January
+2027 is still in `2026-W53`. Check the target Monday in [the handoff](../jobs/mix.md)
+instead of relying on a reminder. Never extend the frozen plan by editing its dates.
+[Maker tests](../tests/test_run_maker.py) cover the missing plan and the reported
+plan without a decision.
+
+The following notices apply only inside the covered weeks.
 
 **The ask.** The first run that finds such a week puts one ask on his list
 through the same report route every proposal of this engine takes: a live
@@ -156,7 +163,8 @@ built, and the runs stayed green for weeks. Once the plan is reported, the ask
 above applies.
 
 **Switching to his plan.** Every run reads the week's authority first. Once
-his mix is approved, the next run makes his plan's drafts (step 2 onwards).
+his mix is approved, the next run makes his plan’s eligible drafts only
+after the remaining checks pass (step 2 onwards).
 
 **A past week.** A week whose only day in the run is a rest day (the
 Sunday that ends it, beside Monday of the next) has nothing to make: it is
@@ -172,8 +180,7 @@ codes and counts only; the job summary says the same in a line a week.
 
 - Schedule, publish, queue or delete a post. Only release schedules, and
   only what passes every gate.
-- Touch LinkedIn, or any channel but this engine's pinned Instagram, YouTube,
-  TikTok and X channels (`engine/buffer_channels.py`).
+- Draft to TikTok or LinkedIn in Buffer. An X draft must stay unscheduled.
 - Use a mock file that is not one he approved, byte for byte.
 - Make a second draft of one idea on one channel in a week.
 - Write, rewrite or shorten a caption: every word is content-engine's, and only the subscribe route is added.

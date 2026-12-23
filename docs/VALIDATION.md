@@ -1,13 +1,65 @@
-# Validation and scope record
+# Verify a Growth handoff
 
-**Historical record of 17 October 2026.** It describes the first upgrade
-only, and its counts and limits are that day's. Current truth: the suite
-had 1,035 tests on 5 November 2026 (`python3 -m unittest discover -s tests`;
-`python growth.py --self-test` is what CI runs). CI is `check.yml`, on
-Ubuntu and Windows with Python 3.9 and 3.12. Control Center now takes this
-engine's reports through its engine protocol (`docs/CONTROL-CENTER-BRIEF.md`,
-`docs/ENGINE.md`, "Reporting to Control Center"), so the closing line about
-the API dropping rich fields describes the old packs route only.
+## Before merging
+
+From the repository root, run the same checks as [the test workflow](../.github/workflows/check.yml).
+
+```sh
+python growth.py --self-test
+python growth.py doctor --offline
+python growth.py dry-run
+python growth.py closeout check
+python growth.py closeout fold --dry-run
+```
+
+Check the pass, fail and skip counts. The full suite includes synthetic
+services. Some release fixtures simulate earlier channel settings. Check
+[the signed restrictions](PUBLISHING-AUTHORITY.md#current-channel-rules)
+separately. Never take a fixture approval into a live session.
+
+| Question | What to inspect |
+|---|---|
+| Does a recent source qualify across New Year? | [Date boundaries](../tests/test_mix.py) and the [original-source rule](MIX.md#which-source-dates-qualify) |
+| What happens when the standing plan ends? | [Maker holds](MAKER.md#with-no-approved-mix) and [tests](../tests/test_run_maker.py) |
+| Can a weekly approval override an individual choice? | [Competing approvals](../tests/test_board_mix.py) and [moved items](../tests/test_board_moves.py) |
+| Can a signup signal be counted twice? | [Replay, missing evidence and confirmation checks](REFERRAL-EVIDENCE.md#reproduce-without-credentials) |
+
+Check all runs for the exact proposed commit. The test matrix covers Python
+3.9 and 3.12 on Linux and Windows. Record independent review separately.
+No test here verifies a live send, eligible reader or new subscriber.
+
+## After merging
+
+1. Fetch `main`. Verify the merge commit is an ancestor and compare the
+   changed files with the tested revision. Verify the pull request is merged
+   and its branch is gone.
+2. Read the existing [fold job](../.github/workflows/check.yml) on `main`.
+   A merge by the Actions bot can leave the note for the hourly fold.
+   Check that [NOW.md](../NOW.md) shows the new status, next action and
+   dated North Star check, the folded note is gone and any retired text
+   reached the [history log](history/LOG.md). Preserve the last verified
+   subscriber reading until a newer one has evidence.
+3. Validate the updated checkout. For the documentation checks below,
+   `HARNESS` points to a separate, reviewed checkout of
+   [ai-harness](https://github.com/krishanraja/ai-harness/tree/16e5ebb2015701e9ca5bdc89db3c2e104d1f708c).
+   Use a checkout with enough local Git history to resolve the head stamped
+   in `NOW.md`. Neither command needs a credential or runs a publishing job.
+
+```sh
+node "$HARNESS/scripts/steward/validate.mjs" . --strict --repo growth-makeyourmindup --fleet "$HARNESS/docs/steward/fleet.json"
+node "$HARNESS/scripts/steward/audit-now.mjs" .
+```
+
+Inspect warnings even on a pass. Recheck a dated claim against its owner
+before retiring it. Keep the original text of archived material below a
+historical banner and index it in the log. The local checks establish the
+state of these files only. They cannot prove a nightly workflow is running.
+
+## Historical record of 17 October 2026
+
+The rest of this page describes the first upgrade. Its counts and access
+limits apply to that run. Current reporting follows the [Control Center
+protocol](control-center/ENGINE-PROTOCOL.md).
 
 Completed locally on 17 October 2026. The implementation is in the growth
 repository only. No Control Centre write, deployment, credential change,

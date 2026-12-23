@@ -7,12 +7,35 @@ and active holds. Check [AGENTS.md](../AGENTS.md) and the current approval
 record before acting. When a dated note below disagrees, use the current
 instructions and evidence.
 
-**Referral handover, 22 December 2026.** A `mix_plan_not_reported` notice
-belongs to Growth Publishing. Check [the weekly package and handoff](../jobs/mix.md)
-before seeking any approval. For Measurement, use the [referral guide](REFERRAL-EVIDENCE.md).
-A replayed daily GA4 total counts once. Missing evidence leaves attribution
-unknown. A green test, a scheduled slot and an actual delivery have different
-meanings. Treat the dated instructions below as history where superseded.
+## Week of 28 December 2026
+
+**Checked 23 December.** [Content Engine #1210](https://github.com/krishanraja/content-engine/pull/1210)
+superseded the refused draft in #1197. The [merged report](https://github.com/krishanraja/content-engine/blob/c64c27d2ad4a5439d271d931ad46da3e58652dee/docs/plans/2026-12-28-week/run-report.md)
+records 43 open ideas and a passing editorial review. The six daily Control
+Center views at 21:35 UTC showed research and reference material, with no
+selected piece. Check the [current board](https://controlcenter.krishraja.com/#/content?week=2026-12-28&day=mon)
+before acting. Do not repeat the earlier repair or assume a publish approval.
+
+**Growth Publishing by Sunday 27 December.** Follow the [weekly handoff](../jobs/mix.md).
+Check clip rights and the [news dates](MIX.md#which-source-dates-qualify)
+with Content Engine. Of 20 story entries in the five [Saturday options](https://github.com/krishanraja/content-engine/blob/c64c27d2ad4a5439d271d931ad46da3e58652dee/docs/plans/2026-12-28-week/ideas.json),
+only one is dated inside the window, 22 December. All four in the designated
+good-news option predate the cutoff. This screen applies only to potential
+positive-news inputs. It does not reject other editorial uses or approve the
+one entry. Verify the finished package and the [channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules).
+The [standing reminder](MAKER.md#with-no-approved-mix) ends with W52.
+
+**What ran on 23 December.** The [maker](https://github.com/krishanraja/growth-makeyourmindup/actions/runs/51324159622/job/158554642708)
+covered 23 and 24 December only. The W52 plan was missing
+(`mix_plan_not_reported`). Its notice had already been recorded. No draft was made.
+[Measurement](https://github.com/krishanraja/growth-makeyourmindup/actions/runs/51416878956/job/158875108074)
+reported insufficient evidence for all 52 posts. Control Center accepted
+the report. The [21:17 UTC release check](https://github.com/krishanraja/growth-makeyourmindup/actions/runs/51440242941/job/158955412179)
+read zero decisions and made zero changes. The [referral guide](REFERRAL-EVIDENCE.md)
+explains why confirmed subscriptions and returns remain unknown. No change
+to the proposed comparison or mix weights follows from these results.
+
+## Historical handovers
 
 **As of 12 November 2026.** `engine start` now shows Krish's open instruction first (`krish_instruction`; AGENTS.md, "His instruction"), and a session that acts on it closes with `instruction_ack`. A session closes out with one note in `now-notes/`, never an edit to `NOW.md`; the fold on main writes it in (AGENTS.md, "Closeout"). The live publish board is Control Centre's Content tab (AGENTS.md, "The publish board"). The maker had failed every run since 30 October on a loud hold: W45's mix plan reached Control Center without its slots record (`slots_record_missing`), and W44's and W46's never reached it (`mix_plan_not_reported`), so the maker has drafted nothing (`NOW.md`). The rest of this paragraph is from 5 November. Start from AGENTS.md, "Four engines": a session Krish opens with "Run Acquisition", "Run Engagement", "Run Publishing" or "Run Measurement" is that engine only, and its job file's first command (`python growth.py engine start NAME`) recovers its queue, handoffs and learnings. This handover, `jobs/daily-growth.md` and the existing automations were to keep running beside the engines. Make Your Mind Up outreach is this engine's, owned by Acquisition, and social engagement is Engagement's; Krish enacts both in his own Codex sessions on the exact payload he approves; only Mindmake's outreach stays with Control Center (AGENTS.md, "Outreach for Make Your Mind Up"). Buffer's TikTok short-video route is held; the native TikTok uploader is the alternative (`social/tools/buffer.json`). The latest North Star reading is 1 of 86 for the week of 2 November, read on 5 November (`NOW.md`); the week of 9 November is not measured yet. It supersedes the "30 October" reading named in the notes below. Where the notes or the 26 October prompt below disagree with AGENTS.md, AGENTS.md wins.
 

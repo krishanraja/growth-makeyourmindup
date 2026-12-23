@@ -67,8 +67,8 @@ Center and Buffer and prints the plan as counts, and sends no mutation.
    back by its exact payload_sha256 (its review record), and its week's
    authority from Control Center and the board (week_state: the plan in
    force read by digest, his stops through engine/run/decision.py
-   cc_readback, and mix_binding: his one press on content-engine's board,
-   approved on the hash of the mix Growth proposes from that same plan).
+   cc_readback, and mix_binding: individual options on their current board
+   days first, or the exact weekly mix only when there are no approved options).
    A post outside that mix (its day, its concept among that day's options,
    its channel:format in the option's format line) holds as
    outside_approved_mix, loud as scheduled_outside_mix when already live.
@@ -87,8 +87,8 @@ Center and Buffer and prints the plan as counts, and sends no mutation.
    channel that is neither kept nor on an open trial (decision 20). The whole
    week holds while the previous Saturday's Brain Food did not send
    (edition.edition_sent_at), and the Saturday Note line releases only once
-   that day's edition has sent. Built and off: WEEK_SCHEDULE_LIVE is False
-   until the reviewed change that signs decision 20.
+   that day's edition has sent. WEEK_SCHEDULE_LIVE remains False independently
+   of the signed channel restrictions.
 9. The keyword next step (M1). A released Instagram post whose caption ends on
    a keyword's line in specs/keywords.json is counted in the summary's
    next_steps. The step itself, 'Arm <KEYWORD> on Instagram post <id>', reaches
@@ -1123,10 +1123,9 @@ def week_state(cc, monday, decisions, state_root, now, root, proposals=(), board
     stops and the mix binding; or a hold. Never a local file.
 
     The plan in force is its highest numbered version record. Every decision, stop and decline is read
-    first: his no on any part stops the week before any part is trusted, and decision.cc_readback still
-    reads his stops, amended-away concepts and changed terms. Since 30 October the approval itself is his
-    one press on the board's mix (mix_binding), bound to the hash of the mix Growth proposes from this
-    same plan; a Control Center yes on the plan approves nothing on its own."""
+    first: his no on any part stops the week before any part is trusted. decision.cc_readback
+    still reads his stops, amended-away concepts and changed terms. The board's matching
+    options or weekly decision (mix_binding) are required in addition to the plan."""
     pid = mix_rules.proposal_id(monday)
     label = _week_label(monday)
     versions = cc_records.probe(cc, lambda n: cc_records.version_run_id(label, n), cc_records.VERSION, MAX_NUMBERED)
@@ -1171,7 +1170,7 @@ def week_state(cc, monday, decisions, state_root, now, root, proposals=(), board
     except (ValueError, KeyError, TypeError):
         return _held('concept_hold', 'plan_untrusted')
     # Since 30 October his yes on the plan in Control Center no longer approves anything (the board's mix
-    # press does, below); his no, a stop, an amended-away concept or his changed terms still stop or hold.
+    # binding does, below). A decline, stop, amended-away concept or changed terms still stop or hold.
     if record is None:
         code = _why_code(why)
         if code not in ('no_decision', 'not_approved', 'stale_approval'):
@@ -1220,17 +1219,13 @@ MIX_PENDING = ('mix_board_not_configured', 'mix_not_approved', 'mix_not_proposed
 
 
 def mix_binding(cc, board, monday, parts, read, cfg, root):
-    """(binding, None) when Krish's one press on the board approves the mix Growth itself proposes for the
-    week, else (None, a hold). Ruling (Krish, 2026-10-30): "approve the week's mix once, let Growth fill it".
+    """Return (binding, None) for the current board options or legacy weekly approval, else (None, hold).
 
-    Growth's proposal is rebuilt from its own kept plan, read back from Control Center by digest: the plan in
-    force (its parts, each concept recomputed to its concept_sha256) and its slots record (engine/run/maker.py
-    week_slots, checked against the words of part 1). From them engine/offday.py options lays out the board's
-    Off days and proposed_mix computes the days and the hash exactly as content-engine's week_mix does. The
-    press must say approved on that hash and those days. The binding then names, per day key, each option's
-    concept and its format line: a derived post goes out only as one of them (outside_mix). No press, or a
-    press not yet approved, holds quietly; a press on another hash holds loudly and the proposal is re-sent
-    in the summary (repropose)."""
+    Rebuild the proposal from the versioned plan and slots, checked by maker.week_slots.
+    Individual approvals take precedence. Only a proposed concept can bind, on its current
+    board day. With no individual approvals, the weekly days and mix hash must match.
+    The day, concept and format are checked again in outside_mix.
+    """
     from engine import offday
     from engine.run import board_tick, maker
     try:
@@ -1612,9 +1607,8 @@ WEEK_SCHEDULE_STAGE = 'week_schedule'
 WEEK_LINE_KINDS = ('post', 'question')
 QUESTION_CHANNEL = 'substack-notes'
 SATURDAY = 5
-# Built and off. On, a week_schedule press (his one press on the week's set on content-engine's board, or the same
-# decision in Control Center) schedules its lines. Turning it on starts real posting, so it changes only in the
-# reviewed commit that signs decision 20 (engine/buffer_channels.py DECISION_20_SIGNED), with the test that pins it.
+# Off. Enabling this would allow real scheduling. Signing decision 20 changed the
+# channel limits, leaving this separate switch off.
 WEEK_SCHEDULE_LIVE = False
 WEEK_APPROVED = {'decision': 'approved', 'stage': 'go_live'}
 
