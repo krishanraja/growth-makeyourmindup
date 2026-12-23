@@ -413,6 +413,27 @@ class MakerTests(unittest.TestCase):
         self.assertEqual((code, outcomes(summary)), (0, {'already_made': 4}), summary)
         self.assertEqual((len(self.buf.posts), len(self.cc.reports)), before)
 
+    def test_signed_channel_hold_keeps_other_drafts_and_never_duplicates_them(self):
+        # This module normally exercises the earlier unsigned rules. Apply the signed rules to the same four slots.
+        self.approved(routed=True)
+        with mock.patch.object(buffer_channels, 'DECISION_20_SIGNED', '2026-12-10'):
+            first, code = self.make()
+            self.assertEqual((code, first['holds'], first['mutations']), (1, {'draft_not_saved': 1}, 3), first)
+            posts = self.buf.posts
+            saved = set(posts)
+            self.assertCountEqual([p['channelService'] for p in posts.values()], ['instagram', 'twitter', 'youtube'])
+            self.assertEqual(len(autorelease.week_entries(self.cc.client(), WEEK, {})), 3)
+
+            again, code = self.make()
+            self.assertEqual((code, again['holds'], again['mutations']), (1, {'draft_not_saved': 1}, 0), again)
+            self.assertEqual(outcomes(again), {'already_made': 3, 'held': 1}, again)
+            self.assertEqual(set(self.buf.posts), saved)
+            self.assertEqual(len(autorelease.week_entries(self.cc.client(), WEEK, {})), 3)
+            self.assertTrue(all(p['status'] == 'draft' and p['dueAt'] is None for p in self.buf.posts.values()))
+            self.assertCountEqual([c['variables']['input']['channelId'] for c in self.creates()],
+                                  [BUFFER_CHANNEL_ID[c] for c in ('instagram', 'x', 'youtube')])
+            self.assertFalse(any(c['op'] == 'ScheduleDraft' for c in self.buf.calls))
+
     def test_the_subscribe_gate_refusal_keeps_its_own_code(self):
         # Defect 8 of the 8 Dec review: a create_draft the gate refused is subscribe_route_missing, never draft_not_saved.
         self.approved(routed=True)

@@ -116,8 +116,7 @@ Ruling (Krish, 2026-11-12) allows one weekly reminder. The standing plan
 stopped supplying X drafts when Content Engine took over every caption
 (Ruling, Krish, 2026-11-26).
 
-Inspect
-`holds`, `standing`, `skipped_weeks` and `drafted_from` together.
+Inspect `holds`, `standing`, `skipped_weeks` and `drafted_from` together.
 The [standing plan](../specs/standing-plan.json) covers the Mondays of
 2 November through 21 December 2026. The reminder path applies only to
 a listed week while the plan is available and has not been declined.
@@ -156,11 +155,10 @@ writes nothing.
 asked nothing. The first run that finds it reports one hold, at
 `makeyourmindup:mixplan-missing:<ISO week>`, naming the step a session runs
 (`jobs/mix.md`); later runs that week say `already_told`. When the week before
-had no plan either, that first run also fails (`no_mix_plan_two_weeks_running`),
-so GitHub emails him once a week and an engine that posts nothing never looks
-healthy. Until 21 December 2026 this case asked him to approve a mix nobody had
-built, and the runs stayed green for weeks. Once the plan is reported, the ask
-above applies.
+had no plan either, that first run also fails (`no_mix_plan_two_weeks_running`).
+Later runs can pass without a draft. Check the hold and plan records directly.
+Before 21 December 2026 the maker asked for approval even when the plan
+was missing. The weekly request now requires a reported plan.
 
 **Switching to his plan.** Every run reads the week's authority first. Once
 his mix is approved, the next run makes his plan’s eligible drafts only
@@ -286,9 +284,21 @@ GitHub repository secrets, read only on the runner:
 Every hold has a code in the run's summary. A hold that means a person must
 look (a slots record that does not match the plan, a missing mock manifest,
 a draft saved but not handed off, a draft whose files Buffer changed) fails
-the run, so GitHub emails Krish. A week with no approved mix is not one of
-them: it makes nothing and is asked once ("With no approved mix"). A hold on one post (its caption,
-its review, one file) leaves the rest of the day to be made.
+the run. For a missing plan or decision, [check the week and reminder
+coverage](#with-no-approved-mix). A hold on one post can leave the
+other slots free to proceed.
+
+**If the run reports `draft_not_saved`, check what already exists.** Read
+the slot counts, Buffer drafts and Control Center handoff together. A
+channel refusal and an uncertain save can share this code. Never infer
+that all writes failed or repeat a save on that basis.
+
+The [signed-channel test](../tests/test_run_maker.py) uses four synthetic
+slots. The maker blocks TikTok before sending a draft to Buffer under the
+[current channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules).
+Instagram, X and YouTube each have one unscheduled draft. On the next
+pass the maker recognises all three, makes no new drafts and still reports
+the hold. This example grants no publishing permission.
 
 Some failures stop the whole run at once, loudly, and make nothing more:
 a draft Buffer did not keep as a draft (`draft_not_a_draft`), a handoff that

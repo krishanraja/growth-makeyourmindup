@@ -2,7 +2,7 @@
 
 ## Before merging
 
-From the repository root, run the same checks as [the test workflow](../.github/workflows/check.yml).
+From the repository root, run the [self-test job](../.github/workflows/check.yml) commands and preview the closeout.
 
 ```sh
 python growth.py --self-test
@@ -22,11 +22,15 @@ separately. Never take a fixture approval into a live session.
 | Does a recent source qualify across New Year? | [Date boundaries](../tests/test_mix.py) and the [original-source rule](MIX.md#which-source-dates-qualify) |
 | What happens when the standing plan ends? | [Maker holds](MAKER.md#with-no-approved-mix) and [tests](../tests/test_run_maker.py) |
 | Can a weekly approval override an individual choice? | [Competing approvals](../tests/test_board_mix.py) and [moved items](../tests/test_board_moves.py) |
+| Can a failed run leave drafts behind? | [Readback after a partial save](MAKER.md#when-it-holds) and the [signed-channel replay test](../tests/test_run_maker.py) |
 | Can a signup signal be counted twice? | [Replay, missing evidence and confirmation checks](REFERRAL-EVIDENCE.md#reproduce-without-credentials) |
 
 Check all runs for the exact proposed commit. The test matrix covers Python
-3.9 and 3.12 on Linux and Windows. Record independent review separately.
-No test here verifies a live send, eligible reader or new subscriber.
+3.9 and 3.12 on Linux and Windows. On pull requests, also check the
+[shared font rule](https://github.com/krishanraja/ai-harness/blob/main/.github/workflows/font-rule.yml).
+It checks additions against the base. A skipped font job on a branch push
+is expected. Use the pull request result. Record independent review
+separately. No test here verifies a live send, eligible reader or new subscriber.
 
 ## After merging
 
@@ -49,6 +53,12 @@ No test here verifies a live send, eligible reader or new subscriber.
 node "$HARNESS/scripts/steward/validate.mjs" . --strict --repo growth-makeyourmindup --fleet "$HARNESS/docs/steward/fleet.json"
 node "$HARNESS/scripts/steward/audit-now.mjs" .
 ```
+
+Fetch `main` again before closing. A later commit can leave the status
+behind even when the earlier fold passed. If the strict check reports a
+newer change, inspect it and check for a pending note. Verify the next
+fold against the combined changes. If a note is missing, use the
+[closeout procedure](../AGENTS.md#closeout). Never edit the head stamp by hand.
 
 Inspect warnings even on a pass. Recheck a dated claim against its owner
 before retiring it. Keep the original text of archived material below a
