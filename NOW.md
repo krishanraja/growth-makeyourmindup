@@ -2,7 +2,7 @@
 repo: krishanraja/growth-makeyourmindup
 product: makeyourmindup growth engine
 as_of: 2026-12-23
-head: 315c6b8
+head: 9ae6881
 lifecycle: live
 production_url: none
 state_doc: README.md
@@ -31,6 +31,7 @@ People who make the calls or make the work in the creative, arts, music, enterta
 
 Lifecycle: live. The detail is in `README.md`.
 
+- A maker run can fail with draft_not_saved after saving other slots. Check Buffer and the Control Center handoff before any retry. In an offline test, the maker kept three unscheduled drafts and created no duplicates on replay. (2026-12-23)
 - Content Engine’s 28 December ideas passed review. No piece was selected in the six daily views checked on 23 December. The maker saw no plan for 23 and 24 December. Measurement had insufficient evidence for all 52 posts. (2026-12-23)
 - The humour reads no longer lose a sound reading to how the reply cites a supplied fact. The pinned engine threw a whole reading away when the reply named the fact as `provided_facts[0]`, or put a target or an extra label where only one value fits: three of eight real replies saved from another caller. The pin is now f23129a, which keeps all eight and still refuses a fact that was not supplied or a quote that is not in the text. Not yet proven on a live read here. (2026-12-22)
 - Measurement and Sunday learning now withhold credit for disputed keys, conflicting GA4 totals and missing days. Confirmed subscriptions per eligible reader and consented return remain unknown. (2026-12-22)
@@ -38,10 +39,10 @@ Lifecycle: live. The detail is in `README.md`.
 - The protocol copy is Control Center's 1.61.0 bundle, byte for byte. The weekly number has a reading again: the week of 14 December brought 0 new subscribers, counted by Control Center from Substack's emails. The maker drafts nothing until a weekly mix is approved, and no Brain Food has ever been sent; its next slot is Saturday 26 December, held until `run edition readiness` answers 4 of 4 and Krish approves its card. Whether any PC automation kept until 15 November still runs is unverified. (2026-12-22)
 - GitHub sometimes leaves a finished check saying it is still in progress. The stray guard now treats a check run that has a result and an end time as finished, and judges it by that result; a failed one still holds the merge, and one with no result yet is still running. The stray guard and auto-merge both leave a pull request labelled keep for Krish however the label is capitalised. (2026-12-22)
 - `specs/vendored-copies.json` now lists the two files content-engine copies from here, `specs/subscribe-route.json` and `mix.json`, and the self-test fails when either changes without that record. Content-engine's two copies equal these files as of 22 December (its #1184 for the route). (2026-12-22)
-- Two format hypotheses from the Instagram inspo workbook are on file as lessons (instagram-sourced-headline-card, instagram-proof-on-slide-two), each seen on two independent accounts, and two planned experiments test them (ig-sourced-news-card, ig-proof-on-slide-two), on Krish's yes of 17 Dec 2026. Neither has started; content-engine makes both variants of each. (2026-12-17)
 
 ## What changed recently
 
+- 2026-12-23 The validation guide covers the shared font check and how to verify a closeout when another change lands. No live drafts were made in these checks.
 - 2026-12-23 The weekly handoff separates editorial review, plan approval and channel limits. Offline tests cover the year change and competing board decisions. No permissions changed.
 - 2026-12-22 The GA4 reader counts a replay once. The referral guide and offline tests cover delivery, consent, signup and recovery. No publishing authority or mix weight changed.
 - 2026-12-22 Both counted only the runs named check. That is the only workflow on pull requests here today, so nothing slipped through, but a second one could have been red and ignored. The same gap was live in makeyourmindup's guard. A test now fails until a new workflow on pull requests is added to the guard's list.
@@ -51,7 +52,6 @@ Lifecycle: live. The detail is in `README.md`.
 - 2026-12-21 Fleet sweep: the last whole week's reading counts for a week; no mix plan is a notice naming `jobs/mix.md`, loud once a week from the second week; experiments and recovery plays expire and are taken back; copy lint, protocol bundle and humour-engine are current; content-engine's week press can be read, both switches off. Nothing was sent, posted or spent.
 - 2026-12-21 README, AGENTS.md, the lanes page and the handover still described November as current, and named two repositories by their old names.
 - 2026-12-19 A false-green sweep of the scheduled workflows: learn committed an empty verdict file and passed, so a week with no posts was never seen.
-- 2026-12-15 Ruling (Krish, 2026-12-15) on Markdown copies, llms.txt and off-site citation routes prepared up to the send.
 
 ## What is next and what is waiting on Krish
 
