@@ -17,10 +17,8 @@ Decision 20 (the ManyChat and Buffer plan Krish approved on 8 Dec 2026, B1 and B
 social media plan he locked on 10 Dec 2026) keeps four channels (KEPT_CHANNELS: Threads stays open and fed by
 Buffer), trials Facebook to a last day (TRIAL_CHANNELS), lets Krish's X take only drafts that wait for his approval
 in seven weekly slots (APPROVAL_ONLY_CHANNELS) and freezes TikTok in Buffer, because he uploads it natively
-(PROPOSED_FROZEN). It is built and off: until Krish signs decision 20, DECISION_20_SIGNED is None, frozen_channels() is empty and
-nothing here changes which posts can go out or what Control Center is told. Signing is one reviewed change:
-the date he signed goes in DECISION_20_SIGNED, and the test that pins it changes in the same commit. Signing stops
-new writes on a frozen channel only: its history is still read and measured (write_errors, below).
+(PROPOSED_FROZEN). Krish signed on 10 December 2026. A frozen channel's history remains readable.
+The Control Center report includes draft-only channels. Check write_errors for the actual operation.
 """
 from . import owners
 from .core import today as ny_today
@@ -57,12 +55,11 @@ DENIED_CHANNELS = {'6ae09bba2f1f5ed648e9cbfc': 'fulltime.fm TikTok',
                    '6ae0973f2f1f5ed648e9a327': 'yourdoghasnotes TikTok',
                    '6ae096872f1f5ed648e99b6d': 'yourdoghasnotes Instagram'}
 
-# Decision 20, as proposed. The channel keys are this table's: Substack is 'substack-notes', Krish's
+# Decision 20, signed 10 December 2026. The channel keys are this table's: Substack is 'substack-notes', Krish's
 # profile that carries Notes. Kept channels post; a trial channel posts through its last New York day
 # (inclusive) and is refused after it unless Krish extends the date here; an approval-only channel takes
 # only an unscheduled draft, which waits in Buffer for Krish's yes, and never a scheduled post; a frozen
-# channel takes no write at all. Krish has not signed it yet, so DECISION_20_SIGNED is None and none of it
-# is in force.
+# channel takes no write at all.
 # Personal social media plan, locked 10 Dec 2026 (https://claude.ai/artifact/HkL8VC7PM3nnBD9iCwB4JN,
 # questions 1, 3 and 4): Threads is kept and fed by Buffer; X @TheRealKrisho posts as Krish, one a day,
 # each post saved as a draft that needs his approval, with Buffer's 28 weekly X slots cut to 7; TikTok

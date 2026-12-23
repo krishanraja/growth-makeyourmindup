@@ -1,36 +1,46 @@
 # Publishing authority
 
-Rulings: Krish, 26 October 2026. The latest X/TikTok clarification supersedes
-this day's earlier personal-drafts-only instruction for those two accounts.
+## Current channel rules
 
-**Current as of 26 November 2026.** The sections below are dated, and a later
-one wins where it says so. In short:
+Check the [signed settings](../engine/buffer_channels.py) for the exact account, action and New York day.
+Decision 20 took effect on 10 December 2026. Its limits apply even if the planner produced a slot,
+a capability check passed or the board shows an approval. Read access to past posts continues.
 
-- The publication emails its whole list once a week: the weekly edition,
-  Brain Food (Ruling, Krish, 2026-12-01), Saturday 08:00 New York, scheduled only on Krish's Approve for send bound
-  to the edition's sha256. A series piece goes to the web and the app and
-  never emails the whole list (25 November, below).
-- Claude, not Codex, schedules in Buffer. Codex keeps only the weekly
-  edition's Substack editor step, on the worker (25 November, below).
-- Since 26 November 2026 content-engine makes every asset and writes every
-  caption (Ruling, Krish: "I believe that growth should move all asset
-  production to Content Engine"); this engine posts what it finishes. No
-  authority below changes: where a line says this engine makes or builds a
-  post, read that it makes the Buffer draft of content-engine's asset.
+| Channel | What Growth can do through Buffer |
+|---|---|
+| Instagram and YouTube | Use only the approved placement after the applicable mix or per-post checks, including format and account. |
+| X | Save an unscheduled draft for Krish to approve in Buffer. The plan allows seven weekly slots. Growth cannot schedule it. |
+| TikTok | No writes, including drafts and carousels. Krish handles native uploads. |
+| Facebook | The trial includes 27 December 2026. From 28 December both drafts and scheduling are blocked unless Krish extends it. An Instagram approval cannot extend it. |
+| Threads and Substack Notes | Each needs its own signed payload. Neither inherits a mix approval. |
+| Personal LinkedIn | Outside this engine. Growth Mindmake owns the channel. |
 
-- Derived (filler) posts on Instagram, YouTube, TikTok and X release from his
-  one "Approve this week's mix" press on content-engine's board, inside every
-  other gate (30 October, below).
-- Series (Monday, Wednesday, Friday) posts still need his per-post Control
-  Center go-live. Threads, Substack Notes and Facebook still sign post by post.
-- Krish's personal LinkedIn is growth-mindmake's, not this engine's
-  (13 November, below). This engine drafts, queues, taps, schedules and pins
-  nothing there; he still clicks every post growth-mindmake prepares.
-- Buffer's TikTok short-video route is held after a provider rejection; the
-  alternative is the native TikTok uploader under the applicable approval
-  (5 November, below).
-- Make Your Mind Up outreach and social engagement are his own hands, in his
-  Codex sessions, on the exact payload he approves (5 November, below).
+A channel listed as allowed in a Control Center report can be **draft only**. The list includes X because
+the [report](../engine/buffer_channels.py) checks draft eligibility. Recheck the intended write with
+`write_errors`. Keep missing placements visible. Never switch accounts or substitute another channel.
+
+## Which decision applies
+
+- Only Krish selects ideas in Control Center. An editorial check, a selected idea and a finished package
+  are separate steps. Content Engine supplies the approved files, captions, titles and covers.
+- For a derived post, match the current plan and [board decision](CONCEPT-MANIFEST.md#on-github-actions).
+  An individual option can move days. Read its current day and apply the channel rules above.
+  The independent [`week_schedule` switch](../engine/run/autorelease.py) remains off. Signing
+  the channel limits left it off.
+- A series post needs its own Control Center go-live. A piece on the web or in the app does not trigger
+  a list email. Brain Food requires [edition readiness](../jobs/edition.md) and Krish’s approval for
+  the exact package. Check [the live publication signal](REFERRAL-EVIDENCE.md#is-a-saturday-promise-supportable)
+  before promising a send date.
+- Claude owns Buffer scheduling. Codex handles the authorised weekly edition step on the worker.
+  Outreach and social engagement remain Krish’s actions on the exact payload he approves.
+
+The [channel tests](../tests/test_buffer_channels.py) cover the signed rules. Some release tests explicitly
+simulate the earlier unsigned state to isolate the mechanics. Their example writes confer no permission.
+
+## Historical rulings
+
+The dated records below preserve the earlier decisions. Apply later restrictions first, including the
+current channel rules above, whenever an earlier example describes broader access.
 
 ## Approved content: delegated packaging and cadence
 

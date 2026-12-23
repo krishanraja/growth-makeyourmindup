@@ -24,9 +24,8 @@ channels right now, the faster we learn."
   divergence-engine");
   to check a hook by hand, `python growth.py divergent score --problem TEXT --ideas-file F --obvious-file F`
   (AGENTS.md, "At will");
-- `--mocks FILE`: `{concept_id: {claim, mock_sha256, style_card?}}` once the mocks exist (each mock made in a Claude
-  session with the Codex plugin building it, R126; content-engine's `docs/CAROUSEL-STANDARD.md`, "How a carousel
-  is made", never by a scheduled job); `style_card` names the
+- `--mocks FILE`: `{concept_id: {claim, mock_sha256, style_card?}}` once the mocks exist (Content Engine supplies the files
+  and copy under the [handoff contract](ENGINE-BOUNDARY.md)); `style_card` names the
   inspiration card Krish ticked as a style to use within a week that the mock was made in (protocol 1.21.0,
   `docs/ENGINE.md`), never part of the hash he approves;
 - `--learn FILE`: last week's `mix learn` output.
@@ -36,11 +35,28 @@ is four; on Monday, Wednesday and Friday the piece's own cut takes one slot, so
 the mix fills three there and four on the other days, never under the floor of
 three (`daily_posts_target` and `daily_posts_floor` in `social/channels`).
 Times are New York: 08:30, 12:30, 17:30 and 20:30, the series slot at 12:30.
-Since 5 November 2026 Buffer TikTok short-video is held after a provider
-rejection (`social/tools/buffer.json`, lesson `tiktok-buffer-video-hold`), so
-release holds a TikTok video slot; the native TikTok uploader, under the
-applicable approval, is the alternative. TikTok carousels through Buffer stay
-verified.
+These are **planning targets**. Sunday stays a rest day. Check each
+remaining placement against the [channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules).
+The planner can allocate a slot on a channel that Buffer cannot schedule.
+
+## Which source dates qualify
+
+For `positive_news`, [`idea_pool`](../engine/mix.py) requires the primary
+source’s HTTPS URL and original `source_date` in `YYYY-MM-DD` form. The
+range runs from Monday minus [`fresh_days`](../mix.json) through the Sunday
+ending that week, inclusive. Use only published sources that can be checked.
+A new edit, retrieval date or board review never resets a source’s age.
+
+For Monday 28 December 2026 the range is 21 December through 3 January.
+A story dated 20 December fails. One dated 21 December clears the date
+check alone. Check each claim separately before treating a round-up as a
+news input. The planner reads the single date supplied for an idea and
+cannot establish the dates of the other stories for you. Keep the original
+evidence with Content Engine. Never apply this rule to unrelated lanes.
+
+Check `refused_ideas`, unfilled `shortfalls` and concepts with `ready: false`
+separately. A slot can have a concept while its claim or mock is still missing.
+The [boundary test](../tests/test_mix.py) covers both ends of the year change.
 
 ## The lanes and the ratio
 
@@ -73,27 +89,24 @@ slots (`engine/mix.py` has no inactive lane): each goes in, with its weight, onl
 - **brain_food_carousel**: Saturday morning, beside the email. The week's three best questions as a carousel from the
   v5 Library, last slide "Brain Food, free every Saturday".
 
-Next: content-engine draws the question card from the Library and Krish sees the mock (the one-press rule below).
+Content Engine supplies the mock for review. Check [Brain Food status](REFERRAL-EVIDENCE.md#is-a-saturday-promise-supportable)
+before using either example’s timing claim.
 
-## One press: the idea and the mock
+## Which approval counts
 
-Since 30 October (Ruling, Krish, 2026-10-30: "approve the week's mix once,
-let Growth fill it"; R124) the press that approves the filler lane is his
-"Approve this week's mix" on content-engine's Sunday board, bound to the
-hash of the mix Growth proposes from this plan (`docs/CONCEPT-MANIFEST.md`,
-On GitHub Actions). His yes on the plan below no longer approves on its own;
-his no and his amendments still stop.
+An editorial idea, a selected piece and a distribution decision are different
+records. The [current board decision](CONCEPT-MANIFEST.md#on-github-actions)
+uses individually approved options first. Where none exist, an earlier weekly
+approval can apply only to the exact days and mix digest. A change of day
+follows the board. A refusal on any plan part stops the week.
 
-A concept is one idea, its one claim and its mock files, bound by
-`concept_sha256` (`engine/concepts.py`). The planner's output carries one
-proposal: stage `plan` behind `strategy`, its exact payload the mix and each
-ready concept with its hash. The Sunday report job carries it when
-`.scratch/mix/plan-<Monday>.json` exists (`engine/cc_loop.py`, `mix_proposal`).
-His yes approves each ready concept at its hash; deleting or changing a
-concept's line in his amended version stops that concept (`mix.approved_map`,
-`mix.amended_out`), under every later version too; changing or adding any
-other line approves none until a plan carrying his change is approved; his no
-on any part of any version approves none and stops them all.
+The planner proposes one idea, claim and set of mock files per concept,
+bound by `concept_sha256`. When a local plan file exists, the Sunday report
+can carry its proposal. A yes on that proposal alone gives the live maker
+no authority. Removed or altered concept lines stay stopped across versions.
+Changes to the terms require reconciliation before release.
+
+### Local run specs
 
 Then `growth.py run new --start <Monday> --mix <plan file>` puts the ready
 concepts in the week's spec. In the loop's own run, right after it reads his
@@ -142,22 +155,15 @@ posts made from it (no separate `creative_approval_ref`).
 
 ## Live: the readback
 
-Concept approval is built, tested and wired into the loop's run (R104): his
-decision on the week's mix plan reaches decision.json in the run that reads
-it, and every later run checks it again and withdraws what no longer holds.
-It acts only once a week's plan has been reported, he has decided it, the
-week's spec carries its concepts and a release session runs `run release`;
-built and wired is not activated, and no post has gone out this way yet. A
-release session then plans up to 16 concept posts a day on these channels plus
-their readbacks (`docs/RUN.md`, Budgets). Scheduling stays with the one
-release executor; nothing here calls Buffer.
+A local spec lets an operator inspect readiness. It proves neither delivery
+nor permission to schedule. Check the current plan version, slots and board
+decision on every run. Preserve prior decisions and any stricter holds.
 
 On GitHub Actions (L0) the plan goes to Control Center through the handoff
 (`growth-mix-plan`), in parts of at most 8,000 characters when a full week is
 longer, and `engine/run/autorelease.py` reads his decision and the plan back
-from Control Center by digest each run, with the same rules
-(`docs/CONCEPT-MANIFEST.md`, On GitHub Actions). Built and tested, not yet
-activated: no post has gone out this way. Every part expires when its week
+from Control Center by digest each run, then checks the board as described
+[above](#which-approval-counts). Every part expires when its week
 ends, a plan for a week that is already over is refused whole (`week_over`),
 and the runner takes back any part still waiting on him once the week is
 over (Ruling, Krish, 2026-11-12; `engine/stale_asks.py`).

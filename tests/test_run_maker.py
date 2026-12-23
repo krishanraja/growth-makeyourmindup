@@ -1029,6 +1029,30 @@ class MakerTests(unittest.TestCase):
         directives = [c for c in self.cc.calls if c['method'] == 'GET' and c['path'].endswith('/directive')]
         self.assertEqual(len(directives), 1, 'the directive is read once a run')
 
+    def test_a_week_outside_the_standing_plan_does_not_borrow_its_reminders(self):
+        # The Sunday run looks into Monday. New Year's Day still belongs to the same ISO week.
+        for now in ('2026-12-27T16:00:00Z', '2027-01-01T16:00:00Z'):
+            with self.subTest(now=now):
+                summary, code = self.make(now=now)
+                self.assertIn('2026-W53', summary['weeks'])
+                self.assertEqual((code, summary['holds']), (1, {'mix_plan_not_reported': 1}), summary)
+                self.assertEqual((summary['standing'], summary['mutations']), ({}, 0))
+        self.assertFalse(any(c['method'] == 'POST' for c in self.cc.calls))
+        self.assertEqual((self.creates(), self.words.calls), ([], []))
+
+    def test_reported_plan_outside_standing_weeks_still_needs_a_board_decision(self):
+        ideas = [dict(IDEAS[0], source_date='2026-12-22'), *IDEAS[1:]]
+        plan = mix.plan(inventory_of(0), '2026-12-28', ideas,
+                        {NEWS: {'claim': CLAIM, 'mock_sha256': [sha(d) for d in DRIVE.values()]}}, urgency=4)
+        receipt, code = self.handoff(dispatch_of(plan), now='2026-12-27T13:00:00Z')
+        self.assertEqual(code, 0, receipt)
+        self.cc.calls = []
+        summary, code = self.make(now='2026-12-28T14:00:00Z')
+        self.assertEqual((code, summary['holds']), (0, {'mix_not_approved': 1}), summary)
+        self.assertEqual((summary['standing'], summary['mutations']), ({}, 0))
+        self.assertFalse(any(c['method'] == 'POST' for c in self.cc.calls))
+        self.assertEqual((self.creates(), self.words.calls), ([], []))
+
     def test_his_no_on_the_standing_plan_means_no_ask(self):
         self.cc.decisions.append({'proposal_id': 'makeyourmindup:plan:w45-w52', 'decision': 'declined',
                                   'decided_at': DECIDED, 'payload_sha256': 'a' * 64, 'stage': 'plan', 'amended': False})

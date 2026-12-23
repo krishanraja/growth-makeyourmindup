@@ -188,6 +188,15 @@ class EachOptionApproved(T.ReleaseBase):
         self.assertEqual(summary['holds'], {'mix_not_approved': 1} if not others else {'outside_approved_mix': 1}, summary)
         self.assertEqual(self.buf.mutations(), [])
 
+    def test_an_unrelated_approved_option_cannot_fall_back_to_the_weekly_press(self):
+        self.stage.propose()
+        self.stage.board.press(self.stage.plan)
+        self.stage.board.approved = [{'day': 'tue', 'option_id': 'not-in-this-plan'}]
+        self.stage.hand_derived()
+        summary, code = self.release()
+        self.assertEqual((code, summary['holds']), (0, {'mix_not_approved': 1}), summary)
+        self.assertEqual(self.buf.mutations(), [])
+
     def test_board_offdays_is_read_as_listed_and_anything_else_is_malformed(self):
         from engine.run.board_tick import BoardError, board_offdays
         row = {'id': 'off-tue-meme-c', 'day': 'tue', 'option_id': 'meme-c', 'format': 'tiktok:meme', 'idea': {'hook': 'x'},

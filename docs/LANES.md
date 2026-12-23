@@ -28,12 +28,12 @@ Nobody has to be awake or online for these.
 |---|---|---|
 | The Control Center runner (`control-center.yml`): reads the day's instructions, checks the engine, sends the report, reads Krish's answers | every day 05:10, when Control Center wakes it; a backup at 05:40 runs only if that run has not worked today | 05:10, backup 05:40 |
 | The key check (`keys.yml`): checks that both keys still work. A refused or missing key fails the run, so GitHub emails Krish | every day 06:50 | 06:50 |
-| Release (`release.yml`): puts in Buffer's schedule exactly the posts Krish approved, checked byte for byte and on his own Buffer account, each about an hour before it is due (until then a No stops it). That is each day's go-live he approved (a go-live naming more than one New York day holds), and each post made from an idea and mock he approved in the week's mix plan, read back from Control Center (below). A post still scheduled after a No fails the run, so GitHub emails Krish. It holds a post whose words fail the copy lint or ask for the share, and every post on a Buffer route not yet recorded as passed: that route's one capability check goes through `run release` first. A route held after a provider rejection (today Buffer's TikTok short video, `social/tools/buffer.json`) gets no capability check until its recheck condition is met. Never LinkedIn | every 30 minutes | every 30 minutes |
-| Measure (`measure.yml`): checks the keys, then reads how each post did and reports it to Control Center. Each post's verdict is the subscribers it brought: the GA4 sign-ups on its own tracked link over its first seven days; its engagement is kept beside it as supporting evidence only (Ruling, Krish, 2026-11-12). Its capabilities job rebuilds social/tools/buffer.json from Buffer's sent history (`growth.py run capabilities`: a route sent in the last 14 days is verified with that post's id and date, a route spam-flagged in them is held, a held route stays held); it commits only that file, and only once Krish signs decision 20 | every day 07:00, 13:00, 19:00 | 07:00, 13:00, 19:00 |
+| Release (`release.yml`) checks the exact board decision, current version, account, format, due time, review and [channel limits](PUBLISHING-AUTHORITY.md#current-channel-rules) before scheduling. A scheduled post that survives a decline fails the run. | every 30 minutes | every 30 minutes |
+| Measure (`measure.yml`) reports [seven-day signup signals](REFERRAL-EVIDENCE.md) to Control Center. The publication confirms actual subscribers. The capabilities job checks the last 14 days of Buffer history and can update `social/tools/buffer.json`. A past success cannot lift a channel restriction. | every day 07:00, 13:00, 19:00 | 07:00, 13:00, 19:00 |
 | Discoverability (`discoverability.yml`, [DISCOVERABILITY.md](DISCOVERABILITY.md)): reads how findable makeyourmindup.ai is and reports it to Control Center: the pages its sitemaps submit, read live; Google impressions and clicks by desk and the pages Google and Bing hold, once Control Center serves its search signals; AI citations by engine from answers-engine's research; and last week's new subscribers from search, AI assistants and the site, by Substack's own label. A part not served is unknown with its reason, never zero; the log never carries a number. It posts, submits, publishes and spends nothing | Mondays 07:41 | 07:41 |
-| Learn (`learn.yml`): judges the posts of the latest week whose posts have all had their seven days by the subscribers they brought, joins each to its lane, runs `growth.py mix learn` and commits `lists/mix-learn/for-<next Monday>.json`, tallies and counts only, which next week's `mix plan` reads ([MIX.md](MIX.md), "Learning"). It posts, schedules and spends nothing | Sundays 10:30, before next week's plan is made | 10:30 |
+| Learn (`learn.yml`) applies the same evidence rules to the latest mature week, joins qualifying posts to their mix lanes and saves counts in `lists/mix-learn/for-<next Monday>.json` for the [next mix](MIX.md#learning). An empty week gives no verdict. | Sundays 10:30, before next week's plan is made | 10:30 |
 | The handoff (`handoff.yml`): turns the Buffer drafts, week packet or week's mix plan a session or PC automation saved into one ask on Krish's list, after checking each draft against its hash, and records the review of each post made from an approved idea | when that maker wakes it | when that maker wakes it |
-| The maker (`maker.yml`, [MAKER.md](MAKER.md)): turns the next New York day's posts from the ideas Krish approved in the week's mix plan into Buffer drafts with no due time, from the files content-engine made and the captions it wrote, word for word (Ruling, Krish, 2026-11-26: content-engine makes every asset), declares each caption's share and reviews it blind with the Anthropic API, and hands each off with its review, so release can schedule it. Only the approved files, checked by hash; one draft per idea, channel and week; never LinkedIn; it never writes a caption, schedules, publishes or deletes. With no approved mix for a week it makes nothing and asks Krish once that week (Ruling, Krish, 2026-11-12) | every day 04:30; by hand a dry run unless deliver is ticked | 04:30 |
+| The [maker](MAKER.md) checks eligible slots today and tomorrow in New York. It uses Content Engine’s approved files and captions, checks sharing and blind review, then hands off each eligible draft without a due time. With no approved mix it drafts nothing. [Notices depend on the week](MAKER.md#with-no-approved-mix). | every day 04:30, dry by default on manual runs | 04:30 |
 | The ledger (`ledger.yml`): rebuilds `calendar/ledger.json` and `calendar/LEDGER.md`, one row per day per slot for the next 14 days, from content-engine's board and Buffer, read-only (`docs/OPERATING_MODEL.md` section 4). It keeps the two files as the run's artifact for 14 days and commits, posts, schedules and ticks nothing | every day 04:05, before the maker | 04:05 |
 | The test suite (`check.yml`), which on main also folds each closeout note (`now-notes/`) into `NOW.md` and removes it (`engine/closeout.py`), moving NOW.md's oldest lines to `docs/history/LOG.md` to keep it under its byte cap | on every push and pull request; the fold on every push to main | on every push and pull request |
 
@@ -51,46 +51,26 @@ no job here holds `OPEN_AI_API_KEY`.
 
 ### How release reads what Krish approved
 
-Release trusts only what it reads back from Control Center, each record by
-its exact address and digest, Buffer itself and, for the week's mix press,
-content-engine's board. It never trusts a file on the runner, a dispatch
-payload or anything on Krish's PC.
+Read the exact Control Center reports, the board decision and the Buffer
+draft. A dispatch or local file cannot substitute for those records.
 
-- **A go-live.** His decision, then the go-live and its plan read back from
-  their own reports by the digest he decided on.
-- **The week's mix plan** (Krish, 29 Oct 2026: approve the idea and the
-  mock). The handoff reports the plan as one ask, or in parts in order when
-  a week passes 8,000 characters, each part with its ideas, claims and mock
-  hashes, plus a record of which version is in force. Release reads them
-  back, rebuilds every idea's hash, and applies his yes, his changed version
-  or his No with the same code the Control Center runner uses. His No on any
-  part stops the week; a newer plan he has not answered withdraws an older
-  yes.
-- **The board's mix press** (Krish, 30 Oct 2026: "approve the week's mix
-  once, let Growth fill it"; R124). For the derived (filler) lane, his
-  "Approve this week's mix" press on content-engine's Sunday board is the
-  approval, read with `GROWTH_WRITEBACK_TOKEN`, and only on the hash of the
-  mix Growth itself proposes (`docs/MIX.md`). No press holds quietly; his
-  Control Center No still stops the week. Series go-lives are unchanged.
-- **A post made from an approved idea.** The handoff records its review
-  under the post's own hash. Release reads that record back by the exact
-  hash, rebuilds the post from its Buffer draft, and schedules it only when
-  it matches its idea (one of its channels and formats, only its mock files,
-  its claim word for word), its review passes at that exact hash, and the
-  channel's New York day still has room (four a day on Instagram, YouTube,
-  TikTok and X, counting every post already scheduled in Buffer and each
-  post he signed for that day). While the plan cannot be trusted or a No
-  cannot be matched to its plan, every such post holds and the run fails,
-  so GitHub emails Krish.
+- **A go-live.** Match the go-live and its parent plan to the decisions by digest.
+- **The weekly mix.** Check the version in force, all parts, slots, claims,
+  mock hashes and stops. A decline on any part stops the week. Check
+  [individual approvals and any earlier weekly decision](CONCEPT-MANIFEST.md#on-github-actions)
+  against the options actually proposed. Use the board’s current day for a moved item.
+- **A derived post.** Rebuild it from the draft and check the exact review,
+  approved concept, day, format, files, claim and remaining daily capacity.
+  The [channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules) still apply.
+  The separate `week_schedule` path remains off in [autorelease](../engine/run/autorelease.py).
 - **What it already did.** When every post of a go-live is done, release
   records that in Control Center, so the next run, on a clean machine, never
   acts on it again; it only checks that what is scheduled is still what he
   approved.
 
-The North Star line in `NOW.md` is not made here. The "Growth: numbers"
-automation on Krish's PC reads the Substack Growth sources page in his
-browser, and `growth.py run northstar` turns that capture into the line.
-GitHub Actions never reads Substack.
+For the weekly target, use [the Substack source read](../jobs/subscribers.md).
+Keep a Control Center count of notification emails labelled separately.
+Never add the two or convert GA4 signals into confirmed subscribers.
 
 ## There are no Claude routines (Krish, 29 Oct 2026)
 

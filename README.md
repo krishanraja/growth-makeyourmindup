@@ -20,10 +20,12 @@ the seven-day verdict, missing data and the limits of channel attribution.
 
 | If you need to know… | Start here |
 |---|---|
-| Why the maker has no plan to draft | [Weekly handoff](jobs/mix.md) and [maker holds](docs/MAKER.md) |
+| What to check after the ideas pass review | [Weekly handoff](jobs/mix.md) and [maker holds](docs/MAKER.md#with-no-approved-mix) |
+| Which placements can proceed | [Channel rules](docs/PUBLISHING-AUTHORITY.md#current-channel-rules) and [board decisions](docs/CONCEPT-MANIFEST.md#on-github-actions) |
 | Whether a signup signal deserves credit | [Referral checks](docs/REFERRAL-EVIDENCE.md#how-a-post-earns-a-verdict) |
 | What counts toward the weekly target | [Measurement](jobs/measurement.md) and [Substack source read](jobs/subscribers.md) |
 | How to run the synthetic checks | [Offline reproduction](docs/REFERRAL-EVIDENCE.md#reproduce-without-credentials) |
+| How to verify a merge and its closeout | [Checks before and after merging](docs/VALIDATION.md) |
 
 [The ownership and handoff contract](docs/ENGINE-BOUNDARY.md)
 keeps those responsibilities separate. Growth preserves evidence, tracks
@@ -53,11 +55,9 @@ date for ending that overlap is recorded.
 
 ## What this engine gives Krish
 
-- **One decision on an exact mix.** The [concept approval](docs/CONCEPT-MANIFEST.md)
-  binds the current plan, claims and mock files. Each placement must still
-  pass its own [channel restrictions](engine/buffer_channels.py) and release
-  checks. An approved concept cannot unfreeze a channel. Threads and Notes
-  require their own approvals.
+- **Approval for the exact placement.** Match the current plan, the board’s
+  approved options and the finished files. Verify the New York day, account
+  and format again before release. A weekly plan cannot lift a channel hold.
 - **A weekly reading of signup signals.** The [Sunday learner](engine/run/learn.py)
   uses the latest mature New York week. It applies the same GA4 rule as
   Measurement and keeps engagement as supporting evidence. Only sufficiently
@@ -267,9 +267,7 @@ AEO-Engine) stay separate repositories. No WhatsApp, paid boosts or automated
 outreach. Only the scoped existing-field audit repairs above may change social
 content without a fresh approval.
 
-Since 27 October 2026 (`CHANGES.md`;
-`docs/plans/2026-10-27-engine-architecture.md`) Substack Notes are posted from Krish's
-Substack profile at up to two a day as he signs, and Threads joins with
-delegated cadence. Signed exact payloads on X, TikTok, Threads and Notes go
-out through the go-live step; LinkedIn stays his click. A run session reads
+A signed payload still has to pass the [current channel rules](docs/PUBLISHING-AUTHORITY.md#current-channel-rules).
+X takes unscheduled drafts only. TikTok stays native. Threads and Notes
+require separate approvals. A run session reads
 `docs/RUN.md`.
