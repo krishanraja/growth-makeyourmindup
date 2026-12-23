@@ -6,6 +6,18 @@ and by people doing the same job by hand. Nothing in this file describes current
 
 ## 2026-12-23
 
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "What changed recently":
+
+- 2026-12-15 Ruling (Krish, 2026-12-15): do all the rest, approving the open AI-answers decisions.
+
+From "Where it is right now":
+
+- The scheduled jobs all report green while the engine posts nothing: the maker has drafted 0 posts every day since at least 12 Nov (no approved weekly mix, mix_plan_not_reported), release reads 0 decisions and finds nothing to do on every run, measure judges 54 of 54 posts insufficient, and learn judged weeks with 0 posts (week of 30 Nov) and 1 post (week of 23 Nov). learn.yml now fails loudly when the judged week had no posts, after its file is committed. (2026-12-19)
+
+## 2026-12-23
+
 Labelled four archived production cards as historical. The original text remains
 verbatim below each banner. See [production ownership](../ENGINE-BOUNDARY.md).
 
