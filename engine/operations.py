@@ -175,3 +175,42 @@ def experiment_decision(experiment, observations, now=None):
             start <= instant(r['start']) < instant(r['end']) <= end}) < minimum:
         return 'collect: too few comparable observations; no kill or scale decision'
     return 'review: Krish applies the predeclared rule and guardrail; association alone does not establish cause'
+
+
+# The What-Works card's floor (crew/what-works/card.md, R65); a review floor, not statistical power.
+EXPERIMENT_MINIMUM = 6
+
+
+def experiment_errors(experiments, now=None):
+    """What stops the registered experiments (experiments.json) from ever reaching a decision, as plain lines.
+
+    A planned one has no start. One that has started names a metric this engine can read, its channel, a whole window
+    and a sample of at least six, so experiment_decision can answer it; and a channel runs one at a time (P1)."""
+    errors, live, ids = [], {}, set()
+    for entry in experiments:
+        name = str(entry.get('experiment_id'))
+        if name in ids:
+            errors.append(name + ': registered twice')
+        ids.add(name)
+        if entry.get('status') == 'planned':
+            if entry.get('start') is not None:
+                errors.append(name + ': has a start but is still planned')
+            continue
+        for field in ('start', 'end', 'channel'):
+            if not entry.get(field):
+                errors.append(name + ': has started without ' + field)
+        if entry.get('primary_metric') not in METRICS:
+            errors.append(name + ': no reading can carry its primary_metric, so it could never be decided')
+        minimum = entry.get('minimum_observations')
+        if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < EXPERIMENT_MINIMUM:
+            errors.append(name + ': needs at least ' + str(EXPERIMENT_MINIMUM) + ' observations')
+        if entry.get('start') and entry.get('end'):
+            try:
+                experiment_decision(entry, [], now)
+            except (ValueError, TypeError, AttributeError) as error:
+                errors.append(name + ': ' + str(error))
+        if entry.get('status') == 'running' and entry.get('channel'):
+            if entry['channel'] in live:
+                errors.append(name + ': ' + live[entry['channel']] + ' is already running on ' + entry['channel'])
+            live.setdefault(entry['channel'], name)
+    return errors

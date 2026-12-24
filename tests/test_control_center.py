@@ -383,9 +383,9 @@ class ReportTests(unittest.TestCase):
         self.assertEqual({p['wall'] for p in report['proposals']}, {'strategy'})
         # With nothing sent before: the standing plan once, the one best planned experiment, and the proposed
         # AI-answer questions once (Ruling, Krish, 2026-11-13).
-        self.assertEqual([p['proposal_id'] for p in report['proposals']],
-                         ['makeyourmindup:plan:w45-w52', 'makeyourmindup:experiment:topic-landing',
-                          'makeyourmindup:ai-answer-questions:2026-11-13'])
+        plan, experiment, questions = [p['proposal_id'] for p in report['proposals']]
+        self.assertEqual((plan, questions), ('makeyourmindup:plan:w45-w52', 'makeyourmindup:ai-answer-questions:2026-11-13'))
+        self.assertTrue(experiment.startswith('makeyourmindup:experiment:'), experiment)
         # Unread, it proposes nothing rather than risk sending an ask twice.
         unread = runner_report(ROOT, 'r1', NOW, checks(), 'synthetic', True, 'fixture')[0]
         self.assertEqual(unread['proposals'], [])

@@ -21,7 +21,7 @@ from engine.cc_loop import CONTROL_CENTER_OWNS, OWNED_REASON
 from engine.control_center import APPROVED_ORIGIN, Client, NoRedirect, ProtocolError, opener
 from engine.core import (KINDS, PLATFORMS, http_url, identity, instant, locked,
                          read_json, today, tracked, write_json)
-from engine.operations import (aggregate, daily_queue, experiment_decision,
+from engine.operations import (aggregate, daily_queue, experiment_decision, experiment_errors,
                                relationship, validate_observation, yield_per_thousand)
 from engine.packs import check_pack, problems, seal, validate_envelope, wire_pack
 
@@ -163,6 +163,7 @@ def doctor(offline=False):
             errors.append('automation job file missing')
         for name in ('channels.json', 'journeys.json', 'experiments.json', 'hooks.json'):
             read_json(ROOT / name)
+        errors += experiment_errors(read_json(ROOT / 'experiments.json')['experiments'])
         journeys = read_json(ROOT / 'journeys.json')
         routes = {r['route_id'] for r in journeys['ecosystem']['routes']}
         from engine.intensity import bounds

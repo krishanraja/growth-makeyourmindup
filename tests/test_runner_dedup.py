@@ -27,9 +27,11 @@ from test_autonomy import CapableStandIn, decision
 from test_control_center import NOW, TOKEN, checks
 
 PLAN_ID = 'makeyourmindup:plan:w45-w52'
-EXPERIMENTS = ['makeyourmindup:experiment:' + e['experiment_id']
-               for e in read_json(Path(__file__).resolve().parents[1] / 'experiments.json')['experiments']]
 ROOT = Path(__file__).resolve().parents[1]
+# The experiments still waiting, in the order he is asked: never one that has started, so starting one keeps these green.
+EXPERIMENTS = ['makeyourmindup:experiment:' + e['experiment_id'] for e in sorted(
+    (e for e in read_json(ROOT / 'experiments.json')['experiments'] if e['status'] == 'planned'),
+    key=lambda e: (bool(e.get('ruling')), e['primary_metric'] != 'new_free'))]
 # The proposed AI-answer questions, one more standing ask (Ruling, Krish, 2026-11-13).
 QUESTIONS_ID = 'makeyourmindup:ai-answer-questions:2026-11-13'
 # These tests pin the runner's dedup of its own asks, the AI-answer questions among them, as they stood before Krish's
@@ -232,7 +234,7 @@ class RunnerDedupTests(unittest.TestCase):
         sent = {PLAN_ID: 'pending', EXPERIMENTS[0]: 'declined', EXPERIMENTS[1]: 'approved'}
         report = self.report(sent)
         # One experiment at a time: the next judged on new subscribers, never one he answered.
-        self.assertEqual(ids(report), ['makeyourmindup:experiment:keyword-dm', QUESTIONS_ID])
+        self.assertEqual(ids(report), [EXPERIMENTS[2], QUESTIONS_ID])
         self.assertIn('Experiment asks Krish has answered: 2; none sent again', [a['line'] for a in report['activity']])
 
     def test_unread_ledger_proposes_nothing(self):
