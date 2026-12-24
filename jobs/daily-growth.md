@@ -120,26 +120,28 @@ format; it is not responsible for finding Growth's opportunities for it.
    docs/PUBLISHING-AUTHORITY.md: schedule/publish approved brand content at
    Growth's cadence, aiming for one daily post per branded channel with an
    accepted native edition. Record supply gaps rather than padding the queue.
-   LinkedIn is growth-mindmake's, so no LinkedIn draft is made here. Approved X/TikTok content follows delegated cadence with personal voice.
-   Personal X/TikTok may have one daily draft.
+   LinkedIn is growth-mindmake's, so no LinkedIn draft is made here. Since 10
+   December 2026 X takes unscheduled drafts only and TikTok takes no write at
+   all (docs/PUBLISHING-AUTHORITY.md, "Current channel rules").
    27 October 2026 (`CHANGES.md`; `docs/plans/2026-10-27-engine-architecture.md`):
-   signed exact payloads on X, TikTok, Threads and Notes go out through the
-   go-live step; LinkedIn stays his click. Threads has one a day, delegated
-   cadence and Krish's personal voice. Substack Notes have up to two a day
-   from Krish's Substack profile (`social/channels/substack-notes.json`), as
-   he signs.
+   signed exact payloads on Threads and Notes go out through the go-live
+   step. Threads has one a day in Krish's personal voice. Substack Notes have
+   up to four a day from Krish's Substack profile
+   (`social/channels/substack-notes.json`), as he signs.
    Only the specified existing-field metadata repairs have standing authority.
    No LinkedIn comment, reaction, follow or message is prepared here.
 6. Progress unfinished live audit ranges, recheck repairs and investigate
    dated continuing attention. Use growth.py audit plan/begin/reconcile for
    autonomous metadata repairs, exact-payload journals for separately
    approved protected edits, and checkpoint only complete accounts.
-   krish_only items (LinkedIn: read only, growth-mindmake's since 13 November
-   2026, so a LinkedIn finding is named in the final message for growth-mindmake
-   and never put on his list from here) and approval_required items on held accounts
-   (Threads and Facebook, whose audit authority Krish has not extended) go to
-   his list as a described change; the engine never journals or saves either
-   (`audit begin` and `reconcile` refuse them).
+   The engine never journals or saves a krish_only or approval_required item
+   (`audit begin` refuses both). krish_only is LinkedIn: read only,
+   growth-mindmake's since 13 November 2026, so a finding there is named in the
+   final message for growth-mindmake and never put on his list from here.
+   approval_required is a protected field, a bio or a pin for example: it goes
+   to his list as a described change. Threads and Facebook follow the same audit
+   authority as the other accounts since 27 October 2026
+   (jobs/channel-audit.md).
 7. Update the private trial ledger with observed totals, post/draft IDs,
    native URLs, dates, denominators and missingness. Compare equivalent
    windows; do not infer subscriber attribution from a UTM alone. Separate

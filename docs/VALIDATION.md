@@ -27,8 +27,10 @@ separately. Never take a fixture approval into a live session.
 
 Check all runs for the exact proposed commit. The test matrix covers Python
 3.9 and 3.12 on Linux and Windows. On pull requests, also check the
-[shared font rule](https://github.com/krishanraja/ai-harness/blob/main/.github/workflows/font-rule.yml).
-It checks additions against the base. A skipped font job on a branch push
+[shared font rule](https://github.com/krishanraja/ai-harness/blob/main/.github/workflows/font-rule.yml)
+and the `manual` job, which holds the [quality manual](QUALITY_MANUAL.md) to the
+files and workflows it names (`node scripts/check-quality-manual.mjs`).
+The font rule checks additions against the base. A skipped font job on a branch push
 is expected. Use the pull request result. Record independent review
 separately. No test here verifies a live send, eligible reader or new subscriber.
 

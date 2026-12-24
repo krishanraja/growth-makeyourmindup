@@ -16,9 +16,10 @@ channels with what content-engine finishes.
    choose formats, and brief Content Engine for supply gaps. Do not post a still
    as a pretend YouTube video or reuse a weak asset to satisfy a quota.
    27 October 2026 (`CHANGES.md`; `docs/plans/2026-10-27-engine-architecture.md`):
-   Threads (one a day) and Substack Notes from Krish's Substack profile (up
-   to two a day, as he signs) join this floor with delegated cadence and his
-   personal voice.
+   Threads and Substack Notes from Krish's Substack profile join this floor in
+   his personal voice. What each channel may do today, X and TikTok included,
+   is in docs/PUBLISHING-AUTHORITY.md, "Current channel rules", and wins over
+   this step.
 4. For IG/FB, pair distribution and plan native Story continuation; check real
    platform presentation and actual interactive capabilities. For X, make one
    concrete finding legible in the feed. For TikTok/YouTube, select an accepted

@@ -65,8 +65,8 @@ editorial or rendering pipeline here. Existing-field browser
 repairs follow the scoped 2026-10-21 ruling in AGENTS.md and
 jobs/channel-audit.md. Other sends/publication remain behind their gates.
 Since 27 October 2026 (`CHANGES.md`; `docs/plans/2026-10-27-engine-architecture.md`):
-Substack Notes run from Krish's Substack profile at up to two a day
-as he signs, and Threads joins with delegated cadence. The Canva lane that produced what content-engine did not cover is retired (26 November 2026; content-engine
+Substack Notes run from Krish's Substack profile and Threads joins, each on
+its own signed payload (docs/PUBLISHING-AUTHORITY.md, "Current channel rules"). The Canva lane that produced what content-engine did not cover is retired (26 November 2026; content-engine
 makes every asset).
 WhatsApp, paid boosts and automated outreach stay off.
 

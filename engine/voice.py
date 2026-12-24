@@ -1,10 +1,13 @@
-"""Every post this engine makes or releases passes Control Center's one voice check.
+"""Control Center's one voice check, asked before Buffer holds or schedules a post made from an approved idea.
 
 Krish, 2026-11-09: "we need to make sure everything goes through the same
 voice system. Absolutely everything." The rules are krish-voice's kill list in
 ai-harness (and, for the publication, Make Your Mind Up's own canon on top),
 applied by Control Center; this engine keeps no list of its own and asks
 `POST voice-check` through its protocol client (engine/control_center.py).
+The maker and the derived release ask it. A post on its own signed go-live
+(engine/run/autorelease.py Run.slot) is released without it, and an answer
+that never came is counted and does not hold the post.
 
 Each Buffer channel speaks as one account (social/channels/*.json,
 account_context): Krish's personal accounts take his social channels, the

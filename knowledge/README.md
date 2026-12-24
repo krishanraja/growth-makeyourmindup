@@ -48,7 +48,7 @@ available to future sessions.
 
 27 October 2026: Notes are back (`CHANGES.md`;
 `docs/plans/2026-10-27-engine-architecture.md`), posted from Krish's Substack
-profile at up to two a day as he signs. WhatsApp stays off.
+profile at up to two a day as he signs (four since 11 November 2026). WhatsApp stays off.
 
 ## Corpus supplied on 19 October 2026
 
@@ -95,7 +95,8 @@ no session "fixes" it back:
    so in his own words; record that in `CHANGES.md`.
    **27 October 2026: superseded.** He said so: Substack Notes are back
    (`CHANGES.md`; `docs/plans/2026-10-27-engine-architecture.md`), posted
-   from Krish's Substack profile at up to two a day as he signs, and
+   from Krish's Substack profile at up to two a day as he signs (four since
+   11 November 2026), and
    Threads joins with delegated cadence. Signed exact payloads on X, TikTok,
    Threads and Notes go out through the go-live step; LinkedIn stays his
    click. WhatsApp stays off.

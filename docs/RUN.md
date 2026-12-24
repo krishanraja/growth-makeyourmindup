@@ -19,7 +19,7 @@ A session does one job, then ends at a gate packet:
   New York day ("Approve each day Monday", 28 Oct), and posts made from a
   concept he approved in the week's mix plan (docs/CONCEPT-MANIFEST.md).
   `run release` is only each route's capability check; `decision.json` is
-  written only from his decision, never by hand. Only this engine's eight
+  written only from his decision, never by hand. Only this engine's seven
   Buffer channels; copy lint, a share ask or a format unlike its draft holds.
   A draft is scheduled 5 to 90 minutes before its time, so a No first stops
   it; scheduled after a No, or while a stop cannot be read, fails the run.
