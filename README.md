@@ -26,6 +26,9 @@ the seven-day verdict, missing data and the limits of channel attribution.
 | What counts toward the weekly target | [Measurement](jobs/measurement.md) and [Substack source read](jobs/subscribers.md) |
 | How to run the synthetic checks | [Offline reproduction](docs/REFERRAL-EVIDENCE.md#reproduce-without-credentials) |
 | How to verify a merge and its closeout | [Checks before and after merging](docs/VALIDATION.md) |
+| What good looks like for each part, and what to change next | [Quality manual](docs/QUALITY_MANUAL.md), before you change something to make it better |
+
+Every other current document is in [Every current document](#every-current-document), below.
 
 [The ownership and handoff contract](docs/ENGINE-BOUNDARY.md)
 keeps those responsibilities separate. Growth preserves evidence, tracks
@@ -167,6 +170,34 @@ python growth.py discover --days 21
 
 Local records go in ignored `.scratch/`. Fixtures are visibly test data.
 No live campaign is generated or published by the acceptance flow.
+
+## Every current document
+
+| Read | For |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Krish's rulings and the rules for any session. It wins over every page below |
+| [`BROWSER.md`](BROWSER.md), [`PLAYBOOK.md`](PLAYBOOK.md) | What may be done in a signed-in browser; how growth is planned |
+| [`docs/V5-REBRAND.md`](docs/V5-REBRAND.md) | The publication's promise, look and names. It wins on all three |
+| [`docs/PUBLISHING-AUTHORITY.md`](docs/PUBLISHING-AUTHORITY.md) | What may be drafted, scheduled or posted on each channel today |
+| [`docs/ACCOUNT-VOICE.md`](docs/ACCOUNT-VOICE.md), [`docs/PERSONAL-ACCOUNTS-GATE.md`](docs/PERSONAL-ACCOUNTS-GATE.md) | Who is speaking on each account; who drafts for Krish's own |
+| [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/LANES.md`](docs/LANES.md), [`docs/RUN.md`](docs/RUN.md) | How the engine works; what runs alone and when; what a run session reads first |
+| [`docs/MIX.md`](docs/MIX.md), [`docs/MAKER.md`](docs/MAKER.md), [`docs/CONCEPT-MANIFEST.md`](docs/CONCEPT-MANIFEST.md) | The week's plan; how it becomes drafts; how an approval is read |
+| [`docs/REFERRAL-EVIDENCE.md`](docs/REFERRAL-EVIDENCE.md), [`docs/VALIDATION.md`](docs/VALIDATION.md) | When a post earns credit for a subscriber; the checks around a merge |
+| [`docs/ENGAGEMENT-LOOP.md`](docs/ENGAGEMENT-LOOP.md), [`docs/FOLLOWER-GROWTH.md`](docs/FOLLOWER-GROWTH.md) | Replies and comments; the daily channel routine |
+| [`docs/CHANNEL-AUDIT.md`](docs/CHANNEL-AUDIT.md), [`docs/CHANNEL-TASKS.md`](docs/CHANNEL-TASKS.md), [`docs/CHANNEL_PLAYBOOK.md`](docs/CHANNEL_PLAYBOOK.md) | The weekly profile audit; which specialist does what; a checklist for each channel, search and AI answers |
+| [`docs/DISCOVERABILITY.md`](docs/DISCOVERABILITY.md) | How findable the site is, and the site fixes Growth may propose |
+| [`docs/ENGINE-BOUNDARY.md`](docs/ENGINE-BOUNDARY.md), [`docs/OPERATING_MODEL.md`](docs/OPERATING_MODEL.md) | What content-engine owns; the pipeline and the ledger (its sections 4 to 6 are dated) |
+| [`docs/ASSET-STORAGE.md`](docs/ASSET-STORAGE.md), [`docs/SESSION-HANDOVER.md`](docs/SESSION-HANDOVER.md), [`docs/TASTE.md`](docs/TASTE.md) | Where finished posts are filed; how a fresh session picks up; what to read before writing |
+| [`docs/GET-GOING.md`](docs/GET-GOING.md) | The build list behind "Get going" |
+| [`docs/KEY.md`](docs/KEY.md), [`docs/SETUP-ONCE.md`](docs/SETUP-ONCE.md), [`docs/CREDITS.md`](docs/CREDITS.md) | Which key is where; the steps only Krish can do; the daily credits session |
+| [`docs/CONTROL-CENTER-BRIEF.md`](docs/CONTROL-CENTER-BRIEF.md), [the protocol](docs/control-center/ENGINE-PROTOCOL.md) | What Control Center asks of this engine, and its own copy of the protocol |
+| [`docs/BRAND-KIT.md`](docs/BRAND-KIT.md), [`docs/CAROUSEL-STANDARD.md`](docs/CAROUSEL-STANDARD.md) | Pointers: both belong to content-engine |
+| `jobs/`, `crew/registry.json`, [`social/README.md`](social/README.md), [`knowledge/README.md`](knowledge/README.md) | One brief for each job; the specialists and their cards; channels, formats and lessons; the growth doctrine |
+| `invariants/failures.json` | Every fault that got through, with the test that stops it now or a status that says none does |
+
+Records, for how things came to be: `CHANGES.md`, `docs/history/`, `docs/plans/`, `docs/reviews/`, `docs/briefs/`,
+`docs/research/`, `docs/ai-answers/`, `docs/CHANNEL-AUDIT-VALIDATION.md` and `research.md`. Superseded:
+`docs/CONTROL_CENTER_HANDOFF.md`.
 
 ## Prepare work
 

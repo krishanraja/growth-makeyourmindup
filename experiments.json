@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "note": "Templates only, no experiment started. Set actual start/end and predeclare the comparison before measurement.",
+  "note": "No experiment has started. To start one, set status to running, a start and end time with a UTC offset, and its channel, and predeclare the comparison before measurement. engine/operations.py experiment_errors refuses one that could never be decided.",
   "experiments": [
     {
       "experiment_id": "topic-landing",

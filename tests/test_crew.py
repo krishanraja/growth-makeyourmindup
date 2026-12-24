@@ -91,12 +91,12 @@ class CrewTests(unittest.TestCase):
         self.assertEqual(entry['check'], 'engine/operations.py:experiment_decision')
 
     def test_substack_card_gives_notes_identity_and_cadence(self):
-        # 27 Oct correction: Notes post from Krish's profile, at most two a day (PUBLISHING-AUTHORITY.md).
+        # 27 Oct correction: Notes post from Krish's profile, at most four a day since 11 Nov (PUBLISHING-AUTHORITY.md).
         text = (ROOT / 'crew' / 'substack' / 'card.md').read_text(encoding='utf-8')
         self.assertNotIn('two to three', text)
         rows = [line for line in text.splitlines() if line.startswith('| A Note slot is due')]
         self.assertEqual(len(rows), 1)
-        self.assertIn('Notes per day as signed, at most two a day', rows[0])
+        self.assertIn('Notes per day as signed, at most four a day', rows[0])
         identity = [line for line in text.splitlines() if '@mindmakerlive' in line]
         self.assertEqual(len(identity), 1)
         for phrase in ("Krish's personal voice", 'Buffer channel Krish', 'held for Krish', 'R59', 'R54'):

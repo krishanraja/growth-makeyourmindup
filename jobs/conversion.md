@@ -17,9 +17,9 @@ Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
    trigger an email, change settings or create a test subscriber. Mark the
    steps that require a human action as not verified.
 2. Check every configured channel surface. Exact benefit text must be
-   accessible without relying on a logo image. Confirm Monday/money,
-   Wednesday/hood, Friday/gap; consistent names, pin freshness and usable
-   contrast, tap targets, captions/alt text, focus and mobile layout. Verify
+   accessible without relying on a logo image. Confirm the promise in
+   `docs/V5-REBRAND.md`, section 2, with no series name and no weekday
+   cadence; consistent names, pin freshness and usable contrast, tap targets, captions/alt text, focus and mobile layout. Verify
    the feature on this account before suggesting it as available.
 3. Check each external destination, redirects, tracking completeness and
    topic match. Internal navigation must retain original acquisition.

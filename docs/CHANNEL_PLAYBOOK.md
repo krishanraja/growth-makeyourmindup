@@ -19,7 +19,7 @@ Measurement engine's (`jobs/measurement.md`).
 
 | Priority | Observed in this audit | Concrete change | Verification |
 |---|---|---|---|
-| 1 | Substack About reverses the Monday and Wednesday series; website has the correct order | Replace the cadence block with the copy below | Read both pages logged out on mobile; all three days agree |
+| 1 | ~~Substack About reverses the Monday and Wednesday series~~ Dropped: no series name or weekday cadence goes on a public surface (Ruling, Krish, 2026-11-26; `docs/V5-REBRAND.md`) | None | None |
 | 1 | Subscribe entry relies heavily on a brand image and launch-age text | Put a readable reader benefit and cadence next to the email field | Benefit is available as actual text, visible before the primary action |
 | 1 | Website's email form exposes no incoming-source handoff | Preserve consented acquisition through the existing subscription route; record completion only from a confirmed event | Start from a tagged external visit, traverse the site, confirm the original source survives; human test required |
 | 1 | X pin is from 3 January 2025; recent article links inspected lacked tracking | Refresh pin, align bio and use distinct matched placement links on future drafts | Pin and profile land on the promised current read; tags resolve once |
@@ -31,12 +31,6 @@ The first four public-surface findings were captured during the 17 October
 read-only audit. The feed count is from the later public acceptance run on
 the same day. Re-read each surface before applying a change; do not assume
 an observation remains current forever.
-
-Ready-to-paste cadence block for [Substack About](https://home.makeyourmindup.ai/about):
-
-> Monday: follow.the.money. I follow who gets paid.
-> Wednesday: under.the.hood. I look at how it really works.
-> Friday: mind.the.gap. I look at where it leads.
 
 Suggested subscribe benefit text:
 
@@ -80,7 +74,8 @@ experience. Pick the live source first; do not publish a placeholder.
 ## Substack: discovery, activation and reader loops
 
 1. Align publication title, subtitle, About, subscribe page and welcome email
-   with the three series. Remove contradictory cadence statements.
+   with the promise in `docs/V5-REBRAND.md`. Remove any series name or weekday
+   cadence.
 2. Use accessible benefit text above the email action; check small screens,
    image failures, dark mode and focus. Audit the actual native subscription
    route without submitting a form during read-only checks.
@@ -293,7 +288,7 @@ only make sense to a machine, do not make it.
    quoted alone and still be right. Names, a date and the finding go there.
 3. Then the evidence: each claim next to its source, named and dated.
 4. Subheads are the follow-up questions, each answered at its top.
-5. Where it leads (mind.the.gap) is stated plainly, with no date or
+5. Where it leads is stated plainly, with no date or
    confidence attached.
 6. A visible published date and, when edited, an updated date and what
    changed. A correction is stated, not silently overwritten.
@@ -320,9 +315,8 @@ answer goes to Krish as a topic; the engine does not write the answer.
   where it leads. A summary of other people's news is not that.
 - Precise, checkable statements with named sources and dates, close to
   the claim. Counts and plain words, no inflated numbers.
-- A stable URL per piece, a clear author (Krish Raja, with an about page
-  that says who he is and links his profiles) and the same names
-  everywhere: makeyourmindup, the three series, Krish Raja.
+- A stable URL per piece and the same publication name everywhere:
+  makeyourmindup. No content names Krish (Ruling, Krish, 2026-10-28, R100).
 - Corrections kept honest, with the original wording and the date.
 - Article and video link to each other, so either can be cited and found.
 
@@ -360,8 +354,7 @@ actually control on this account before relying on them).
   list every real page and be named in its `robots.txt`.
 
 **`llms.txt` (website).** A plain Markdown file at
-`https://makeyourmindup.ai/llms.txt`: the promise, the three series with
-what each asks, the start-here read, and the best pieces
+`https://makeyourmindup.ai/llms.txt`: the promise, the start-here read, and the best pieces
 with one line each and their canonical Substack URLs. It is a proposed
 convention, not something any engine has confirmed it reads: cheap, so do
 it, but never claim it raises citations. It must say only what the site
@@ -431,5 +424,5 @@ both hosts: sitemap submitted, canonical URLs indexed, no coverage errors.
 Fix clear promise/destination defects first. Establish trustworthy source
 measurement next. Then choose one native continuation and one relevant
 borrowed-audience test. Review complete windows and subscriber quality
-before expanding formats. The nine existing jobs handle this work through
+before expanding formats. The ten existing jobs handle this work through
 one budgeted queue; this checklist does not add a second publishing calendar.

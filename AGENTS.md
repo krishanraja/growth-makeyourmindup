@@ -18,6 +18,9 @@ Krish's, name the exact press and the proof that closes it. Work that only keeps
 the engine green comes second. Finish with what moved the number, or say that
 nothing did.
 
+Before you change something to make it better, read its part in [`docs/QUALITY_MANUAL.md`](docs/QUALITY_MANUAL.md).
+When something gets through, add it to `invariants/failures.json` with the test that stops it.
+
 ## No branch is ever left unmerged (Ruling, Krish, 2026-11-26)
 
 Krish, 26 Nov 2026: "ensure stray branches may NEVER ever be left unmerged". Every session reads the open pull
@@ -74,7 +77,8 @@ Krish adopted `docs/plans/2026-10-27-engine-architecture.md` (`CHANGES.md`,
 27 October 2026). A run session reads `docs/RUN.md` first: it is the only
 standing doc a run session reads, and `growth.py run pack` puts it on top.
 New channels: Substack Notes from Krish's Substack profile (handle in
-`social/channels/substack-notes.json`; up to two a day, as he signs) and
+`social/channels/substack-notes.json`; up to four a day since 11 November
+2026, two before, as he signs) and
 Threads (one a day, his personal voice); signed exact payloads go out through
 the go-live step and LinkedIn stays his click. (The Canva lane that made what content-engine did not cover was
 retired on 26 November 2026: content-engine makes every asset.)
@@ -274,7 +278,8 @@ engine's (section above).
 
 27 October 2026 (`CHANGES.md`; `docs/plans/2026-10-27-engine-architecture.md`):
 Threads and Substack Notes join that delegated cadence with Krish's personal
-voice, Notes from his Substack profile at up to two a day as he signs.
+voice, Notes from his Substack profile at up to two a day as he signs (four
+since 11 November 2026).
 The line above that other personal identities are not automatically in scope
 still holds for every identity except Threads and his Substack profile for
 Notes.
@@ -830,15 +835,15 @@ that day is the daily credits session in `lanes.json` (`claude_sessions`,
 Separately, Control Center wakes `.github/workflows/control-center.yml`
 every morning; that GitHub runner checks the engine offline and reports
 what a clean runner can see. Its numbers are always "measured only in the
-publication workspace". GitHub Actions runs nine workflows, all lane L0
+publication workspace". GitHub Actions runs ten engine workflows, all lane L0
 (`docs/LANES.md`, `lanes.json`): control-center, release, measure, keys,
-handoff, check, maker, ledger and learn. Measure judges each post
+handoff, check, maker, ledger, learn and discoverability. Measure judges each post
 by the subscribers it brought, and learn turns last judged week's verdicts
 into next week's mix (Ruling, Krish, 2026-11-12: the engine reads
 subscribers every week and judges posts by subscribers, not engagement). The maker (`docs/MAKER.md`) turns each next day's posts from
 the ideas Krish approved into Buffer drafts, from content-engine's finished assets and captions word for word (Ruling,
 Krish, 2026-11-26), and hands them off; it never schedules and never writes a caption. With no approved mix for a week
-it makes nothing and asks him once that week (Ruling, Krish, 2026-11-12). The ten automations below run on Krish's PC; nine are kept until W46, and the weekly Substack read stands, because only his signed-in browser can read Substack (Ruling, Krish, 2026-11-12).
+it makes nothing and asks him once that week (Ruling, Krish, 2026-11-12). The ten automations below run on Krish's PC; nine were kept until W46, which ended on 15 November 2026 (`docs/LANES.md`), and the weekly Substack read stands, because only his signed-in browser can read Substack (Ruling, Krish, 2026-11-12).
 
 ## The schedule (New York time)
 
@@ -956,7 +961,7 @@ in `hooks.json`.
 27 October 2026: "no Notes" and "he does every post" are superseded
 (`CHANGES.md`; `docs/plans/2026-10-27-engine-architecture.md`). Substack Notes
 are back, posted from Krish's Substack profile at up to two a day as he
-signs, and Threads joins with delegated cadence. Signed exact payloads on X,
+signs (four since 11 November 2026), and Threads joins with delegated cadence. Signed exact payloads on X,
 TikTok, Threads and Notes go out through the go-live step; LinkedIn stays his
 click. No percentages still holds.
 

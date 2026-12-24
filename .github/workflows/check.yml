@@ -17,6 +17,20 @@ jobs:
       contents: read
     uses: krishanraja/ai-harness/.github/workflows/font-rule.yml@main
 
+  # The quality manual against the files and workflows it names (docs/QUALITY_MANUAL.md; the script is one file shared by
+  # every repository), then the offline readiness check, so a quick answer comes before the full self-test below.
+  manual:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.12'
+      - run: node scripts/check-quality-manual.mjs --self-test
+      - run: node scripts/check-quality-manual.mjs
+      - run: python growth.py doctor --offline
+
   self-test:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     strategy:

@@ -16,7 +16,7 @@ from engine.catalog import discover, parse_feed, strip_html
 from engine.core import (acquisition, calendar_date, canonical, identity, instant,
                          locked, ny_time, read_json, today, tracked, write_json)
 from engine.dry_run import run
-from engine.operations import (aggregate, daily_queue, experiment_decision,
+from engine.operations import (aggregate, daily_queue, experiment_decision, experiment_errors,
                                relationship, validate_observation, yield_per_thousand)
 from engine.packs import answer_piece_errors, check_pack, problems, seal, validate_envelope, wire_pack, x_weight
 
@@ -529,6 +529,31 @@ class OperationTests(unittest.TestCase):
         self.assertIn('too few', experiment_decision(exp, [], NOW))
         self.assertIn('not completed', experiment_decision({**exp, 'end': '2026-10-30T00:00:00Z'}, [], NOW))
 
+    def test_the_registered_experiments_can_start_and_can_be_decided(self):
+        # Until 24 December 2026 a test here required every experiment to be planned, so the day one started the
+        # self-test would have gone red and nothing could have merged.
+        registered = read_json(ROOT / 'experiments.json')['experiments']
+        self.assertEqual(experiment_errors(registered, NOW), [])
+        planned = {'experiment_id': 'fixture', 'hypothesis': 'Fixture.', 'primary_metric': 'new_free',
+                   'guardrail': 'Fixture.', 'decision_rule': 'Fixture.', 'owner': 'Krish', 'status': 'planned',
+                   'minimum_observations': 6, 'start': None, 'end': None}
+        running = {**planned, 'status': 'running', 'channel': 'instagram', 'start': '2026-10-05T04:00:00Z',
+                   'end': '2026-10-19T04:00:00Z'}
+        self.assertEqual(experiment_errors([planned, {**running, 'experiment_id': 'live'}], NOW), [])
+        for change, said in (({'start': None}, 'without start'), ({'end': None}, 'without end'),
+                             ({'channel': None}, 'without channel'), ({'end': '2026-10-01T04:00:00Z'}, 'duration'),
+                             ({'end': '2026-10-19'}, 'UTC offset'), ({'minimum_observations': 5}, 'at least 6'),
+                             ({'primary_metric': 'shares and saves per 1,000 views'}, 'never be decided'),
+                             ({'primary_metric': ['new_free']}, 'never be decided'),
+                             ({'decision_rule': ''}, 'needs decision_rule'), ({'status': 'live'}, 'invalid')):
+            found = experiment_errors([{**running, **change}], NOW)
+            self.assertTrue(any(said in line for line in found), (change, found))
+        self.assertTrue(any('still planned' in e for e in experiment_errors([{**planned, 'start': NOW}], NOW)))
+        second = experiment_errors([running, {**running, 'experiment_id': 'second'}], NOW)
+        self.assertEqual(second, ['second: fixture is already running on instagram'])
+        self.assertEqual(experiment_errors([running, {**running, 'experiment_id': 'second', 'channel': 'x'}], NOW), [])
+        self.assertEqual(experiment_errors([planned, planned], NOW), ['fixture: registered twice'])
+
 
     def test_cooldown_expires_from_real_send(self):
         sent = self.event(type='sent', at='2026-07-01T12:00:00Z', confirmed_by='Krish', evidence_url='https://example.com/message')
@@ -635,7 +660,6 @@ class RuntimeTests(unittest.TestCase):
         channels = read_json(ROOT / 'channels.json')['channels']
         self.assertTrue(all(r['access'] == 'not_verified_in_runtime' for r in channels))
         self.assertEqual({r['channel'] for r in channels}, {'substack', 'website', 'linkedin', 'x', 'youtube', 'instagram', 'facebook', 'tiktok', 'threads', 'spotify', 'reddit', 'email', 'partner'})
-        self.assertTrue(all(r['status'] == 'planned' and r['start'] is None for r in read_json(ROOT / 'experiments.json')['experiments']))
 
 
 if __name__ == '__main__':

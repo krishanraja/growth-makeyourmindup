@@ -12,7 +12,7 @@ a capability check passed or the board shows an approval. Read access to past po
 | X | Save an unscheduled draft for Krish to approve in Buffer. The plan allows seven weekly slots. Growth cannot schedule it. |
 | TikTok | No writes, including drafts and carousels. Krish handles native uploads. |
 | Facebook | The trial includes 27 December 2026. From 28 December both drafts and scheduling are blocked unless Krish extends it. An Instagram approval cannot extend it. |
-| Threads and Substack Notes | Each needs its own signed payload. Neither inherits a mix approval. |
+| Threads and Substack Notes | Each needs its own signed payload. Neither inherits a mix approval. Threads takes one post a day; Notes take up to four, raised from two on 11 November 2026 (`engine/social.py`). |
 | Personal LinkedIn | Outside this engine. Growth Mindmake owns the channel. |
 
 A channel listed as allowed in a Control Center report can be **draft only**. The list includes X because

@@ -60,7 +60,7 @@ not establish audience quality or subscriber attribution.
 
 1. Daily engagement taps: as many as clear the bar, across X, TikTok and
    Instagram (LinkedIn left on 13 November 2026), up to the day's cap (`intensity.json`: 5 at U1 and
-   U2, then 10, 15 and 20 at U3, U4 and U5). The bar does not move with the
+   U2, then 10, 15 and 25 at U3, U4 and U5). The bar does not move with the
    cap: every tap responds to the actual thread, is fresh, fits and is one
    Krish would be glad to post; a filler that misses it is skipped, never
    counted. The taps go to Control Center as one ask, its copy and open task

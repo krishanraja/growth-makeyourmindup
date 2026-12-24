@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NOW = '2026-11-13T12:00:00Z'  # Friday of the week of 9 November (W46): the week of 2 November (W45) is over
 W45 = ['makeyourmindup:mix:2026-W45', 'makeyourmindup:mix:2026-W45:p2', 'makeyourmindup:mix:2026-W45:p3']
 SLUG_EXPERIMENT = 'makeyourmindup:experiment:'
-NEXT_EXPERIMENT = SLUG_EXPERIMENT + 'keyword-dm'  # the next one judged on new subscribers
+NEXT_EXPERIMENT = EXPERIMENTS[1]  # the next one judged on new subscribers
 ASK_W45, ASK_W46 = 'makeyourmindup:mixask:2026-W45', 'makeyourmindup:mixask:2026-W46'
 # What waits on him: the standing plan, the one experiment asked and the questions (one experiment at a time).
 LIVE = {PLAN_ID: 'pending', EXPERIMENTS[0]: 'pending', QUESTIONS_ID: 'pending'}
@@ -124,7 +124,8 @@ class CandidateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             workspace(folder)
             data = read_json(ROOT / 'experiments.json')
-            data['experiments'][0]['end'] = '2026-11-12'
+            [asked] = [e for e in data['experiments'] if SLUG_EXPERIMENT + e['experiment_id'] == EXPERIMENTS[0]]
+            asked['end'] = '2026-11-12'
             write_json(Path(folder) / 'experiments.json', data)
             found = stale_asks.local_candidates(folder, instant(NOW))
             self.assertEqual([pid for pid, _ in found], [EXPERIMENTS[0]])
@@ -197,7 +198,8 @@ class RunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             workspace(folder)
             data = read_json(ROOT / 'experiments.json')
-            data['experiments'][0]['end'] = '2026-11-12'
+            [asked] = [e for e in data['experiments'] if SLUG_EXPERIMENT + e['experiment_id'] == EXPERIMENTS[0]]
+            asked['end'] = '2026-11-12'
             write_json(Path(folder) / 'experiments.json', data)
             fresh = self.report({PLAN_ID: 'pending'}, ([], None), root=folder)
             self.assertNotIn(EXPERIMENTS[0], ids(fresh))
@@ -229,8 +231,15 @@ class OneExperimentTests(unittest.TestCase):
     def test_the_best_is_judged_on_subscribers_and_never_one_he_ruled_on_or_answered(self):
         now = instant(NOW)
         best = lambda sent: stale_asks.best_experiment(ROOT, now, sent)['experiment_id']
-        self.assertEqual(best({}), 'topic-landing')
+        self.assertEqual(SLUG_EXPERIMENT + best({}), EXPERIMENTS[0])
         self.assertEqual(SLUG_EXPERIMENT + best({EXPERIMENTS[0]: 'declined'}), NEXT_EXPERIMENT)
+        with tempfile.TemporaryDirectory() as folder:
+            rows = [('visits-first', 'visits', 'planned', None), ('started', 'new_free', 'running', None),
+                    ('ruled', 'new_free', 'planned', 'Yes.'), ('subscribers', 'new_free', 'planned', None)]
+            write_json(Path(folder) / 'experiments.json', {'experiments': [
+                {'experiment_id': name, 'primary_metric': metric, 'status': status, 'ruling': ruling, 'end': None}
+                for name, metric, status, ruling in rows]})
+            self.assertEqual(stale_asks.best_experiment(folder, now, {})['experiment_id'], 'subscribers')
         ruled = [e for e in read_json(ROOT / 'experiments.json')['experiments'] if e.get('ruling')]
         self.assertTrue(ruled)
         sent = {e: 'approved' for e in EXPERIMENTS if e not in [SLUG_EXPERIMENT + r['experiment_id'] for r in ruled]}

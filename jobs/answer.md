@@ -83,7 +83,7 @@ served the file says so, and step 1 reads the misses and moves as before.
    - Then the why: the evidence from the piece, named sources and dates,
      each claim next to its proof. Subheads, when used, are the follow-up
      questions a reader would ask next.
-   - Where it leads: the piece's dated call, if it made one, word for word.
+   - Where it leads, as the piece says it: no date, call or odds (Rulings, Krish, 2026-11-17 and 2026-11-18).
    - What I don't know yet, when the piece says so.
    - The full piece: one link from
      `python growth.py link <piece URL> substack daily --asset <asset_id> --placement answer-piece --variant a`.

@@ -11,7 +11,7 @@ Owns every release. It checks; it does not judge creative.
 | A slot was already released | Refuse a second release | R12 |
 | A slot is for LinkedIn | Hold it before any Buffer read: growth-mindmake's since 13 Nov 2026; never saved, scheduled or released here | R125, R39 |
 | A slot is a Buffer draft save | saveToDraft with no due time | R03, R30 |
-| A slot would pass its signed frequency (Notes per day as signed, at most two a day) | Hold the slot | P1, R60, R81 |
+| A slot would pass its signed frequency (Notes per day as signed, at most four a day) | Hold the slot | P1, R60, R81 |
 | Buffer shows the post as scheduled | It is not live | R38 |
 | A post is to be counted as live | Buffer sent plus the native URL read back for each destination | R38 |
 | A route is held after a provider rejection (social/tools/buffer.json) | Release nothing on it, not even a capability check, until its recheck condition changes | R95, R31 |
