@@ -544,6 +544,7 @@ class OperationTests(unittest.TestCase):
                              ({'channel': None}, 'without channel'), ({'end': '2026-10-01T04:00:00Z'}, 'duration'),
                              ({'end': '2026-10-19'}, 'UTC offset'), ({'minimum_observations': 5}, 'at least 6'),
                              ({'primary_metric': 'shares and saves per 1,000 views'}, 'never be decided'),
+                             ({'primary_metric': ['new_free']}, 'never be decided'),
                              ({'decision_rule': ''}, 'needs decision_rule'), ({'status': 'live'}, 'invalid')):
             found = experiment_errors([{**running, **change}], NOW)
             self.assertTrue(any(said in line for line in found), (change, found))

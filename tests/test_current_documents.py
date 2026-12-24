@@ -2,8 +2,7 @@
 
 On 24 December 2026 the current documents were wrong about the engagement taps at U5 (20, the code allows 25), the
 Substack Notes a day (two, the code allows four) and the clock of the measure job, and six of them were linked from
-neither README.md nor AGENTS.md. Offline: this reads files
-in this repository only.
+neither README.md nor AGENTS.md. Offline: this reads files in this repository only.
 """
 import json
 import os
@@ -46,11 +45,13 @@ def broken(name, text):
 
 
 def clocks(text):
-    """The times of day a workflow starts at, as HH:MM; an hourly or half-hourly one has none."""
+    """The times of day a workflow starts at, as HH:MM. One that repeats through the day (*, a step or a range) has
+    none: the table says how often it runs in words."""
     times = []
-    for minute, hours, _day, _month, _week in CRON.findall(text):
-        if hours != '*':
-            times += ['{:02d}:{:02d}'.format(int(hour), int(minute)) for hour in hours.split(',')]
+    for minutes, hours, _day, _month, _week in CRON.findall(text):
+        if re.fullmatch(r'[\d,]+', minutes) and re.fullmatch(r'[\d,]+', hours):
+            times += ['{:02d}:{:02d}'.format(int(hour), int(minute))
+                      for hour in hours.split(',') for minute in minutes.split(',')]
     return times
 
 
@@ -65,7 +66,7 @@ class CurrentDocuments(unittest.TestCase):
     def test_the_readme_reaches_every_document_in_docs(self):
         readme = read('README.md')
         missing = [path.name for path in sorted((ROOT / 'docs').glob('*.md')) if 'docs/' + path.name not in readme]
-        self.assertEqual(missing, [])
+        self.assertEqual(missing, [], 'add a line for each to "Every current document" in README.md')
 
     def test_the_documents_give_the_volume_the_code_allows(self):
         by_urgency = json.loads(read('intensity.json'))['engagement_taps']['by_urgency']
@@ -76,7 +77,7 @@ class CurrentDocuments(unittest.TestCase):
                 found += 1
                 self.assertEqual(said, allowed, name)
         self.assertGreaterEqual(found, 3)
-        word = {2: 'two', 3: 'three', 4: 'four', 5: 'five'}[social.NOTES_MAX]
+        word = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five'}.get(social.NOTES_MAX, str(social.NOTES_MAX))
         self.assertIn('Notes take up to ' + word, read('docs/PUBLISHING-AUTHORITY.md'))
         for card in ('crew/substack/card.md', 'crew/release-gate/card.md'):
             self.assertIn('at most ' + word + ' a day', read(card), card)
@@ -93,6 +94,12 @@ class CurrentDocuments(unittest.TestCase):
                 checked += 1
                 self.assertIn(time, row, path.name)
         self.assertGreaterEqual(checked, 9)
+
+    def test_a_clock_is_read_from_every_form_a_schedule_takes(self):
+        self.assertEqual(clocks("- cron: '11 7,13 * * *'"), ['07:11', '13:11'])
+        self.assertEqual(clocks("- cron: '7,37 5 * * 1'"), ['05:07', '05:37'])
+        for repeats in ("- cron: '7,37 * * * *'", "- cron: '0 */6 * * *'", "- cron: '*/15 9-17 * * *'"):
+            self.assertEqual(clocks(repeats), [], repeats)
 
 
 if __name__ == '__main__':

@@ -199,7 +199,8 @@ def experiment_errors(experiments, now=None):
         for field in ('start', 'end', 'channel'):
             if not entry.get(field):
                 errors.append(name + ': has started without ' + field)
-        if entry.get('primary_metric') not in METRICS:
+        metric, channel = entry.get('primary_metric'), str(entry.get('channel') or '')
+        if not isinstance(metric, str) or metric not in METRICS:
             errors.append(name + ': no reading can carry its primary_metric, so it could never be decided')
         minimum = entry.get('minimum_observations')
         if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < EXPERIMENT_MINIMUM:
@@ -209,8 +210,8 @@ def experiment_errors(experiments, now=None):
                 experiment_decision(entry, [], now)
             except (ValueError, TypeError, AttributeError) as error:
                 errors.append(name + ': ' + str(error))
-        if entry.get('status') == 'running' and entry.get('channel'):
-            if entry['channel'] in live:
-                errors.append(name + ': ' + live[entry['channel']] + ' is already running on ' + entry['channel'])
-            live.setdefault(entry['channel'], name)
+        if entry.get('status') == 'running' and channel:
+            if channel in live:
+                errors.append(name + ': ' + live[channel] + ' is already running on ' + channel)
+            live.setdefault(channel, name)
     return errors
