@@ -30,7 +30,13 @@ CATEGORIES = ('organic', 'unattributed', 'paid')
 CAPTURE_KEYS = {'kind', 'captured_at', 'source_url', 'window', 'settled', 'metric', 'rows', 'total_new_free'}
 WINDOW_KEYS = {'label', 'start', 'end', 'tz'}
 ROW_KEYS = {'source', 'new_free', 'new_paid'}
-LABELS = {1: 'on pace', 2: 'behind', 3: 'well behind', 4: 'far behind', 5: 'stalled'}
+# The names people read beside the five levels, fixed across the fleet on 25 December 2026. Only the name changed: the
+# levels, their bands and the urgency_reason a machine reads are as they were (the harness north-star-metric
+# contract). A name says where the number is on the way to its target. It never grades Krish or the work.
+LABELS = {1: 'on pace', 2: 'nearly there', 3: 'part way', 4: 'a long way to go', 5: 'needs a new route'}
+# U4 is also the level of a number nobody has read, or whose reading is more than 7 days old. Its name then says that.
+NOT_MEASURED = 'not measured yet'
+OLD_READING = 'the reading is old'
 STALE_DAYS = 7
 STALL_DAYS = 14
 TWO_WEEKS = 'under two fifths two weeks running'
@@ -363,17 +369,17 @@ def urgency(current, week_target, current_as_of, today, history=(), deadline=Non
     on_target = current is not None and current >= target
     shown = '' if current is None else '{:,} of {:,}; '.format(current, target)
 
-    def level(n, why):
-        return {'urgency': n, 'label': LABELS[n], 'urgency_reason': shown + why}
+    def level(n, why, label=None):
+        return {'urgency': n, 'label': label or LABELS[n], 'urgency_reason': shown + why}
     if deadline is not None and today > as_date(deadline, 'deadline') + dt.timedelta(days=6) and not on_target:
         return level(5, 'past the deadline week of ' + human_date(deadline) + ' and off target')
     if current is None:
-        return level(4, 'not measured yet')
+        return level(4, 'not measured yet', NOT_MEASURED)
     if (today - as_of).days > STALE_DAYS:
-        return level(4, 'the reading of ' + human_date(as_of) + ' is more than 7 days old')
+        return level(4, 'the reading of ' + human_date(as_of) + ' is more than 7 days old', OLD_READING)
     if on_target:
         return level(1, "at or above this week's target")
-    # A stall found earlier this week holds for the rest of it while it still applies.
+    # A U5 found earlier this week holds for the rest of it while it still applies.
     held = [r for r in readings if r['week_of'] == monday(today) and r['urgency'] == 5]
     if _under(current, target) and any(r['reason'].endswith(TWO_WEEKS) for r in held):
         return level(5, TWO_WEEKS)
@@ -398,10 +404,35 @@ def urgency(current, week_target, current_as_of, today, history=(), deadline=Non
     return level(4, 'under two fifths')
 
 
-def state_line(week_of, week_target, current, current_as_of, current_source, urgency, urgency_reason, sentence=None):
-    """The one NOW.md line: machine JSON in a comment, then one plain sentence."""
+def level_name(urgency, current=None, label=None):
+    """The name written beside a level. label is the one urgency() gave it. Without one, a U4 nobody has read says
+    so and every other level takes its own name. Only U4 has the two names for a missing or an old reading."""
     if isinstance(urgency, bool) or urgency not in LABELS:
         raise ValueError('urgency must be 1 to 5')
+    if label is None:
+        return NOT_MEASURED if urgency == 4 and current is None else LABELS[urgency]
+    allowed = (LABELS[4], NOT_MEASURED, OLD_READING) if urgency == 4 else (LABELS[urgency],)
+    if label not in allowed or (label == NOT_MEASURED and current is not None):
+        raise ValueError('label must be a name of urgency ' + str(urgency))
+    return label
+
+
+def distance(current, week_target, week_over=False):
+    """How far a reading is from its week's target, in subscribers, as words: '25 to go' while the week runs, and
+    "85 short of that week's target" once the week has ended. '' with no reading, or at or above the target."""
+    if current is None or current >= week_target:
+        return ''
+    short = '{:,}'.format(week_target - current)
+    return short + (" short of that week's target" if week_over else ' to go')
+
+
+def state_line(week_of, week_target, current, current_as_of, current_source, urgency, urgency_reason, sentence=None,
+               label=None):
+    """The one NOW.md line: machine JSON in a comment, then the level with its name and one plain sentence.
+
+    The sentence says the reading against the week's target and, below the target, how far there is to go. It names
+    no step: this writer holds none, and never makes one up."""
+    name = level_name(urgency, current, label)
     as_date(week_of, 'week_of')
     count(week_target, 'week_target', nullable=False)
     count(current, 'current')
@@ -419,18 +450,21 @@ def state_line(week_of, week_target, current, current_as_of, current_source, urg
         elif as_date(current_as_of) >= as_date(week_of) + dt.timedelta(days=6):
             # A whole week read once it has ended (jobs/subscribers.md) is that week's, never "this week"
             # (ai-harness contract/north-star-metric.md: a completed week's line says "in the week of").
+            gap = distance(current, week_target, week_over=True)
             sentence = ('{:,} of {:,} new publication subscribers in the week of {} from organic posts and shares, '
-                        'the whole week to {}.').format(current, week_target, human_date(week_of),
-                                                        human_date(current_as_of))
+                        '{}the whole week to {}.').format(current, week_target, human_date(week_of),
+                                                          gap + ', ' if gap else '', human_date(current_as_of))
         else:
+            gap = distance(current, week_target)
             sentence = ('{:,} of {:,} new publication subscribers this week from organic posts and shares, '
-                        'read on {}.').format(current, week_target, human_date(current_as_of))
+                        '{}read on {}.').format(current, week_target, gap + ', ' if gap else '',
+                                                human_date(current_as_of))
     plain(sentence, 'sentence')
     state = dict(zip(STATE_KEYS, (as_date(week_of).isoformat(), week_target, current,
                                   as_date(current_as_of).isoformat() if current_as_of else None,
                                   current_source, urgency, urgency_reason)))
     return (STATE_PREFIX + ' ' + json.dumps(state) + ' --> **North Star number: U' + str(urgency)
-            + ', ' + LABELS[urgency] + '.** ' + sentence)
+            + ', ' + name + '.** ' + sentence)
 
 
 def _state_index(lines):
@@ -587,7 +621,7 @@ def northstar(capture, today=None, root=ROOT, sources_path='invariants/sources.j
     level = urgency(current, target, as_of if current is not None else None, day,
                     history if history is not None else [], metric.get('deadline'))
     line = state_line(week, target, current, as_of if current is not None else None, source,
-                      level['urgency'], level['urgency_reason'])
+                      level['urgency'], level['urgency_reason'], label=level['label'])
     return {'line': line, 'classification': classified, 'urgency': level, 'week_of': week.isoformat(),
             'week_target': target, 'paid_subscribers': paid_week(capture), 'not_counted_because': why}
 

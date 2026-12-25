@@ -32,7 +32,7 @@ from .operations import aggregate, daily_queue, validate_observation
 # What this engine took back once its week or window was over, carried forward (engine/stale_asks.py).
 from .stale_asks import WITHDREW, WITHDRAWN
 # Its go-lives that still carried a LinkedIn line could not be read back (engine/run/handoff.py handed_off_golives).
-UNREAD_PLAYS = 'Could not read its own recovery plays, so none was taken back today'
+UNREAD_PLAYS = 'Could not read its earlier asks for a new route to the number, so none was taken back today'
 UNREAD_GOLIVES = 'Could not read its own go-lives, so none with a LinkedIn post was taken back or proposed again today'
 
 SECRET_ENV = ('CONTROL_CENTER_ENGINE_TOKEN', 'GROWTH_ENGINE_TOKEN', 'BUFFER_API_KEY', 'GITHUB_TOKEN')
@@ -579,9 +579,9 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
     golives is engine/run/handoff.py handed_off_golives()'s (withdraw, code): its undecided go-lives that
     carried only a LinkedIn post, taken back the same way (Ruling, Krish, 2026-11-13: LinkedIn is
     growth-mindmake's), or why they could not be read; None means not read (a dry run). recovery is
-    engine/divergent.py recovery()'s (proposal, lines, holds): divergence-engine's top play, proposed only when
-    nothing else is, with its notes and the sparks the walls held. plays is engine/divergent.py ended_plays(): the
-    recovery plays to take back, or why they could not be read; None means not read (a dry run)."""
+    engine/divergent.py recovery()'s (proposal, lines, holds): divergence-engine's top new route to the number,
+    proposed only when nothing else is, with its notes and the sparks the walls held. plays is engine/divergent.py
+    ended_plays(): the earlier ones to take back, or why they could not be read; None means not read (a dry run)."""
     root = Path(root)
     automations = automation_count(root)
     defined = 'the ' + str(automations) + ' ' if automations is not None else 'the '
@@ -667,7 +667,7 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
                    if sent.get(pid) not in (None, 'pending', stale_asks.LAPSED, WITHDRAWN)]
         answered += [pid + '=' + sent[pid] for pid in decided]
         count_answered = len(decided)
-        # A recovery play still on his list is carried whole too, or tomorrow's runner would forget it and ask again.
+        # A new route still on his list is carried whole too, or tomorrow's runner would forget it and ask again.
         spent = {pid for pid, _ in old_plays}
         waiting += [pid for pid in divergent.waiting(sent) if pid not in spent]
         if count_answered:
@@ -690,7 +690,8 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
         # Each id whole, so tomorrow's runner reads every one back (already_sent).
         holds += id_holds(WAITING, waiting) + id_holds(ANSWERED, answered) + id_holds(WITHDREW, carried)
     if recovery:
-        # At U4 or U5 with nothing else proposed: one recovery play, never beside another ask (engine/divergent.py).
+        # At U4 or U5 with nothing else proposed: one new route to the number, never beside another ask
+        # (engine/divergent.py).
         play, play_lines, play_holds = recovery
         if play and not proposals:
             proposals.append(play)
@@ -1744,7 +1745,8 @@ def cli(args, root, make_client, out=print, checks=None):
             ran = checks(root)
             report, error = runner_report(root, run_id, clock(), ran, args.mode, True, **parts)
             if not report['proposals'] and sent is not None:
-                # Nothing proposed at U4 or U5: divergence-engine's recovery plays, when served (engine/divergent.py).
+                # Nothing proposed at U4 or U5: divergence-engine's new routes to the number, when served
+                # (engine/divergent.py).
                 play = divergent.recovery(client, directive, gap, sent, clock(), engine_state.held(directive))
                 if any(play):
                     report, error = runner_report(root, run_id, clock(), ran, args.mode, True, recovery=play, **parts)

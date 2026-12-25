@@ -27,8 +27,9 @@ left as it is. The asks it takes back:
   experiment ask but the one best (best_experiment), so a planned experiment
   never queues behind nine others. The one asked expires at the end of its two
   weeks (ask_period) and is asked again then if it is still the best;
-- a recovery play (`makeyourmindup:divergent:<day>`, engine/divergent.py
-  ended_plays), once a newer one is on his list or it has waited 7 days.
+- a new route to the number, the runner's ask at U4 or U5
+  (`makeyourmindup:divergent:<day>`, engine/divergent.py ended_plays), once a
+  newer one is on his list or it has waited 7 days.
 
 It never deletes a row, never answers for Krish and never touches an ask that
 is still live. What it took back rides forward in a hold (WITHDREW), so the

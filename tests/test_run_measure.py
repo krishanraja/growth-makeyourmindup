@@ -9,13 +9,17 @@ import shutil
 import tempfile
 import unittest
 
-from engine.run.measure import (AWAITS, FAILS_AT_OR_BELOW, LEDGER, MIN_HISTORY, ROOT, WORKS_AT_OR_ABOVE,
-                                classify, current_state, followers_daily, judge, main, north_star, northstar,
-                                paid_week, read_ledger, state_line, urgency, validate_capture, verdict,
-                                week_target, write_now)
+from engine.run.measure import (AWAITS, FAILS_AT_OR_BELOW, LABELS, LEDGER, MIN_HISTORY, NOT_MEASURED, OLD_READING,
+                                ROOT, WORKS_AT_OR_ABOVE, classify, current_state, distance, followers_daily, judge,
+                                level_name, main, north_star, northstar, paid_week, read_ledger, state_line,
+                                urgency, validate_capture, verdict, week_target, write_now)
 
 FIXTURES = Path(__file__).resolve().parent / 'fixtures' / 'measure'
 NOW = '2026-11-05T00:00:00Z'
+# The fleet's names for the five levels, fixed on 25 December 2026 (CHANGES.md has Krish's ruling). They are pinned
+# here apart from the code's own map, so a writer that goes back to a word that grades the number fails this file.
+NAMES = {1: 'on pace', 2: 'nearly there', 3: 'part way', 4: 'a long way to go', 5: 'needs a new route'}
+RETIRED = ('behind', 'stalled', 'failing', 'recovery')
 SYNTHETIC_STAR = '''# North Star
 
 ## The number
@@ -223,12 +227,15 @@ class NorthStarTests(unittest.TestCase):
         for current, level in cases:
             result = urgency(current, 20, day, day)
             self.assertEqual(result['urgency'], level, current)
+            # The name beside each level is the fleet's, fixed on 25 December 2026; the level is as before.
+            self.assertEqual(result['label'], NAMES[level], current)
         self.assertEqual(urgency(15, 20, day, day)['urgency_reason'], '15 of 20; at least three quarters')
-        self.assertEqual(urgency(7, 20, day, day)['label'], 'far behind')
-        # No movement for 14 days, and past the deadline off target, both stall.
+        self.assertEqual(urgency(7, 20, day, day)['label'], 'a long way to go')
+        # No movement for 14 days, and past the deadline off target, are both U5.
         flat = [{'week_of': '2026-10-19', 'week_target': 4, 'current': 3, 'current_as_of': '2026-10-21'},
                 {'week_of': '2026-10-26', 'week_target': 4, 'current': 3, 'current_as_of': '2026-10-28'}]
         self.assertEqual(urgency(3, 4, day, day, flat)['urgency'], 5)
+        self.assertEqual(urgency(3, 4, day, day, flat)['label'], 'needs a new route')
         self.assertEqual(urgency(3, 4, day, day, flat[1:])['urgency'], 2)
         self.assertEqual(urgency(10, 20, '2026-11-23', '2026-11-23', deadline='2026-11-16')['urgency'], 5)
         self.assertEqual(urgency(20, 20, '2026-11-23', '2026-11-23', deadline='2026-11-16')['urgency'], 1)
@@ -237,18 +244,20 @@ class NorthStarTests(unittest.TestCase):
 
     def test_unmeasured_is_u4(self):
         result = urgency(None, 25, None, '2026-10-27')
-        self.assertEqual((result['urgency'], result['label'], result['urgency_reason']), (4, 'far behind', 'not measured yet'))
+        # A number nobody has read is U4 by the contract, and its name says so. The reason a machine reads stays.
+        self.assertEqual((result['urgency'], result['label'], result['urgency_reason']),
+                         (4, 'not measured yet', 'not measured yet'))
 
     def test_stale_reading_is_u4(self):
         self.assertEqual(urgency(30, 25, '2026-10-20', '2026-10-27')['urgency'], 1)
         result = urgency(30, 25, '2026-10-19', '2026-10-27')
-        self.assertEqual(result['urgency'], 4)
+        self.assertEqual((result['urgency'], result['label']), (4, 'the reading is old'))
         self.assertIn('more than 7 days old', result['urgency_reason'])
 
     def test_two_weeks_under_two_fifths_is_u5(self):
         last = [{'week_of': '2026-10-26', 'week_target': 25, 'current': 9, 'current_as_of': '2026-11-01'}]
         result = urgency(10, 86, '2026-11-04', '2026-11-04', last)
-        self.assertEqual((result['urgency'], result['label']), (5, 'stalled'))
+        self.assertEqual((result['urgency'], result['label']), (5, 'needs a new route'))
         self.assertEqual(result['urgency_reason'], '10 of 86; under two fifths two weeks running')
         last[0]['current'] = 10  # exactly two fifths last week is not under
         self.assertEqual(urgency(10, 86, '2026-11-04', '2026-11-04', last)['urgency'], 4)
@@ -257,18 +266,60 @@ class NorthStarTests(unittest.TestCase):
         line = state_line('2026-10-26', 25, 0, '2026-10-27', 'synthetic source', 4, '0 of 25; under two fifths')
         self.assertEqual(line, '<!-- north-star-state {"week_of": "2026-10-26", "week_target": 25, "current": 0, '
                                '"current_as_of": "2026-10-27", "current_source": "synthetic source", "urgency": 4, '
-                               '"urgency_reason": "0 of 25; under two fifths"} --> **North Star number: U4, far behind.** '
-                               '0 of 25 new publication subscribers this week from organic posts and shares, '
-                               'read on 27 October 2026.')
-        self.assertIn('not measured yet', state_line('2026-10-26', 1312, None, None, None, 4, 'not measured yet'))
-        # A whole week, read once it has ended, is that week's, never "this week".
+                               '"urgency_reason": "0 of 25; under two fifths"} --> **North Star number: U4, a long way '
+                               'to go.** 0 of 25 new publication subscribers this week from organic posts and shares, '
+                               '25 to go, read on 27 October 2026.')
+        unread = state_line('2026-10-26', 1312, None, None, None, 4, 'not measured yet')
+        self.assertTrue(unread.endswith('**North Star number: U4, not measured yet.** New publication subscribers this '
+                                        'week from organic posts and shares: not measured yet, against 1,312 this '
+                                        'week, so measuring it comes first.'), unread)
+        # A whole week, read once it has ended, is that week's, never "this week". Its distance is how far that
+        # week ended from its target, never "to go".
         whole = state_line('2026-11-02', 86, 1, '2026-11-08', 'synthetic source', 5, '1 of 86; under two fifths')
-        self.assertTrue(whole.endswith('**North Star number: U5, stalled.** 1 of 86 new publication subscribers in the '
-                                       'week of 2 November 2026 from organic posts and shares, the whole week to '
-                                       '8 November 2026.'), whole)
+        self.assertTrue(whole.endswith('**North Star number: U5, needs a new route.** 1 of 86 new publication '
+                                       'subscribers in the week of 2 November 2026 from organic posts and shares, '
+                                       "85 short of that week's target, the whole week to 8 November 2026."), whole)
         for reason, sentence in (('0 of 25; under 40%', None), ('fine', 'A ' + chr(0x2014) + ' dash.'), ('ten per cent', None)):
             with self.assertRaises(ValueError):
                 state_line('2026-10-26', 25, 0, '2026-10-27', 'synthetic', 4, reason, sentence)
+
+    def test_a_level_is_named_by_how_far_there_is_to_go_never_by_a_grade(self):
+        self.assertEqual(LABELS, NAMES)
+        for level, name in NAMES.items():
+            line = state_line('2026-11-02', 20, 3, '2026-11-04', 'synthetic', level, 'synthetic reason')
+            said = line.split(' --> ', 1)[1]
+            self.assertTrue(said.startswith('**North Star number: U' + str(level) + ', ' + name + '.** '), said)
+            self.assertEqual([word for word in RETIRED if word in said.lower()], [], said)
+            # Only the name changed: the level and the reason a machine reads are what the caller gave.
+            self.assertIn('"urgency": ' + str(level) + ', "urgency_reason": "synthetic reason"}', line)
+        # U4 has two more names, for a reading nobody took and for one more than 7 days old. No other level takes
+        # them, and "not measured yet" is never written beside a count.
+        self.assertEqual((NOT_MEASURED, OLD_READING), ('not measured yet', 'the reading is old'))
+        self.assertEqual(level_name(4), 'not measured yet')
+        self.assertEqual(level_name(4, 3), 'a long way to go')
+        self.assertEqual(level_name(5), 'needs a new route')  # past the deadline with no reading is still U5's name
+        old = state_line('2026-10-19', 25, 30, '2026-10-19', 'synthetic', 4, 'synthetic reason', label=OLD_READING)
+        self.assertIn('**North Star number: U4, the reading is old.** 30 of 25 new publication subscribers', old)
+        for level, current, name in ((3, 5, NOT_MEASURED), (4, 5, NOT_MEASURED), (5, None, OLD_READING),
+                                     (2, 3, 'on pace'), (4, 3, 'far behind'), (5, 3, 'stalled')):
+            with self.assertRaises(ValueError):
+                level_name(level, current, name)
+        for level in (0, 6, True, None, '4'):
+            with self.assertRaises(ValueError):
+                level_name(level)
+
+    def test_the_sentence_says_the_distance_below_the_target_and_nothing_at_or_above_it(self):
+        self.assertEqual(distance(0, 25), '25 to go')
+        self.assertEqual(distance(1, 1312), '1,311 to go')
+        self.assertEqual(distance(1, 86, week_over=True), "85 short of that week's target")
+        for current in (25, 30, None):
+            self.assertEqual((distance(current, 25), distance(current, 25, week_over=True)), ('', ''))
+        on_target = state_line('2026-11-02', 20, 25, '2026-11-04', 'synthetic', 1, 'synthetic reason')
+        self.assertTrue(on_target.endswith('**North Star number: U1, on pace.** 25 of 20 new publication subscribers '
+                                           'this week from organic posts and shares, read on 4 November 2026.'))
+        met = state_line('2026-11-02', 20, 20, '2026-11-08', 'synthetic', 1, 'synthetic reason')
+        self.assertTrue(met.endswith('20 of 20 new publication subscribers in the week of 2 November 2026 from organic '
+                                     'posts and shares, the whole week to 8 November 2026.'))
 
     def test_write_now_replaces_only_the_state_line(self):
         line = state_line('2026-11-02', 20, 3, '2026-11-04', 'synthetic', 4, '3 of 20; under two fifths')
@@ -334,7 +385,10 @@ class NorthStarTests(unittest.TestCase):
                 self.assertEqual(main(['northstar', '--capture', str(capture_file), '--today', '2026-10-27',
                                        '--root', tmp, '--write', '--now', NOW]), 0)
             self.assertEqual(current_state(tmp)['current_as_of'], '2026-10-27')
-            self.assertIn('U4, far behind', (Path(tmp) / 'NOW.md').read_text(encoding='utf-8'))
+            written = (Path(tmp) / 'NOW.md').read_text(encoding='utf-8')
+            self.assertIn('**North Star number: U4, a long way to go.** 0 of 10 new publication subscribers this week '
+                          'from organic posts and shares, 10 to go, read on 27 October 2026.', written)
+            self.assertNotIn('far behind', written)  # the line it replaced said so; the new one never does
             self.assertEqual(read_ledger(tmp), [current_state(tmp)])
 
     def test_u5_holds_for_the_rest_of_the_week(self):
@@ -386,7 +440,7 @@ class NorthStarTests(unittest.TestCase):
             self.assertTrue(result['urgency']['urgency_reason'].startswith('0 of 100; past the deadline'))
             code, text = run_northstar(tmp, capture_on('2026-11-24', '2026-11-17'), '2026-11-24')
             self.assertEqual(code, 0, text)
-            self.assertIn('U5, stalled', text)
+            self.assertIn('U5, needs a new route', text)
             paused = SYNTHETIC_STAR.replace('status: active', 'status: paused')
             (Path(tmp) / 'docs' / 'NORTH_STAR.md').write_text(paused, encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'paused'):
