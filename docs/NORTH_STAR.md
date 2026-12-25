@@ -4,9 +4,9 @@ Status: Current
 Owner: Krish Raja
 Last verified: 2026-12-25
 
-Serves: the goal "The first name leaders say" in Krish's goals (ai-harness `state/goals.yaml`), and through it makeyourmindup's North Star (new organic subscribers a week).
+Serves: the goal "Leaders name Mindmake first when asked who helps with AI", which is one of Krish's goals (they are kept in ai-harness `state/goals.yaml`). It brings new readers to Krish's publication, Make Your Mind Up. The goal comes from this line of his Ikigai, which is his written purpose, in his own words: "I see what is coming before it is obvious and make it legible to people while it still counts."
 
-Job: win new readers from posts people share, with no paid boosts.
+Job: win new readers through posts that people share, with no paid adverts.
 
 > By 31 December 2026, the publication grows every week from posts people share because they are useful, with zero paid boosts, and people who make the calls or make the work in the creative, arts, music, entertainment, media and sports industries make up most of the new subscribers.
 

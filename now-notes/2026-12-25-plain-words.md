@@ -1,0 +1,3 @@
+Status: The two lines in the North Star file that say which of Krish's goals this project helps, and what the project is for, are now plain sentences that make sense to someone who has never seen it. The North Star, its number, target and date are unchanged.
+Next: Growth Publishing checks the 28 December package, news sources, clip rights and current board decisions by Sunday 27 December using jobs/mix.md. The standing reminder ends with W52.
+North Star check (2026-12-25): recalibration proposed. Keep the current ladder pending a fresh Substack source reading and Krish's decision. This was already open on 24 December; this change does not touch it.
