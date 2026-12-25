@@ -2,7 +2,7 @@
 
 This repository gets Make Your Mind Up read: it plans the week's posts, turns approved assets into Buffer drafts, schedules them, drafts replies and outreach for Krish, and counts what brought a subscriber. content-engine makes every asset and every caption.
 11 out of 10 means this: readers who did not write them see ten new drafts among 30 past posts whose results are known, and pick the ones they would subscribe from. A draft goes out only if it beats the median past post, and the readers count only while their ranking matches the real results on the 30 at least 70% of the time. Proposed on 24 December 2026; Krish has not ruled on it.
-On 24 December 2026 the safety checks work and the growth is not there. The weekly number is at U5, the furthest behind of five levels ([NOW.md](../NOW.md)). No post in the six weeks judged so far came from an approved weekly mix, and none of the ten registered experiments has started.
+On 24 December 2026 the safety checks work. The weekly number is at U5, the level that needs a new route: the week of 14 December brought 0 new subscribers against a target of 1,312 ([NOW.md](../NOW.md)). No post in the six weeks judged so far came from an approved weekly mix, and none of the ten registered experiments has started.
 
 ## How to use this
 

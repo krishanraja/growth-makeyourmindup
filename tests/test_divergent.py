@@ -3,6 +3,7 @@ before any spark is proposed, a refusal is a quiet line, and the mix plan flags 
 import contextlib
 import io
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -115,13 +116,40 @@ class Recovery(unittest.TestCase):
         self.assertEqual(play['proposal_id'], 'makeyourmindup:divergent:2026-11-18')
         self.assertEqual((play['wall'], play['kind'], play['stage']), ('strategy', 'advice', 'plan'))
         self.assertEqual(play['expires_at'], '2026-11-25T12:00:00Z', 'a play leaves his list after a week')
-        self.assertIn('divergence-engine was asked', play['why'])
-        self.assertTrue(play['title'].endswith('Trade one reader question with one editor you name'))
+        # What Krish reads: the route by name, then the distance, then why he is asked, in plain words (CHANGES.md,
+        # 25 December 2026). No level name, no internal word and no word that grades the number.
+        self.assertEqual(play['title'], 'A new route to the number: Trade one reader question with one editor you name')
+        self.assertTrue(play['why'].startswith(
+            '0 of 271 new subscribers in the week of 16 November 2026, 271 to go. This engine had nothing else to ask '
+            'you today, so it asked divergence-engine for three new routes to the number, each a different kind. This '
+            "one passed the engine's rules and its copy check. "), play['why'])
+        for words in (play['title'], play['why'], ' '.join(lines)):
+            self.assertIsNone(re.search(r'recovery|stalled|behind|failing', words, re.I), words)
+        for words in (play['title'], play['why']):
+            self.assertIsNone(re.search(r'\bU[1-5]\b', words), words)
+        self.assertTrue(lines[0].startswith('Asked divergence-engine for 3 new routes to the number, each a different '
+                                            'kind, at U5 (run ' + RUN), lines[0])
         self.assertIn('First step: Pick one editor', play['exact_payload'])
         self.assertEqual(play['evidence'], [{'label': 'divergent-thinker spark 2, run ' + RUN, 'url': None}])
         # The third is a note in the report, not a second ask.
         self.assertTrue(any('spark 3' in line and 'not asked' in line for line in lines))
         self.assertTrue(all(len(line) <= 500 for line in lines))
+
+    def test_the_why_says_the_distance_it_read_and_nothing_it_did_not(self):
+        said = divergent.gap_words
+        self.assertEqual(said(GAP), '0 of 271 new subscribers in the week of 16 November 2026, 271 to go. ')
+        # A whole week read once it has ended is that week's: how far it ended from its target, never "to go".
+        self.assertEqual(said(dict(GAP, week_of='2026-11-09', week_target=162, current=1, as_of='2026-11-15')),
+                         "1 of 162 new subscribers in the week of 9 November 2026, 161 short of that week's target. ")
+        self.assertEqual(said(dict(GAP, current=271)), '271 of 271 new subscribers in the week of 16 November 2026. ')
+        # A week nobody has counted says so beside its target, never a zero.
+        self.assertEqual(said(dict(GAP, current=None, as_of=None)),
+                         'No count yet for the week of 16 November 2026, against a target of 271. ')
+        for unread in (None, {}, dict(GAP, week_target=None), dict(GAP, week_target=0), dict(GAP, current=True),
+                       dict(GAP, current=-1), dict(GAP, week_of=None), dict(GAP, as_of='not a day')):
+            self.assertEqual(said(unread), '', unread)
+        play = divergent.spark_proposal(SPARKS[1], RUN, NOW)
+        self.assertTrue(play['why'].startswith('This engine had nothing else to ask you today'), play['why'])
 
     def test_the_walls_hold_consent_bulk_and_community_breaks_and_lint_hits(self):
         for words, wall in (('DM every follower a link', 'bulk'), ('Join an engagement pod', 'community'),
@@ -189,7 +217,7 @@ class EndedPlays(unittest.TestCase):
         found, error = divergent.ended_plays(self.Reports(self.PILE), '2026-12-22T05:10:00Z', newest)
         self.assertIsNone(error)
         self.assertEqual(self.ids(found), self.PILE[:-1])
-        self.assertIn('newer recovery play', found[0][1])
+        self.assertEqual(found[0][1], 'A newer route to the number took its place, so only one waits for you.')
 
     def test_the_newest_goes_after_a_week_and_a_failed_read_takes_nothing_back(self):
         newest = {divergent.PROPOSAL_PREFIX + '2026-12-21': 'pending'}
@@ -213,7 +241,7 @@ class EndedPlays(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         checks = [{'name': 'self_test', 'ok': True, 'stdout': '', 'stderr': ''}]
         play = divergent.PROPOSAL_PREFIX + '2026-12-22'
-        pile = [(divergent.PROPOSAL_PREFIX + '2026-12-19', 'A newer recovery play took its place.')]
+        pile = [(divergent.PROPOSAL_PREFIX + '2026-12-19', 'A newer route to the number took its place.')]
         with patch('engine.cc_loop.experiment_proposals', lambda r, n=None, s=None: []), \
                 patch('engine.cc_loop.standing_plan', lambda r: None), \
                 patch('engine.ai_answers.proposal_or_hold', lambda r: (None, None)):

@@ -394,14 +394,17 @@ own bearer (`POST /api/growth/engines/makeyourmindup/divergent`, control-center#
 **dormant until Control Center serves it**: every use reads capabilities first, and with `features.divergent` not
 true it makes no call and says "not served". A refusal (a daily cap, an uncalibrated embedder, a held engine) is one
 quiet line, never a failed run and never retried. It is consulted three ways automatically, and at will (below):
-- **Recovery plays, the runner.** At U4 or U5, not held, with Krish's ledger read, no earlier play still waiting on
-  him and nothing else on the runner's report, `diverge` once for three unconventional recovery plays (protocol: "at
-  U5 three unconventional recovery plays, each different in kind"). About 25 model calls and about $1.30 on Control
-  Center's key, at most one a day. Every spark is checked in code against this engine's walls (no paid reach, nothing
-  in bulk, consent, platform community rules) and the copy lint before it can be proposed: on 18 November a live run
-  proposed plays that broke consent and community rules while reading well. The top survivor is the one ask, a plan
-  behind `strategy` with the evidence item `divergent-thinker spark <rank>, run <runId>`; the other two are report
-  notes, and a spark the walls held is a hold with its reason.
+- **New routes to the number, the runner.** At U4 or U5, not held, with Krish's ledger read, no earlier one still
+  waiting on him and nothing else on the runner's report, `diverge` once for three new routes to the number, each
+  different in kind (the protocol's rule for a run that proposes nothing). About 25 model calls and about $1.30 on
+  Control Center's key, at most one a day. Every spark is checked in code against this engine's walls (no paid reach,
+  nothing in bulk, consent, platform community rules) and the copy lint before it can be proposed: on 18 November a
+  live run proposed plays that broke consent and community rules while reading well. The top survivor is the one ask,
+  a plan behind `strategy` with the evidence item `divergent-thinker spark <rank>, run <runId>`; the other two are
+  report notes, and a spark the walls held is a hold with its reason. What Krish reads is titled "A new route to the
+  number: ..." and its why opens with the distance, the last count against its week's target, with no level name and
+  no word that grades the number (`CHANGES.md`, 25 December 2026). The protocol's field `recovery_play`, the function
+  `recovery` and the namespace keep that older name, because machines read them.
 - **Hooks, the weekly mix plan.** With `--ideas`, `growth.py mix plan` scores each concept's caption hook and each
   idea's planned Substack Note (`note`) against the live posts held here (`.scratch/divergent/live.json`, or
   `--live FILE`), namespace `growth-makeyourmindup:hooks`, with zero model calls. A hook that sits on the obvious one
@@ -421,7 +424,7 @@ score (a JSON list or one a line), `--items-file` for record, `--cliche` (repeat
 - a lane has stalled: `provoke` for angles it has not tried;
 - before a piece's angle locks: `map` the problem;
 - after posts go live: `record` their words (the measure job already does it daily);
-- at U4 or U5 the runner already asks for recovery plays, so do not ask again by hand.
+- at U4 or U5 the runner already asks for new routes to the number, so do not ask again by hand.
 
 Cost per op, on Control Center's key: `score` and `record` no model call (`score` with `--obvious-file`; without it,
 or with `--judge`, it spends calls), `map` 1 call, `provoke` 2 calls (about $0.15), `challenge` 3 calls, `diverge`
@@ -813,8 +816,9 @@ passed). He sees one of this engine's asks at a time, so the GitHub runner
 takes back, through the protocol's `withdrawn[]` with a one-line reason, each
 of its own undecided asks whose week or window is over: a past week's mix
 plan parts and mix ask, the standing plan after its last week, an experiment
-after its `end` day or its fortnight (one is asked at a time), and a recovery
-play once replaced or 7 days old. It never deletes a row or answers for him, and nothing
+after its `end` day or its fortnight (one is asked at a time), and a new route
+to the number (the runner's ask at U4 or U5) once replaced or 7 days old. It
+never deletes a row or answers for him, and nothing
 new is asked about a week that has ended (`engine/stale_asks.py`;
 `docs/ENGINE.md`, "Nothing stale on his list").
 

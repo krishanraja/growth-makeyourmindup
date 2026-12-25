@@ -566,7 +566,8 @@ name them) and the week's mix ask, once the week has ended in New York (it
 reads back the eight ended weeks before this one, from 2 November); the
 standing plan once its last week has ended; an experiment's ask once the
 `end` day experiments.json gives it has passed, or once its fortnight is over;
-a recovery play once a newer one has replaced it or it is 7 days old. Only one
+a new route to the number (the runner's ask at U4 or U5) once a newer one has
+replaced it or it is 7 days old. Only one
 experiment is asked at a time, the best still undecided, and each ask expires
 after its fortnight (since 21 December 2026: before that most asks had no
 expiry, so an old one held every later one behind it). It never deletes a row, never

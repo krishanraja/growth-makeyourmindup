@@ -1,5 +1,16 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-25: Ruling (Krish, 2026-12-25): "It's not about targets. It's about the idea that I can accomplish anything. I can build empires and dynasties. Nothing is out of my reach and the system needs to make me feel that through every sinew"
+  The same day he said: "Yes, start building it into the fleet. Get as far as you possibly can executing your
+  recommendations autonomously from here". So what this engine writes about the number says how far there is to go
+  and never grades it. The names beside the five levels are the fleet's: on pace
+  (U1), nearly there (U2), part way (U3), a long way to go (U4, or "not measured yet" and "the reading is old" when
+  that is why it is U4) and needs a new route (U5). Below the week's target the state line's sentence adds the
+  distance in subscribers. The runner's ask at U4 or U5 is titled "A new route to the number: ..." and its why opens
+  with the last count against its week's target (`engine/run/measure.py`, `engine/divergent.py`). No level, band,
+  target, date or reading changed. The reason a machine reads (`urgency_reason`), the protocol's `recovery_play`
+  field, the ids and the close events keep their words. NOW.md's own line changes when it is next written. Nothing
+  was sent, posted, scheduled or spent.
 - 2026-12-15: Ruling (Krish, 2026-12-15): do all the rest (approving the open AI-answers decisions). Three
   decisions. (1) The 20 AI-answer questions proposed on 13 November (proposal
   makeyourmindup:ai-answer-questions:2026-11-13) are approved exactly as proposed and written into
