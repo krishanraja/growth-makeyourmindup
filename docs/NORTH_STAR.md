@@ -4,7 +4,9 @@ Status: Current
 Owner: Krish Raja
 Last verified: 2026-11-26
 
-Serves: Mindmake's visibility rung of the priority ladder, through makeyourmindup's North Star (new organic subscribers a week).
+Serves: the goal "The first name leaders say" in Krish's goals (ai-harness `state/goals.yaml`), and through it makeyourmindup's North Star (new organic subscribers a week).
+
+Job: win new readers from posts people share, with no paid boosts.
 
 > By 31 December 2026, the publication grows every week from posts people share because they are useful, with zero paid boosts, and people who make the calls or make the work in the creative, arts, music, entertainment, media and sports industries make up most of the new subscribers.
 
