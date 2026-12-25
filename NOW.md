@@ -2,7 +2,7 @@
 repo: krishanraja/growth-makeyourmindup
 product: makeyourmindup growth engine
 as_of: 2026-12-25
-head: aaa5650
+head: 75d3e0e
 lifecycle: live
 production_url: none
 state_doc: README.md
@@ -31,14 +31,14 @@ People who make the calls or make the work in the creative, arts, music, enterta
 
 Lifecycle: live. The detail is in `README.md`.
 
+- The two lines in the North Star file that say which of Krish's goals this project helps, and what the project is for, are now plain sentences that make sense to someone who has never seen it. The North Star, its number, target and date are unchanged. (2026-12-25)
+- The number missed its date of 28 December 2026 and keeps its size. Its date is now 29 March 2027, by Krish's ruling of 25 December 2026, with new weekly steps from 28 December. The missed date and the last reading stay in `docs/NORTH_STAR.md`. (2026-12-25)
 - What this engine writes about the weekly number now says how far there is to go and never grades it. The names beside the five levels are on pace, nearly there, part way, a long way to go and needs a new route, with "not measured yet" or "the reading is old" when that is why it is U4. Below the week's target the state line's sentence adds the distance in subscribers. The runner's ask at U4 or U5 is titled "A new route to the number" and its why opens with the last count against its week's target. No level, target, date or reading changed, and the state line above keeps its old words until it is next written. (2026-12-25)
 - The North Star file now names the goal of Krish's that this repository serves, and says in one line what the repository is there to do. Its North Star, number, target and date are unchanged. (2026-12-25)
 - There is a quality manual (`docs/QUALITY_MANUAL.md`): what good means for each live part, a real good and bad example, the check that holds it, the last result and what to change next. Every pull request checks it against the files and workflows it names. An experiment can now start: a test had required all ten to stay planned, so the first one would have failed the self-test. Starting one is still Krish's. (2026-12-24)
 - A maker run can fail with draft_not_saved after saving other slots. Check Buffer and the Control Center handoff before any retry. In an offline test, the maker kept three unscheduled drafts and created no duplicates on replay. (2026-12-23)
 - Content Engine’s 28 December ideas passed review. No piece was selected in the six daily views checked on 23 December. The maker saw no plan for 23 and 24 December. Measurement had insufficient evidence for all 52 posts. (2026-12-23)
 - The humour reads no longer lose a sound reading to how the reply cites a supplied fact. The pinned engine threw a whole reading away when the reply named the fact as `provided_facts[0]`, or put a target or an extra label where only one value fits: three of eight real replies saved from another caller. The pin is now f23129a, which keeps all eight and still refuses a fact that was not supplied or a quote that is not in the text. Not yet proven on a live read here. (2026-12-22)
-- Measurement and Sunday learning now withhold credit for disputed keys, conflicting GA4 totals and missing days. Confirmed subscriptions per eligible reader and consented return remain unknown. (2026-12-22)
-- The stray guard and auto-merge merge a pull request only when every check on its head commit is finished and green, whatever its name, and the check workflow has run there. (2026-12-22)
 
 ## What changed recently
 

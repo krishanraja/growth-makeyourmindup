@@ -8,6 +8,15 @@ and by people doing the same job by hand. Nothing in this file describes current
 
 Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
 
+From "Where it is right now":
+
+- Measurement and Sunday learning now withhold credit for disputed keys, conflicting GA4 totals and missing days. Confirmed subscriptions per eligible reader and consented return remain unknown. (2026-12-22)
+- The stray guard and auto-merge merge a pull request only when every check on its head commit is finished and green, whatever its name, and the check workflow has run there. (2026-12-22)
+
+## 2026-12-25
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
 From "What changed recently":
 
 - 2026-12-21 README, AGENTS.md, the lanes page and the handover still described November as current, and named two repositories by their old names.
