@@ -1,3 +1,0 @@
-Status: The week's plan now fills only the slots a post can go out in. TikTok gets none, because Krish uploads it by hand. X gets one post a day at most, saved in Buffer as a draft for Krish's approval. Sunday gets none, because it is a rest day. A full week is 45 slots from about 21 ideas, where it was 100 from about 25, and 55 of those could never be used as planned.
-Next: Growth Publishing checks the 28 December package, news sources, clip rights and current board decisions by Sunday 27 December using jobs/mix.md. If no plan exists, the maker's next run says so and fails.
-North Star check (2026-12-26): holds.

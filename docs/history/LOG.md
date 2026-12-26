@@ -4,6 +4,37 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-26
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "What changed recently":
+
+- 2026-12-22 The protocol copy was one version behind: Control Center moved to 1.61.0 at 01:32 UTC on 22 December, so the 21 December line that calls it current was true of 1.60.0 only. Each run says when the copy falls behind again (`protocol_copy`); a session then copies the bundle over byte for byte.
+- 2026-12-22 The stuck check was seen in content-engine (#1065), and this guard reads checks the same way. Both keep rules matched only the lower-case label.
+- 2026-12-22 #191 reworded `specs/subscribe-route.json` and did not say that content-engine's pinned copy was left behind; content-engine's #1184 brought it up to date.
+- 2026-12-21 Fleet sweep: the last whole week's reading counts for a week; no mix plan is a notice naming `jobs/mix.md`, loud once a week from the second week; experiments and recovery plays expire and are taken back; copy lint, protocol bundle and humour-engine are current; content-engine's week press can be read, both switches off. Nothing was sent, posted or spent.
+
+From "Where it is right now":
+
+- The two places that could have put a Drive link or a package address in public no longer can. The daily ledger, which anyone signed in to GitHub can open, now says whether a piece has a Drive folder instead of linking it. None of the 14 kept ledgers held a link. The weekly plan job answers any error with a code, never the error's own words. (2026-12-26)
+- The week's plan now fills only the slots a post can go out in. TikTok gets none, because Krish uploads it by hand. X gets one post a day at most, saved in Buffer as a draft for Krish's approval. Sunday gets none, because it is a rest day. A full week is 45 slots from about 21 ideas, where it was 100 from about 25, and 55 of those could never be used as planned. (2026-12-26)
+- Krish said yes on 26 December to a weekly market watch. The job and its Friday 09:00 New York row are written (`jobs/market-watch.md`). The task does not exist until a Codex session creates it on the worker and reads it back. (2026-12-26)
+- The words that start the weekly market watch are in `jobs/market-watch.md`. No cloud session can reach the worker, so Krish pastes them into a Claude session on the laptop. It looks first, and creates nothing if any check fails. (2026-12-26)
+- The site's front page has had an email box on its first screen since 26 December, about 20:34 UTC. The first experiment has not started, so every test week will see the same page. (2026-12-26)
+- Monday's report now carries a forecast for the week and how many people left (`python growth.py run forecast`). Both say unknown today: the forecast needs three weeks read in full and has two, and who leaves is read only on Krish's PC. Once the newest subscriber reading is over a week old, the first line of every report says so, and past fourteen days one Monday run fails. (2026-12-26)
+- The first experiment, `site-vs-substack-signup`, can now be started in one command and read every day. It has Krish's yes from 1 December and has not started: Krish starts it by setting the Instagram profile link on a Monday, once posts are running again. Each side gets a week of the Instagram profile link in turn, and the daily report gives each side's new subscribers. It names no winner, because nothing here reads taps on the profile link: Instagram counts those, for both sides alike. (2026-12-26)
+- From the week of 28 December the maker asks Krish for his yes on a plan that waits, and says once a week when no plan exists. Before this, both stopped with the week of 21 December and the runs passed (F141). Every row of the 26 December plan is now a step in `docs/GET-GOING.md`. (2026-12-26)
+- Answer pieces now have a day and a writer. Every Saturday the daily report points to the next of the 20 questions Krish approved on 15 December, and content-engine writes the page (`jobs/answer.md`). No answer page is live yet. (2026-12-26)
+- The two lines in the North Star file that say which of Krish's goals this project helps, and what the project is for, are now plain sentences that make sense to someone who has never seen it. The North Star, its number, target and date are unchanged. (2026-12-25)
+- The number missed its date of 28 December 2026 and keeps its size. Its date is now 29 March 2027, by Krish's ruling of 25 December 2026, with new weekly steps from 28 December. The missed date and the last reading stay in `docs/NORTH_STAR.md`. (2026-12-25)
+- What this engine writes about the weekly number now says how far there is to go and never grades it. The names beside the five levels are on pace, nearly there, part way, a long way to go and needs a new route, with "not measured yet" or "the reading is old" when that is why it is U4. Below the week's target the state line's sentence adds the distance in subscribers. The runner's ask at U4 or U5 is titled "A new route to the number" and its why opens with the last count against its week's target. No level, target, date or reading changed, and the state line above keeps its old words until it is next written. (2026-12-25)
+- The North Star file now names the goal of Krish's that this repository serves, and says in one line what the repository is there to do. Its North Star, number, target and date are unchanged. (2026-12-25)
+- There is a quality manual (`docs/QUALITY_MANUAL.md`): what good means for each live part, a real good and bad example, the check that holds it, the last result and what to change next. Every pull request checks it against the files and workflows it names. An experiment can now start: a test had required all ten to stay planned, so the first one would have failed the self-test. Starting one is still Krish's. (2026-12-24)
+- A maker run can fail with draft_not_saved after saving other slots. Check Buffer and the Control Center handoff before any retry. In an offline test, the maker kept three unscheduled drafts and created no duplicates on replay. (2026-12-23)
+- Content Engine’s 28 December ideas passed review. No piece was selected in the six daily views checked on 23 December. The maker saw no plan for 23 and 24 December. Measurement had insufficient evidence for all 52 posts. (2026-12-23)
+- The humour reads no longer lose a sound reading to how the reply cites a supplied fact. The pinned engine threw a whole reading away when the reply named the fact as `provided_facts[0]`, or put a target or an extra label where only one value fits: three of eight real replies saved from another caller. The pin is now f23129a, which keeps all eight and still refuses a fact that was not supplied or a quote that is not in the text. Not yet proven on a live read here. (2026-12-22)
+
 ## 2026-12-25
 
 Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
