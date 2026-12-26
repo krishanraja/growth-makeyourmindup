@@ -209,7 +209,11 @@ class Loop:
                 outcome.update(self.end('failed', 'report_conflict'))
                 return outcome
             self.phase = 'decisions'
-            outcome['decisions'] = self.client.decisions(since)
+            # Every page: one read serves the oldest first, so his newest answers are on the last page.
+            decisions = decisions_paged(self.client, since)
+            if decisions is None:
+                raise ProtocolError('decisions_unpaged')
+            outcome['decisions'] = decisions
             self.phase = 'done'
             outcome.update(self.end('failed', work_error) if work_error else self.end('succeeded'))
         except ProtocolError as error:
@@ -260,7 +264,8 @@ PILOTS_FILE = Path('lists') / 'pilots.json'
 # This engine adopted protocol 1.1.0 on 2026-10-19; none of its decisions is older.
 DECISIONS_SINCE = '2026-10-19T00:00:00Z'
 LOOKBACK_DAYS = 14
-# Control Center serves at most 100 decisions a read, the oldest first.
+# Control Center serves the oldest first: at most 100 a read until 26 December 2026, up to 1,000 since. A page of 100
+# or more is followed by another read, which is right under either limit.
 DECISIONS_PAGE = 100
 DECISIONS_PAGES = 50
 HOLD_DETAIL_MAX = 1000
@@ -417,8 +422,8 @@ def decisions_paged(client, since):
     """Every decision after since, oldest first, each once, read page by page; None when
     the pages do not end (the caller fails closed: decisions_unpaged).
 
-    Control Center serves at most DECISIONS_PAGE decisions a read, the oldest first,
-    after since to the second. A page that is short is the last. The next page starts
+    Control Center serves the oldest decisions first, after since to the second. A page
+    under DECISIONS_PAGE is the last. The next page starts
     one second before the last decided_at seen, so a decision sharing that time (a tie
     at the page boundary) is read again rather than dropped, and a decision read twice
     counts once. A full page that moves since no further (more than a page of decisions
