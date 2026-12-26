@@ -73,6 +73,13 @@ PROPOSAL_ID_TEXT = re.compile(r'^[A-Za-z0-9][A-Za-z0-9:._-]{0,119}$')
 USED_VERSION = '1.21.0'
 USED_FEATURE = 'inspiration_used'
 USED_MAX = 40
+# 1.62.0 adds forecast on an objective, and the reading_stale hold with its objective and age in days. Sent only when
+# Control Center's capabilities say features.forecast and features.reading_stale, and raised only when a report
+# carries one of them (docs/GET-GOING.md, Y3).
+FORECAST_VERSION = '1.62.0'
+FORECAST_FEATURE = 'forecast'
+STALE_FEATURE = 'reading_stale'
+STALE_FIELDS = ('objective_key', 'age_days')
 CARD_ID = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
 YMD = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 CONTROL_CHAR = re.compile('[\x00-\x1f\x7f]')
@@ -434,11 +441,39 @@ def copy_open_errors(item):
     return errors
 
 
-def report_version(proposals, credits_spent=None, v17=False, state=False, used=False, withdrawn=False):
-    """1.21.0 when the report carries the used-cards field, 1.20.0 when it carries priorities, obsessions,
+def forecast_features(report):
+    """The 1.62.0 features a report uses: a forecast on an objective, a reading_stale hold, both or neither."""
+    forecast = any(isinstance(o, dict) and o.get('forecast') is not None for o in report.get('objectives') or [])
+    stale = any(isinstance(h, dict) and h.get('reason') == STALE_FEATURE for h in report.get('holds') or [])
+    return ([FORECAST_FEATURE] if forecast else []) + ([STALE_FEATURE] if stale else [])
+
+
+def forecast_errors(report):
+    """Control Center's 1.62.0 rules: no known answer from an unknown number, and an old reading names itself."""
+    errors = []
+    for item in report.get('objectives') or []:
+        said = item.get('forecast') if isinstance(item, dict) else None
+        if not isinstance(said, dict):
+            continue
+        numbers = [said.get('needed'), said.get('happened')]
+        numbers += [n for row in said.get('inputs') or [] for n in (row.get('needed'), row.get('happened'))]
+        if None in numbers and said.get('reaches') != 'unknown':
+            errors.append('forecast on ' + str(item.get('key')) + ' must be unknown while one of its numbers is')
+    for hold in report.get('holds') or []:
+        carried = [k for k in STALE_FIELDS if k in hold]
+        if (hold.get('reason') == STALE_FEATURE) != (len(carried) == len(STALE_FIELDS)) or 0 < len(carried) < len(STALE_FIELDS):
+            errors.append('objective_key and age_days go together, on a reading_stale hold and no other')
+    return errors
+
+
+def report_version(proposals, credits_spent=None, v17=False, state=False, used=False, withdrawn=False,
+                   forecast=False):
+    """1.62.0 when the report carries a forecast or a reading_stale hold, 1.21.0 when the report carries the used-cards field, 1.20.0 when it carries priorities, obsessions,
     next_steps or instruction_acks, 1.17.0 when it carries buffer_channels, post_metrics or offdays, 1.16.0
     when it carries credits_spent, 1.14.0 when a proposal is an engagement task, 1.10.0 when it takes back its
     own proposals (withdrawn), 1.1.0 when one uses a 1.1.0 field, else 1.0.0."""
+    if forecast:
+        return FORECAST_VERSION
     if used:
         return USED_VERSION
     if state:
@@ -604,6 +639,19 @@ def withdrawn_errors(withdrawn, proposals):
     return errors
 
 
+def without_forecast(report):
+    """The same report without its 1.62.0 fields, resealed. Used once when Control Center cannot take them today: the
+    words of both are in the report's own lines, so nothing is lost."""
+    plain = {key: value for key, value in report.items() if key != 'payload_sha256'}
+    plain['objectives'] = [{k: v for k, v in o.items() if k != 'forecast'} for o in report['objectives']]
+    plain['holds'] = [h for h in report['holds'] if h.get('reason') != STALE_FEATURE]
+    plain['schema_version'] = report_version(plain.get('proposals') or [], plain.get('credits_spent'),
+                                             any(k in plain for k in V17_FIELDS), any(k in plain for k in STATE_FIELDS),
+                                             USED_FEATURE in plain, WITHDRAWN_FEATURE in plain)
+    plain['payload_sha256'] = report_digest(plain)
+    return validate_report(plain)
+
+
 def without_state(report):
     """The same report without its 1.20.0 fields, or its activity lines naming one of his instructions, resealed.
 
@@ -613,7 +661,8 @@ def without_state(report):
     plain['activity'] = [a for a in report.get('activity', []) if not INSTRUCTION_LINE.search(str(a.get('line')))]
     plain['schema_version'] = report_version(plain.get('proposals') or [], plain.get('credits_spent'),
                                              any(k in plain for k in V17_FIELDS),
-                                             withdrawn=WITHDRAWN_FEATURE in plain)
+                                             withdrawn=WITHDRAWN_FEATURE in plain,
+                                             forecast=bool(forecast_features(plain)))
     plain['payload_sha256'] = report_digest(plain)
     return validate_report(plain)
 
@@ -642,7 +691,7 @@ def validate_report(report):
     expected = report_version(report.get('proposals') if isinstance(report.get('proposals'), list) else [],
                               report.get('credits_spent'), any(k in report for k in V17_FIELDS),
                               any(k in report for k in STATE_FIELDS), USED_FEATURE in report,
-                              WITHDRAWN_FEATURE in report)
+                              WITHDRAWN_FEATURE in report, bool(forecast_features(report)))
     if report.get('schema_version') != expected:
         errors.append('schema_version must be ' + expected + ': raise it only for a field the report uses')
     if WITHDRAWN_FEATURE in report:
@@ -650,6 +699,7 @@ def validate_report(report):
     if 'credits_spent' in report:
         errors += spent_errors(report['credits_spent'])
     errors += v17_errors(report)
+    errors += forecast_errors(report)
     errors += state_errors(report)
     if USED_FEATURE in report:
         errors += used_errors(report[USED_FEATURE])
@@ -689,7 +739,7 @@ def build_report(run_id, mode, observed_at, revision, captured_at, status, objec
     when it holds an entry, so a report without them is unchanged. The 1.21.0 used-cards list is sent only when
     it holds an entry. withdrawn: the 1.10.0 list of this engine's own undecided proposals it takes back
     ([{proposal_id, reason}], engine/stale_asks.py), sent only when it holds an entry."""
-    proposals = list(proposals)
+    proposals, objectives, holds = list(proposals), list(objectives), list(holds)
     credits_spent = list(credits_spent or [])
     extra = {k: v for k, v in (('buffer_channels', buffer_channels), ('post_metrics', post_metrics or None),
                                ('offdays', offdays)) if v is not None}
@@ -699,14 +749,16 @@ def build_report(run_id, mode, observed_at, revision, captured_at, status, objec
     lists = {key: list(value) for key, value in (state or {}).items() if value}
     report = whole({
         'schema_version': report_version(proposals, credits_spent, bool(extra), bool(lists), bool(inspiration_used),
-                                         bool(withdrawn)),
+                                         bool(withdrawn),
+                                         bool(forecast_features({'objectives': objectives, 'holds': holds}))),
         'engine_id': ENGINE_ID, 'product_slug': PRODUCT_SLUG,
         'run_id': run_id, 'mode': mode, 'observed_at': iso(observed_at),
         'source': {'revision': clip(revision, 128), 'captured_at': iso(captured_at)},
         'status': status, 'objectives': list(objectives),
         'activity': [{'line': clip(a['line'], 500), 'evidence_url': a.get('evidence_url')} for a in activity],
         'proposals': proposals, 'events': list(events),
-        'holds': [{'reason': clip(h['reason'], 200), 'detail': clip(h['detail'], 1000) if h.get('detail') else None}
+        'holds': [{'reason': clip(h['reason'], 200), 'detail': clip(h['detail'], 1000) if h.get('detail') else None,
+                   **{k: h[k] for k in STALE_FIELDS if k in h}}
                   for h in holds]})
     if credits_spent:
         # Only when this run spent credits, so a report without it is unchanged.
@@ -886,7 +938,10 @@ class Client:
             # 1.17.0 names no feature flag: its version in capabilities is the whole check. A report that takes
             # back its own proposals also needs features.withdrawn, at whatever version it goes.
             withdrawn = WITHDRAWN_FEATURE if WITHDRAWN_FEATURE in report else None
-            self.confirm_version(report['schema_version'], *[f for f in (feature, withdrawn) if f])
+            uses = forecast_features(report)  # 1.62.0 hides the version that asks for engine_state, so ask here.
+            if uses and any(k in report for k in STATE_FIELDS):
+                uses.append(STATE_FEATURE)
+            self.confirm_version(report['schema_version'], *[f for f in (feature, withdrawn) if f], *uses)
         ours = report['payload_sha256']
         try:
             result = self._request('POST', 'reports', report, idempotency_key=report['run_id'])

@@ -20,7 +20,7 @@ ROUTES = {'new': 'spec', 'drafts': 'spec', 'lint': 'spec', 'status': 'spec', 'se
           'handoff': 'handoff', 'maker': 'maker', 'weekplan': 'weekplan',
           'board': 'board_tick', 'paid': 'paid_audit',
           'discoverability': 'discoverability', 'edition': 'edition',
-          'capabilities': 'capability_refresh', 'link': None}
+          'capabilities': 'capability_refresh', 'forecast': 'forecast', 'link': None}
 
 
 def main(argv=None):

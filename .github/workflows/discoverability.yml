@@ -7,6 +7,8 @@ name: discoverability
 # own label. It reports them to Control Center with a readback (engine/run/discoverability.py). A part not served
 # is unknown with its reason, never zero. It never posts, sends, publishes, submits or spends, and it uploads
 # nothing: this repository is public, so its log says which parts were read and never a number.
+# The reading-age job beside it is the one run a week that fails when the newest subscriber reading is over fourteen
+# days old (engine/run/forecast.py --check), so GitHub emails Krish. It holds no key and its log carries only the age.
 on:
   schedule:
     # Monday, after the New York week closes, off :00 and :30 where GitHub's queue is longest.
@@ -38,3 +40,16 @@ jobs:
           python-version: '3.12'
       - name: Read and report the week's discoverability
         run: python growth.py run discoverability --deliver
+
+  reading-age:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Fail when the newest subscriber reading is over fourteen days old
+        run: python growth.py run forecast --check

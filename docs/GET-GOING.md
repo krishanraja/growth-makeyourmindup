@@ -104,7 +104,7 @@ North Star or sends anything.
 
 - [ ] **Y5. The counted subscribe link.** The test plan first. *Built 2026-12-26:* the plan (`docs/SUBSCRIBE-ROUTE-TEST.md`) and a check that refuses to switch the link on before a full pass is written down. *Left:* the walk itself. Switching it on waits for Krish, after a signed-out person on a phone has followed it, subscribed, had the welcome email and unsubscribed.
 
-- [ ] **Y3. A weekly forecast, and who leaves.** A reading older than fourteen days fails one run a week. Measuring: built last.
+- [x] **Y3. A weekly forecast, and who leaves.** A reading older than fourteen days fails one run a week. Measuring: built last. *Built 2026-12-26:* `python growth.py run forecast`. It needs three whole weeks read out of the last eight, and has two, so it says unknown. Who leaves is read on Krish's PC only. *In the live report:* on Mondays, both lines; any day, the age in the first line once it passes a week.
 
 - [ ] **Y9b. Seven checks on Meta advertising** in the paid audit, each unknown until read. Measuring: built last.
 

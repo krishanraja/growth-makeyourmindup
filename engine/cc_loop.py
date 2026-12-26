@@ -21,9 +21,11 @@ import sys
 import tempfile
 
 from . import meter
-from .control_center import (ENGAGE_CHANNEL, ENGINE_ID, SLUG, STATE_FIELDS, ProtocolError, _decided_at, action_key,
-                             action_errors, build_report, canonical_json, copy_open, engage_action, golive_review, iso,
-                             match_decisions, objective, proposal, protocol_copy_line, without_state, _stops)
+from .control_center import (ENGAGE_CHANNEL, ENGINE_ID, FORECAST_FEATURE, FORECAST_VERSION, SLUG, STALE_FEATURE,
+                             STATE_FIELDS, ProtocolError, _decided_at, action_key, action_errors, build_report,
+                             canonical_json, copy_open, engage_action, forecast_features, golive_review, iso,
+                             match_decisions, objective, proposal, protocol_copy_line, without_forecast,
+                             without_state, _stops)
 from . import engage, engine_state, experiment_arms, intensity, owners, stale_asks
 from .credits import credits_block, credits_lines
 from .copy_lint import copy_lint_errors
@@ -186,6 +188,11 @@ class Loop:
                     break
                 except ProtocolError as error:
                     # A refused or unconfirmed report was not stored, so the next one is not a resend.
+                    if 'forecast' not in tried and error.code in FORECAST_DEGRADE and forecast_features(report):
+                        tried.add('forecast')
+                        report = without_forecast(report)
+                        outcome.update(report=report, forecast_dropped=error.code)
+                        continue
                     if 'state' not in tried and error.code in STATE_DEGRADE and any(k in report for k in STATE_FIELDS):
                         # Control Center could not take 1.20.0 today: report the run without its new fields.
                         tried.add('state')
@@ -200,6 +207,8 @@ class Loop:
                     report, work_error = degrade(self.directive)
                     if 'state' in tried:
                         report = without_state(report)
+                    if 'forecast' in tried:
+                        report = without_forecast(report)
                     outcome.update(report=report, degraded=error.code)
                     self.phase = 'report'
             outcome['posted'] = posted
@@ -586,7 +595,7 @@ def backlog_line(backlog):
 
 def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False, rev=None, sent=None,
                   backlog=None, gap=None, extra_activity=(), directive=None, seen=False, events=(), weeks=None,
-                  golives=None, recovery=None, plays=None):
+                  golives=None, recovery=None, plays=None, takes=()):
     """The runner's held report. sent is already_sent(): asks Krish has, answered or pending, are
     never sent again, and None (not read) proposes nothing. backlog is backlog.for_runner():
     (inventory, None) or (None, reason); None means it was not read. extra_activity: lines
@@ -602,7 +611,9 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
     growth-mindmake's), or why they could not be read; None means not read (a dry run). recovery is
     engine/divergent.py recovery()'s (proposal, lines, holds): divergence-engine's top new route to the number,
     proposed only when nothing else is, with its notes and the sparks the walls held. plays is engine/divergent.py
-    ended_plays(): the earlier ones to take back, or why they could not be read; None means not read (a dry run)."""
+    ended_plays(): the earlier ones to take back, or why they could not be read; None means not read (a dry run).
+    takes: the 1.62.0 features Control Center says it takes (forecast, reading_stale); the rest are never sent."""
+    from .run import forecast
     root = Path(root)
     automations = automation_count(root)
     defined = 'the ' + str(automations) + ' ' if automations is not None else 'the '
@@ -611,7 +622,7 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
     gap = gap or intensity.state(root, now)
     # Every report leads with the gap (Ruling, Krish, 2026-10-29; engine/intensity.py); his instruction is next.
     told, acks = engine_state.report_part(directive, now, 'runner', seen)
-    activity = [{'line': intensity.gap_line(gap)}] + [{'line': line} for line in told]
+    activity = [{'line': first_line(gap, root, now)}] + [{'line': line} for line in told]
     if directive_pulled:
         activity.append({'line': "Pulled today's directive on the GitHub runner"})
     tests = by_name.get('self_test')
@@ -731,11 +742,17 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
         except (OSError, ValueError, KeyError, TypeError):
             holds.append({'reason': "The outreach records could not be read",
                           'detail': 'engines/records/acquisition.jsonl; run growth.py engine check'})
+        activity += [{'line': line} for line in forecast.lines(root, now)]
     activity += pilot_activity + [{'line': 'Posted, sent, published and spent nothing'}]
     holds += pilot_holds
     objectives = [
         objective('new_subscribers', reason=WORKSPACE_ONLY + '; a GitHub runner cannot read the Substack dashboard'),
         boosts_objective(root, now)]
+    if FORECAST_FEATURE in takes and ny_time(now).weekday() == 0:
+        said = forecast.on_objective(root, now, subscribers_block(directive))
+        objectives[0].update({'forecast': said} if said else {})
+    if STALE_FEATURE in takes:
+        holds += forecast.stale_hold(root, now)
     report = build_report(run_id, mode, now, rev or revision(root), now, 'degraded' if failed else 'held',
                           objectives, activity, proposals, list(events), holds,
                           state=engine_state.fields(root, gap, directive, acks), withdrawn=withdrawn)
@@ -886,6 +903,9 @@ ENGAGE_JOBS = ('radar',)
 # Control Center refuses or cannot take the engagement task: the same taps then go as one plain proposal.
 ENGAGE_DEGRADE = ('schema_version_unsupported', 'schema_version_unconfirmed', 'copy_open_unsupported', 'bad_request')
 # When Control Center cannot take the 1.20.0 state fields, the run still reports, once, without them.
+# When it cannot take the 1.62.0 forecast or old-reading hold, the run reports, once, without them.
+FORECAST_DEGRADE = ('schema_version_unsupported', 'schema_version_unconfirmed', 'forecast_unsupported',
+                    'reading_stale_unsupported', 'bad_request')
 STATE_DEGRADE = ('schema_version_unsupported', 'schema_version_unconfirmed', 'engine_state_unsupported', 'bad_request')
 
 
@@ -1015,7 +1035,7 @@ def workspace_report(job, run_id, now, envelopes=(), queue=None, observations=No
     objectives = [goal, boosts_objective(root, now)]
     events = completion_events(completions, now)
     told, acks = engine_state.report_part(directive, now, job, seen, acted, started_at)
-    activity = [{'line': intensity.gap_line(gap)}] + [{'line': line} for line in told]
+    activity = [{'line': first_line(gap, root, now)}] + [{'line': line} for line in told]
     if intensity.raised(gap['urgency']):
         activity.append({'line': 'At U' + str(gap['urgency']) + ' the volume caps rise to their bounds in intensity.json: '
                          + str(intensity.engagement_taps(gap['urgency'], root)) + ' engagement taps a day; each channel'
@@ -1241,6 +1261,27 @@ SUBSCRIBER_COUNTS = ('total', 'organic', 'paid')
 def _count(value):
     """A whole count of zero or more, else None: a missing figure stays missing, never 0."""
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def forecast_flags(client):
+    """Which 1.62.0 features Control Center says it takes. Unread is none: the lines still say it in words."""
+    try:
+        served = client.capabilities()
+    except ProtocolError:
+        return ()
+    flags = served.get('features') if isinstance(served.get('features'), dict) else {}
+    versions = served.get('schema_versions')
+    if not isinstance(versions, list) or FORECAST_VERSION not in versions:
+        return ()
+    return tuple(f for f in (FORECAST_FEATURE, STALE_FEATURE) if flags.get(f) is True)
+
+
+def first_line(gap, root, now):
+    """The line every report leads with: the North Star gap (Ruling, Krish, 2026-10-29), and in the same line how
+    old the newest subscriber reading is once it is over a week old."""
+    from .run import forecast
+    old = forecast.stale_line(root, now)
+    return intensity.gap_line(gap) + ('. ' + old if old else '')
 
 
 def subscribers_block(directive):
@@ -1776,7 +1817,8 @@ def cli(args, root, make_client, out=print, checks=None):
             parts = dict(sent=sent, backlog=for_runner(root, clock()), gap=gap, extra_activity=lines,
                          directive=directive, seen=told, events=[event] if event else [],
                          weeks=stale_asks.week_candidates(client, clock()), golives=golives,
-                         plays=divergent.ended_plays(client, clock(), sent, args.mode))
+                         plays=divergent.ended_plays(client, clock(), sent, args.mode),
+                         takes=forecast_flags(client))
             ran = checks(root)
             report, error = runner_report(root, run_id, clock(), ran, args.mode, True, **parts)
             if not report['proposals'] and sent is not None:
