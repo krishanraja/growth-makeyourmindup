@@ -24,7 +24,7 @@ from . import meter
 from .control_center import (ENGAGE_CHANNEL, ENGINE_ID, SLUG, STATE_FIELDS, ProtocolError, _decided_at, action_key,
                              action_errors, build_report, canonical_json, copy_open, engage_action, golive_review, iso,
                              match_decisions, objective, proposal, protocol_copy_line, without_state, _stops)
-from . import engage, engine_state, intensity, owners, stale_asks
+from . import engage, engine_state, experiment_arms, intensity, owners, stale_asks
 from .credits import credits_block, credits_lines
 from .copy_lint import copy_lint_errors
 from .core import KINDS, UTC, http_url, instant, locked, ny_time, read_json, today, write_json
@@ -634,6 +634,9 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
     activity.append({'line': 'Read the committed plan: ' + str(len(channels)) + ' channels, ' + str(len(journeys))
                      + ' reader journeys, ' + str(len(experiments)) + ' experiment templates, '
                      + str(sum(e.get('status') == 'running' for e in experiments)) + ' running'})
+    # Each side of an experiment that takes turns by the week, against new subscribers (engine/experiment_arms.py).
+    activity += [{'line': line} for line in experiment_arms.lines(
+        experiments, experiment_arms.readings(root, subscribers_block(directive)), now)]
     activity += [{'line': line} for line in extra_activity]
     activity.append({'line': backlog_line(backlog)})
     holds = [{'reason': 'Drafts and dashboard numbers are made only in the publication workspace',

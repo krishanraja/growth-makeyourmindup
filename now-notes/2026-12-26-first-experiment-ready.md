@@ -1,0 +1,4 @@
+Status: The first experiment, `site-vs-substack-signup`, can now be started in one command and read every day. It has Krish's yes from 1 December and has not started: Krish starts it by setting the Instagram profile link on a Monday, once posts are running again. Each side gets a week of the Instagram profile link in turn, and the daily report gives each side's new subscribers. It names no winner, because nothing here reads taps on the profile link: Instagram counts those, for both sides alike.
+Changed: `growth.py experiment start` works out the weeks and the link for each, and records them with `--write` (`docs/ENGINE.md`, "Relationships and experiments").
+Next: Growth Publishing checks the 28 December package, news sources, clip rights and current board decisions by Sunday 27 December using jobs/mix.md. If no plan exists, the maker's next run says so and fails.
+North Star check (2026-12-26): holds.
