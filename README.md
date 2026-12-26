@@ -183,6 +183,7 @@ No live campaign is generated or published by the acceptance flow.
 | [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/LANES.md`](docs/LANES.md), [`docs/RUN.md`](docs/RUN.md) | How the engine works; what runs alone and when; what a run session reads first |
 | [`docs/MIX.md`](docs/MIX.md), [`docs/MAKER.md`](docs/MAKER.md), [`docs/CONCEPT-MANIFEST.md`](docs/CONCEPT-MANIFEST.md) | The week's plan; how it becomes drafts; how an approval is read |
 | [`docs/REFERRAL-EVIDENCE.md`](docs/REFERRAL-EVIDENCE.md), [`docs/VALIDATION.md`](docs/VALIDATION.md) | When a post earns credit for a subscriber; the checks around a merge |
+| [`docs/SUBSCRIBE-ROUTE-TEST.md`](docs/SUBSCRIBE-ROUTE-TEST.md) | The ten-minute walk the counted subscribe link must pass before it is switched on |
 | [`docs/ENGAGEMENT-LOOP.md`](docs/ENGAGEMENT-LOOP.md), [`docs/FOLLOWER-GROWTH.md`](docs/FOLLOWER-GROWTH.md) | Replies and comments; the daily channel routine |
 | [`docs/CHANNEL-AUDIT.md`](docs/CHANNEL-AUDIT.md), [`docs/CHANNEL-TASKS.md`](docs/CHANNEL-TASKS.md), [`docs/CHANNEL_PLAYBOOK.md`](docs/CHANNEL_PLAYBOOK.md) | The weekly profile audit; which specialist does what; a checklist for each channel, search and AI answers |
 | [`docs/DISCOVERABILITY.md`](docs/DISCOVERABILITY.md) | How findable the site is, and the site fixes Growth may propose |

@@ -44,7 +44,7 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 - **Check.** Blocks the merge: `python growth.py --self-test` runs `tests/test_subscribe_gate.py` and `tests/test_subscribe_route_spec.py`. The gate also refuses a Buffer call as it is made, and the release refuses again. Neither opens the page.
 - **Judge.** Somebody signed out, on a phone, following the link from the post.
 - **Last result.** 24 December 2026: 34 of the gate's 36 refusals fail a test when switched off one at a time. Losing either of the other two makes the gate stricter.
-- **Raise it.** Correct the Instagram line first: it promises Brain Food "every Saturday" and none has been sent (`specs/keywords.json`, `engine/run/maker.py`). The words are Krish's to change. Then prove the counted link and ask him to turn it on: until then a sign-up is matched by the older tags.
+- **Raise it.** Correct the Instagram line first: it promises Brain Food "every Saturday" and none has been sent (`specs/keywords.json`, `engine/run/maker.py`). The words are Krish's to change. Then prove the counted link ([the ten-minute walk](SUBSCRIBE-ROUTE-TEST.md)) and ask him to turn it on: until then a sign-up is matched by the older tags.
 - **Stop when.** A month of posts carries it and the page itself is the weaker half.
 
 ### The words

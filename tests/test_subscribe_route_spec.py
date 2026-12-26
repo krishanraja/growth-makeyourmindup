@@ -27,6 +27,30 @@ class SubscribeRouteSpecTests(unittest.TestCase):
     def test_the_spec_names_its_schema(self):
         self.assertEqual(SPEC['schema'], 'mymu-subscribe-route/2')
 
+    WALK = ('followed', 'subscribed', 'welcomed', 'unsubscribed', 'counted')
+
+    def walked(self, results):
+        """True when one line is a dated, full pass on every counted channel (docs/SUBSCRIBE-ROUTE-TEST.md)."""
+        return any(re.match(r'^20\d\d-\d\d-\d\d$', str(r.get('on'))) and r.get('device')
+                   and set(r.get('passed') or []) == set(self.WALK) and set(r.get('channels') or []) == set(SPEC['from'])
+                   for r in results)
+
+    def test_the_counted_link_cannot_go_live_before_somebody_has_walked_it(self):
+        proof = json.loads((ROOT / 'specs' / 'subscribe-route-proof.json').read_text(encoding='utf-8'))['results']
+        live = SPEC['live'] or intensity.bounds()['conversion']['counted_route_live']
+        self.assertTrue(not live or self.walked(proof), 'walk docs/SUBSCRIBE-ROUTE-TEST.md before switching it on')
+        full = {'on': '2027-01-05', 'device': 'synthetic phone, signed out', 'passed': list(self.WALK),
+                'channels': list(SPEC['from'])}
+        self.assertTrue(self.walked([full]))
+        for change in ({'on': None}, {'device': ''}, {'passed': list(self.WALK)[:-1]}, {'channels': ['instagram']}):
+            self.assertFalse(self.walked([dict(full, **change)]), change)
+        self.assertNotIn('@', json.dumps(proof), 'never an address in a public repository')
+
+    def test_the_walk_uses_the_link_the_code_would_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            link = route.subscribe_url('instagram', 'route-test-ig', root=live_root(tmp), src='route-test')
+        self.assertIn('`' + link + '`', (ROOT / 'docs' / 'SUBSCRIBE-ROUTE-TEST.md').read_text(encoding='utf-8'))
+
     def test_the_counted_page_tags_and_pattern_equal_the_code(self):
         conversion = intensity.bounds()['conversion']
         self.assertEqual(SPEC['page'], conversion['subscribe_url'])
