@@ -2,6 +2,7 @@
 
 No test reaches controlcenter.krishraja.com. Every report here is synthetic.
 """
+import datetime as dt
 import argparse
 import contextlib
 import copy
@@ -510,6 +511,31 @@ class ClientTests(unittest.TestCase):
             {'proposal_id': 'makeyourmindup:item_a', 'decision': 'approved', 'decided_at': NOW, 'payload_sha256': 'f' * 64},
             {'proposal_id': 'makeyourmindup:other', 'decision': 'declined', 'decided_at': NOW, 'payload_sha256': 'e' * 64}], [item])
         self.assertEqual([r['usable_approval'] for r in result], [True, False, False])
+
+    def many_decisions(self, count, per_minute=1):
+        start = dt.datetime(2026, 10, 1, tzinfo=dt.timezone.utc)
+        return [{'proposal_id': 'makeyourmindup:item_%d' % n, 'decision': 'approved', 'payload_sha256': 'f' * 64,
+                 'decided_at': (start + dt.timedelta(minutes=n // per_minute)).isoformat()} for n in range(count)]
+
+    def test_a_run_reads_every_page_of_his_decisions(self):
+        # Until 26 December 2026 a run read one page, the oldest 100, so his newest answers were the ones it missed.
+        for page in (100, 1000):  # the old ceiling and the one served since 26 December 2026
+            with StandIn() as stand:
+                stand.honour_since, stand.PAGE = True, page
+                stand.decisions = self.many_decisions(1250)
+                report = synthetic_report()
+                outcome = run(stand.client(), 'test', report['run_id'], lambda d: (report, None), '2026-09-30T00:00:00Z')
+                self.assertEqual(outcome['status'], 'succeeded', outcome)
+                self.assertEqual([d['proposal_id'] for d in outcome['decisions']],
+                                 ['makeyourmindup:item_%d' % n for n in range(1250)])
+
+    def test_pages_that_never_end_fail_the_run_out_loud(self):
+        with StandIn() as stand:
+            stand.honour_since, stand.decisions = True, self.many_decisions(300, per_minute=300)
+            report = synthetic_report()
+            outcome = run(stand.client(), 'test', report['run_id'], lambda d: (report, None), '2026-09-30T23:59:59Z')
+            self.assertEqual((outcome['status'], outcome['error_code']), ('failed', 'decisions_unpaged'))
+            self.assertNotIn('decisions', outcome)
 
 
 class CliTests(unittest.TestCase):
