@@ -19,9 +19,10 @@ Read `AGENTS.md`, `PLAYBOOK.md`, `BROWSER.md`, `docs/ENGINE.md` and
 `docs/CHANNEL_PLAYBOOK.md`, "Search and AI answers". This job shares the
 day's 20-minute queue with the front door.
 
-What it makes: at most one answer-first draft a week. It takes one real
-question a reader asked, answers it in the first lines from a piece Krish
-has already published, and links back to that piece. Search engines and AI
+What content-engine is asked for: at most one answer-first page a week. It takes one
+real question a reader asked, answers it in the first lines from a piece Krish
+has already published, and links back to that piece. The steps below say what the page
+must hold and how this engine checks it; where one says "draft", content-engine writes it. Search engines and AI
 assistants quote pages that answer a question plainly near the top; readers
 who ask the question want the same thing. The draft goes to Krish behind
 the `post` wall with its exact words. He decides whether and where it is

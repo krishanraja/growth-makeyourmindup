@@ -72,8 +72,8 @@ Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
    three next-week priorities within the real time budget. A subjective
    breakout score informs planning, not a promise of results. Editorial
    input can name a supported question; do not create articles or scripts.
-6. AI visibility: read the latest AEO result only when one ran, fortnightly
-   on odd ISO Sundays from 25 October 2026. Quote its actual questions and
+6. AI visibility: read the latest AEO result only when one ran, every
+   other Sunday (the next are 3, 17 and 31 January 2027). Quote its actual questions and
    cited sources, with run date/freshness. Missing or stale is explicit.
    Never run the paid AEO engine. Monthly, revisit deferred channels only
    against evidence and Krish's instructions; Notes/WhatsApp/paid stay off.

@@ -76,7 +76,7 @@ class ForecastTests(unittest.TestCase):
 
     def test_who_leaves_is_unknown_without_the_read_and_a_gap_is_said(self):
         with tempfile.TemporaryDirectory() as folder:
-            self.assertIn("Krish's PC", forecast.leaving(root_with(folder, []), NOW)['reason'])
+            self.assertIn("the machine that took it", forecast.leaving(root_with(folder, []), NOW)['reason'])
         row = {'week_of': '2027-02-01', 'captured_at': '2027-02-08T12:00:00Z', 'read': 'taken',
                'edition': {'read': True, 'unsubscribes': 2}, 'renewals': {'cancelled': None}}
         with tempfile.TemporaryDirectory() as folder:

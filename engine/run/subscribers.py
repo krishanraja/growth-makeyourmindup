@@ -3,8 +3,8 @@
 Ruling (Krish, 2026-11-12): the engine reads subscribers every week and judges
 posts by subscribers, not engagement.
 
-Substack has no public API, so the reading is taken in Krish's signed-in
-browser on his PC by the automation "Growth: subscribers" (automations.json,
+Substack has no public API, so the reading is taken in the worker's
+signed-in browser by the automation "Growth: subscribers" (automations.json,
 Mondays 06:15 New York), which follows jobs/subscribers.md exactly. That job
 saves one capture for the week just finished under .scratch/substack/ and
 then records it here:

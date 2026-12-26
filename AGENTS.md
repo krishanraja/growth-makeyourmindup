@@ -102,16 +102,13 @@ these to a setup session and does its own engine's work.
   2026 the daily runner names the week's question every Saturday, and
   content-engine writes the page (`jobs/answer.md`). Do not create the
   automation in Codex: it would make a second writer.
-- **The tenth automation is not scheduled yet.** `automations.json` gained
-  "Growth: subscribers" (Mondays 06:15 New York, `jobs/subscribers.md`) on
-  2026-11-12: the weekly Substack read (Ruling, Krish, 2026-11-12: the engine
-  reads subscribers every week and judges posts by subscribers, not
-  engagement). It needs the signed-in browser, so it runs on Krish's PC like
-  the others. A Codex session that can create scheduled tasks runs steps 1,
-  2, 4 and 5 of "When Krish says: create the automations" below for that one
-  entry, with browser access on, updating rather than duplicating. A session
-  that cannot reports it as a hold on Krish's list with reason
-  `automation_missing` and does not ask him to paste anything.
+- **The weekly Substack read has no schedule yet.** "Growth: subscribers" (Mondays
+  06:15 New York, `jobs/subscribers.md`) is the weekly read Krish asked for on 12
+  November 2026. It belongs on the worker, whose browser is signed in to Substack
+  (Ruling, Krish, 2026-11-16, "Make Your Mind Up runs on the worker" below). No cloud
+  session can reach the worker, and nobody has yet shown that Codex there can run on
+  a schedule. The first run of the market watch will show it (`jobs/market-watch.md`).
+  Never create it on Krish's PC.
 - **The answer piece's question set.** Each answer piece's question also
   belongs in answers-engine's question set (`krishanraja/answers-engine`), so the
   fortnightly check measures whether it is cited. The `answer` job adds it
@@ -846,7 +843,7 @@ into next week's mix (Ruling, Krish, 2026-11-12: the engine reads
 subscribers every week and judges posts by subscribers, not engagement). The maker (`docs/MAKER.md`) turns each next day's posts from
 the ideas Krish approved into Buffer drafts, from content-engine's finished assets and captions word for word (Ruling,
 Krish, 2026-11-26), and hands them off; it never schedules and never writes a caption. With no approved mix for a week
-it makes nothing and asks him once that week (Ruling, Krish, 2026-11-12). Ten of the automations below run on Krish's PC and the market watch runs on the worker (Ruling, Krish, 2026-12-26); nine were kept until W46, which ended on 15 November 2026 (`docs/LANES.md`), and the weekly Substack read stands, because only his signed-in browser can read Substack (Ruling, Krish, 2026-11-12).
+it makes nothing and asks him once that week (Ruling, Krish, 2026-11-12). No automation below is created on Krish's PC any more: everything here that needs Codex or a signed-in browser belongs on the worker (Ruling, Krish, 2026-11-16). Two of them have a place there, the market watch and the weekly Substack read. The other nine were kept until W46, which ended on 15 November 2026 (`docs/LANES.md`, "The automations").
 
 ## The schedule (New York time)
 
@@ -879,53 +876,31 @@ against automation prompts that edit platform content.
 
 ## When Krish says: "create the automations"
 
-This is the setup run. Krish opens a Codex chat on this repository and types
-"create the automations" (or anything that plainly means it). Do exactly
-this, in order, and nothing else:
+This is the setup run. **On Krish's PC it creates nothing.** The Codex app there uses
+Heartside's accounts and is never used for this engine (Ruling, Krish, 2026-11-16,
+"Make Your Mind Up runs on the worker"). Say that in one line and stop.
 
-1. **Get the latest.** `git pull --ff-only`.
-2. **Check the machine.** `python3 growth.py doctor`. If any line says NOT
-   READY, stop. Show Krish that line and its fix, word for word, and say:
-   "Tell me when it's done and I'll carry on." Never work around a missing
-   key: no key, no automations.
-3. **Check the clock.** Run `tzutil /g` on Windows. In `automations.json`,
-   an entry's own `timezone` overrides the global New York default. The
-   weekly channel audit uses `Europe/London`; the others use
-   `America/New_York`. Prefer each entry's named timezone, which follows daylight saving. A one-time
-   conversion into another local zone can drift around clock changes. If
-   the scheduler cannot store the named zone, explain the limitation and
-   arrange the required future adjustments; do not claim permanent parity.
-4. **Create this machine's scheduled tasks** from `automations.json`, using
-   Codex's own scheduled tasks (a Codex chat can create and update them).
-   An entry with `runs_on` `worker` is created only on the worker; the other
-   ten only on Krish's PC.
-   For each entry:
-   - name: the entry's `name`;
-   - prompt: the entry's `prompt`, exactly;
-   - schedule: the entry's `schedule` (an RFC 5545 rule);
-   - timezone: the entry's own `timezone`, otherwise the global default;
-   - where: this local project, not a new worktree;
-   - access: network on; the browser, if Codex offers it, for the jobs that
-     read channels;
-   - model and reasoning: the defaults.
+On the worker, do exactly this, in order, and nothing else:
 
-   If a task with the same name already exists, **update** it; never make a
-   second one. Never create a task that is not in `automations.json`, and
-   never one whose prompt asks to post, send or publish.
-5. **Read back.** List the scheduled tasks and show Krish a table: name, next
-   run (his local time), and the prompt. Every row in `automations.json` for this
-   machine must be there exactly once. Say so plainly, or name what is missing.
-6. **Prove one end to end** (Krish's PC only). Run the numbers job once now (`jobs/numbers.md`,
-   as AGENTS.md says). Confirm it printed "stored in Control Center", then
-   "readback digest matches" and "attempt succeeded" from its last step. Give
-   Krish the link https://controlcenter.krishraja.com/#/growth?section=packs.
-7. **Finish** with one line: "10 automations live. First radar at 06:30
-   tomorrow. Packs land in Control Center > Growth > Packs."
+1. **Get the latest.** `git pull --ff-only`. Never discard a change you find there.
+2. **Check the machine.** `python3 growth.py doctor --offline`. If any line says NOT
+   READY, stop. Show Krish that line and its fix, word for word. The worker holds no
+   engine key and needs none for these jobs: never copy one there.
+3. **Check that jobs can run there with nobody present**, and how the machine starts
+   its weekly jobs today. If either is unknown, create nothing and say so.
+4. **Create only the entries in `automations.json` with `runs_on` `worker`**, in the
+   way that machine already starts weekly jobs. For each one use its `name`, its
+   `prompt` exactly, its `schedule` (an RFC 5545 rule) and its own `timezone`, or New
+   York when it names none. Keep the named zone, so the time follows daylight saving.
+   If the scheduler cannot hold a named zone, say so: never claim the time will stay right.
+   If a task with the same name exists, **update** it; never make a second one. Never
+   create a task that is not in the file, and never one whose prompt asks to post, send
+   or publish.
+5. **Read back.** Show Krish a table of each task's name, next run and prompt. Every
+   `worker` entry must be there exactly once. Say so plainly, or name what is missing.
 
-If your Codex can't create scheduled tasks from a chat, say so in one line.
-Then give Krish the table from `automations.json` to add by hand, under
-Scheduled in the app sidebar: name, schedule, prompt, and "run in this
-project". After he adds them, run steps 5 to 7.
+An entry without `runs_on` is the record of an older job file. It is created nowhere
+until Krish says it is still needed.
 
 ## Lists this engine keeps
 
@@ -943,15 +918,16 @@ Whether the AI assistants (ChatGPT, Claude, Perplexity, Grok) cite
 makeyourmindup when a buyer asks them a question is measured by a separate
 machine, `krishanraja/answers-engine`. It runs on GitHub Actions with its own
 model keys, which this engine deliberately does not hold (it drafts and
-never spends). It runs fortnightly: Sundays on odd ISO weeks, from 25
-October 2026 (Krish, 2026-10-15: "happy with the fortnightly AI visiblity
+never spends). It runs every other Sunday; the next three are
+3, 17 and 31 January 2027. It started on 25 October 2026 (Krish, 2026-10-15: "happy with the fortnightly AI visiblity
 check"). Its results land in Control Center (`/api/aeo/*`, the growth view).
 The `report` job reads the latest result there on a week it ran and says
 which buyer questions makeyourmindup is missing from. Never run answers-engine
 from here: a run spends money and needs Krish's yes. The strategy for being cited
 (answer-first pieces, the host checklist Krish applies, measurement) is in
-`docs/CHANNEL_PLAYBOOK.md`, "Search and AI answers: GEO and AEO"; the
-weekly `answer` job drafts one answer-first piece from a real question.
+`docs/CHANNEL_PLAYBOOK.md`, "Search and AI answers: GEO and AEO"; each
+Saturday the daily runner names one real question, and content-engine writes the page that
+answers it (Ruling, Krish, 2026-11-26; `jobs/answer.md`).
 
 ## Why it works this way
 

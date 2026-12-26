@@ -23,7 +23,7 @@ only one is dated inside the window, 22 December. All four in the designated
 good-news option predate the cutoff. This screen applies only to potential
 positive-news inputs. It does not reject other editorial uses or approve the
 one entry. Verify the finished package and the [channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules).
-The [standing reminder](MAKER.md#with-no-approved-mix) ends with W52.
+The [standing reminder](MAKER.md#with-no-approved-mix) covers every week (since 26 December 2026; it used to end with W52).
 
 **What ran on 23 December.** The [maker](https://github.com/krishanraja/growth-makeyourmindup/actions/runs/51324159622/job/158554642708)
 covered 23 and 24 December only. The W52 plan was missing

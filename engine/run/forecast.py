@@ -6,7 +6,7 @@ Three plain answers, each unknown with its reason until something has read it (d
   needs WEEKS_NEEDED whole weeks from the last WEEKS_BACK. It says what happens if nothing changes. It is not a promise
   and it never moves a target, a cap or the urgency;
 - who leaves: people who unsubscribed from the weekly email and paid subscribers who cancelled, from the last weekly
-  Substack read. Those figures stay on Krish's PC (engine/run/subscribers.py), so on GitHub they are unknown;
+  Substack read. Those figures stay on the machine that read them (engine/run/subscribers.py), so on GitHub they are unknown;
 - the age of the newest reading. Over STALE_DAYS it is in the first line of every
   report. Over FAIL_DAYS, --check exits 1: the Monday
   job runs it once a week, so GitHub emails Krish instead of the number going quietly out of date.
@@ -150,7 +150,7 @@ def leaving(root=ROOT, now=None):
         newest = max((r for r in rows if r.get('read') == 'taken'), key=lambda r: (r['week_of'], r['captured_at']),
                      default=None)
     except OSError:
-        out['reason'] = 'the weekly Substack read is kept on Krish\'s PC, not here'
+        out['reason'] = 'the weekly Substack read is kept on the machine that took it, not here'
         return out
     except (ValueError, KeyError, TypeError, AttributeError):
         out['reason'] = 'the weekly Substack record did not read'
@@ -182,7 +182,7 @@ def money(root=ROOT):
         text = (Path(root) / HISTORY).read_text(encoding='utf-8')
         renewals = renewals_line([json.loads(line) for line in text.splitlines() if line.strip()])
     except OSError:
-        renewals = "Renewals: unknown, because the weekly Substack read is kept on Krish's PC, not here"
+        renewals = "Renewals: unknown, because the weekly Substack read is kept on the machine that took it, not here"
     except (ValueError, KeyError):
         renewals = 'Renewals: unknown, because the weekly Substack record did not read'
     return [renewals, LEADS]

@@ -118,8 +118,8 @@ are no Claude routines and no Claude schedules of any kind (Krish, 29 Oct
 2026): a new schedule is a GitHub Actions job. His one exception that day is
 the daily credits session in `lanes.json` (`claude_sessions`,
 [docs/CREDITS.md](docs/CREDITS.md)). Making Buffer drafts from content-engine's
-finished assets and captions is done by the maker, sessions and the automations on Krish's PC
-(below) under the same walls; every asset and caption is content-engine's, and follows
+finished assets and captions is done by the maker and by sessions
+under the same walls; every asset and caption is content-engine's, and follows
 [docs/TASTE.md](docs/TASTE.md). Only the GitHub
 runner (a repository secret) and Krish's PC (a file, for Codex workspace
 runs) hold the Control Center engine key ([docs/KEY.md](docs/KEY.md)); a
@@ -260,19 +260,14 @@ python growth.py cc runner
 
 ## Existing runtime
 
-There are eleven scheduled job definitions in `automations.json`. Ten run on
-Krish's PC (`lanes.json`); the eleventh, the weekly
-[market watch](jobs/market-watch.md), runs on the worker (Ruling, Krish,
-2026-12-26). Of the ten, nine were kept until W46, which ended on 15
-November 2026; whether any of them still runs on that PC was not verified on 21
-December. The tenth, the weekly
-Substack read ([jobs/subscribers.md](jobs/subscribers.md)), was added on 12
-November 2026 and stands, because only his signed-in browser can read
-Substack (Ruling, Krish, 2026-11-12: the engine reads subscribers every week
-and judges posts by subscribers, not engagement). The ninth, the weekly
-answer piece, was added on 21 October 2026. Krish creates a new one in
-Codex by saying "create the automations" again, which updates the existing
-ones and adds the new one. The weekly conversion slot now runs the channel
+There are eleven job definitions in `automations.json`, and none is created on
+Krish's PC any more: this engine's Codex and browser work belongs on the worker
+(Ruling, Krish, 2026-11-16). Two have a place there: the weekly
+[market watch](jobs/market-watch.md) and the weekly Substack read
+([jobs/subscribers.md](jobs/subscribers.md)). Neither has a schedule until a session
+has checked the worker. The other nine were kept until 15 November 2026 and stay as
+the record of their job files; [docs/LANES.md](docs/LANES.md), "The automations",
+says what is known about each. The weekly conversion slot now runs the channel
 audit at Saturday 12:00 `Europe/London`; all other times are in
 `America/New_York`; use the scheduler's named timezone so daylight-saving
 changes follow New York, rather than storing a one-time local conversion.
@@ -281,12 +276,12 @@ changes follow New York, rather than storing a one-time local conversion.
 |---|---|---|
 | Numbers | daily 06:00 | `Run jobs/numbers.md as AGENTS.md says.` |
 | Radar | daily 06:30 | `Run jobs/radar.md as AGENTS.md says.` |
-| Subscribers (weekly Substack read) | Mon 06:15 | `Run jobs/subscribers.md as AGENTS.md says.` |
+| Subscribers (weekly Substack read, on the worker) | Mon 06:15 | `Run jobs/subscribers.md as AGENTS.md says.` |
 | Day pack | Mon/Wed/Fri 13:30 | `Run jobs/daily-pack.md as AGENTS.md says.` |
 | Pitches | Tue 07:00 | `Run jobs/pitches.md as AGENTS.md says.` |
 | Partners | Wed 07:00 | `Run jobs/partners.md as AGENTS.md says.` |
 | Recommendations | Thu 07:00 | `Run jobs/swaps.md as AGENTS.md says.` |
-| Answer piece | not scheduled on the PC since 26 December 2026: the daily runner names the question on Saturdays and content-engine writes the page | `Run jobs/answer.md as AGENTS.md says.` |
+| Answer piece | no schedule of its own: the daily runner names the question on Saturdays and content-engine writes the page | `Run jobs/answer.md as AGENTS.md says.` |
 | Weekly channel audit / front door | Sat 12:00 Europe/London | `Run jobs/conversion.md as AGENTS.md says, starting with jobs/channel-audit.md.` |
 | Report | Sun 07:00 | `Run jobs/report.md as AGENTS.md says.` |
 | Market watch (on the worker) | Fri 09:00 | `Run jobs/market-watch.md as AGENTS.md says.` |
