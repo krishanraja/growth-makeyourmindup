@@ -230,6 +230,29 @@ class SubscriberVerdictTests(unittest.TestCase):
         started_late['coverage']['dates']['utm_content'] = ['2026-11-12']
         self.assertEqual(self.judge([sent(1, 'placement_a')], started_late)['p1']['code'], 'days_not_read')
 
+    def test_instagram_gets_one_verdict_a_week_through_its_profile_link(self):
+        from engine.run.measure_auto import profile_line, profile_verdict
+        config = read_json(FIX / 'config-verified.json')
+        reel = dict(sent(1), channel='instagram')  # 10 November; the week of 9 November, judged on the 20th
+
+        def week(rows, posts=(reel,), sources={'bio': 'instagram'}, **kw):
+            return profile_verdict(list(posts), kw.pop('now', LATER), covered_block(rows, sources=sources, **kw), config)
+        came = [('2026-11-12', 'bio', 'synthetic_sign_up', 2), ('2026-11-12', 'bio', 'page_view', 9)]
+        found = week(came)
+        self.assertEqual((found['week_of'], found['posts'], found['verdict'], found['sign_ups']),
+                         ('2026-11-09', 1, 'works', 2))
+        self.assertIn('Instagram as a whole, week of 2026-11-09: works', profile_line(found))
+        self.assertEqual(week([('2026-11-12', 'bio', 'page_view', 40)])['verdict'], 'fails')
+        # Another channel's profile link, or a sign-up from the week before, is never Instagram's week.
+        self.assertEqual(week(came, sources={'bio': 'tiktok'})['sign_ups'], 0)
+        self.assertEqual(week([('2026-11-08', 'bio', 'synthetic_sign_up', 2)])['sign_ups'], 0)
+        # A day nobody read is unknown, never zero; and a week with no post has nothing to judge.
+        gap = week(came, skip=('2026-11-13',))
+        self.assertEqual((gap['verdict'], gap['sign_ups']), ('insufficient', None))
+        self.assertIn('no GA4 capture', gap['reason'])
+        self.assertEqual(week(came, posts=(sent(1),))['reason'], 'no post went out that week')
+        self.assertIsNone(profile_verdict([reel], LATER, None, config)['sign_ups'])
+
     def test_the_judge_rule_itself(self):
         from engine.run.measure import FAILS_AT_SESSIONS, judge_subscribers
         self.assertEqual(judge_subscribers(1, 0, 200)['verdict'], 'works')

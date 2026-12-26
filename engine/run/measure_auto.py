@@ -49,9 +49,9 @@ from ..control_center import SLUG, STATE_MAX, build_report, iso, objective
 from ..core import instant, ny_time, read_json, today, write_json
 from . import buffer_reads, outcome, reconcile, source_clock
 from .ga4 import (days_covered, directive_rows, join_directive, link_window, load_config, matches_property,
-                  own_links, placement_keys, reserved_keys)
+                  own_links, placement_keys, profile_window, reserved_keys)
 from . import measure
-from .measure import SUBSCRIBER_WINDOW_HOURS, judge, judge_subscribers, share_rates
+from .measure import SUBSCRIBER_WINDOW_HOURS, judge, judge_subscribers, monday, share_rates
 from ..buffer_channels import BUFFER_CHANNEL_ID
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -164,6 +164,33 @@ def subscriber_verdicts(posts, now, block, config, reserved=()):
         result['utm_content'] = part['utm_content']
         out[post['post_id']] = result
     return out
+
+
+def profile_verdict(posts, now, block, config, channel='instagram'):
+    """One verdict for a channel's whole week, for a channel whose posts can carry no link of their own (Instagram:
+    docs/GET-GOING.md, Y8). Its posts point to the profile link, so what they brought together is the sign-ups through
+    that link over the last whole New York week. The same rule judges it (measure.judge_subscribers). It credits no
+    single post, and a post with its own keyword link keeps its own row in the keyword ledger."""
+    config = load_config() if config is None else config
+    now = instant(now)
+    start = monday(ny_time(now).date()) - dt.timedelta(days=7)
+    end = start + dt.timedelta(days=6)
+    count_ = sum(1 for p in posts if p['channel'] == channel and start <= ny_time(p['sent_at']).date() <= end)
+    out = {'channel': channel, 'week_of': start.isoformat(), 'posts': count_}
+    if not count_:
+        return dict(out, verdict='insufficient', sign_ups=None, sessions=None, reason='no post went out that week')
+    part = profile_window(block, config, start.isoformat(), end.isoformat(), channel)
+    covered, why = (False, part['reason']) if part['reason'] else days_covered(block, start.isoformat(),
+                                                                               end.isoformat(), now)
+    result = judge_subscribers(part['sign_ups'] if covered else None, part['sessions'] if covered else None,
+                               SUBSCRIBER_WINDOW_HOURS, covered, why)
+    return dict(out, **{k: result[k] for k in ('verdict', 'sign_ups', 'sessions', 'reason')})
+
+
+def profile_line(found):
+    """The report's line: Instagram's week, judged by its profile link."""
+    return ('Instagram as a whole, week of ' + found['week_of'] + ': ' + found['verdict'] + ' by sign-ups through the '
+            'profile link, over ' + count(found['posts'], 'post') + ' (' + str(found['reason']) + ')')
 
 
 def verdicts(posts, now, block=None, config=None, reserved=()):
@@ -350,6 +377,8 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
                      'days; Ruling, Krish, 2026-11-12): ' + ', '.join(k + ' ' + str(v) for k, v in counts.items())
                      + '. Association only. Confirmed organic subscriptions per eligible referred reader and '
                      'consented return are unknown. These sources lack a verified reader and confirmation join.'})
+    if 'listed' in posts_read:
+        activity.append({'line': profile_line(profile_verdict(posts, now, block, config))})
     why = {}
     for item in results:
         if item['code']:

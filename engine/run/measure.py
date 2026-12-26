@@ -1059,6 +1059,12 @@ def plain_line(text):
     return EM_DASH.sub(',', ' '.join(str(text).split()))[:500]
 
 
+# A reader who signs up on the site with no post behind them counts under from=mym, and src says where on the page:
+# site-sheet, site-end, site-form, site-first or answers (the publication site's own names, 26 December 2026). No
+# channel has the from value mym (engine/route.py FROM), so these are never credited to a post.
+SITE_DOOR = 'mym'
+
+
 def counter_line(counter, counter_why):
     """The cover counter's counts-only line for the report: go:subscribe and signup in all, by social from value and
     on the keyword DMs' srcs (dmb-, dmf-), or unknown with why."""
@@ -1080,6 +1086,8 @@ def counter_line(counter, counter_why):
     return plain_line(head + ': go:subscribe ' + str(total('go:subscribe')) + ', signup ' + str(total('signup'))
                       + '; social go:subscribe/signup by from: ' + by_from + '; keyword DMs (src dmb-, dmf-) '
                       + str(total('go:subscribe', dm)) + '/' + str(total('signup', dm))
+                      + '; signup on the site itself, credited to no post, '
+                      + str(total('signup', lambda r: r['from'] == SITE_DOOR))
                       + ('; ' + str(counter['dropped']) + ' malformed rows left out' if counter['dropped'] else ''))
 
 
