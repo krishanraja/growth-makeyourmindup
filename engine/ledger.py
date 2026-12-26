@@ -351,7 +351,9 @@ def row(date, weeks, buffer):
         'title_of_record': title_of_record(entry, week.get('manifest'), key),
         'stage': stage, 'stage_name': STAGES.get(stage),
         'assets': {'board_url': LIVE_BOARD + '?week=' + monday + '&day=' + key,
-                   'drive_folder': _text((entry or {}).get('drive_folder')),
+                   # Whether the piece has a folder, never its link: the daily job keeps this file as an artifact of a
+                   # public repository, where anyone signed in to GitHub can open it.
+                   'has_drive_folder': bool(_text((entry or {}).get('drive_folder'))),
                    'manifest_sha256': manifest_sha256(week)},
         'next_action': action, 'owner': owner, 'due': due,
         'posted': [{'channel': p['channel'], 'url': p['url'], 'buffer_post_id': p['post_id']} for p in sent],

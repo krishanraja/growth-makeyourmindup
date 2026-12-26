@@ -83,6 +83,8 @@ def fetched(value, fetch_bytes=None):
         data = (fetch_bytes or buffer_api.download_bytes)(ref['url'], cap=MAX_PACKAGE_BYTES)
     except BufferError as error:
         raise PackageRejected('package_too_large' if error.code == 'asset_too_large' else 'package_unreadable') from None
+    except Exception:  # an error this code does not know can quote the address, and the log is public
+        raise PackageRejected('package_unreadable') from None
     if hashlib.sha256(data).hexdigest() != ref['sha256']:
         raise PackageRejected('package_sha256_mismatch')
     try:
@@ -192,8 +194,8 @@ def weekplan(package=None, cc=None, now=None, deliver=False, root=None, inventor
         summary['error'] = error.code
     except ProtocolError as error:
         summary['error'] = 'control_center_' + error.code
-    except (ValueError, KeyError, TypeError, OSError):
-        # Never the exception's own words: they can carry the package's.
+    except Exception:
+        # Never the exception's own words, whatever it is: they can carry the package's, and a traceback prints them.
         summary['error'] = 'plan_not_built'
     return _finish(summary)
 

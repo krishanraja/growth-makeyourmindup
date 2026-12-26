@@ -40,7 +40,7 @@ class LedgerFixtureTests(unittest.TestCase):
             for field in ('date', 'weekday', 'slot', 'series', 'format', 'piece_id', 'title_of_record', 'stage',
                           'assets', 'next_action', 'owner', 'due', 'posted', 'sources'):
                 self.assertIn(field, r)
-            self.assertEqual(set(r['assets']), {'board_url', 'drive_folder', 'manifest_sha256'})
+            self.assertEqual(set(r['assets']), {'board_url', 'has_drive_folder', 'manifest_sha256'})
         self.assertEqual(self.rows['2026-11-04']['assets']['board_url'],
                          'https://controlcenter.krishraja.com/#/content?week=2026-11-02&day=wed')
 
@@ -58,7 +58,8 @@ class LedgerFixtureTests(unittest.TestCase):
         self.assertEqual((fri['stage'], fri['owner']), (6, 'growth'))
         self.assertIn('Schedule the sealed cut', fri['next_action'])
         self.assertEqual(fri['title_of_record'], 'Synthetic: a made hero')  # falls back to the board title
-        self.assertEqual(fri['assets']['drive_folder'], 'https://drive.google.com/drive/folders/synthetic')
+        self.assertIs(fri['assets']['has_drive_folder'], True)
+        self.assertNotIn('drive.google', json.dumps(self.doc), 'the file is public: a folder is said, never linked')
 
     def test_a_picked_not_made_hero_is_content_engines(self):
         wed = self.rows['2026-11-04']
