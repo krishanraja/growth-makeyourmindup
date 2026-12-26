@@ -42,7 +42,8 @@ and the plan follows it (`engine/buffer_channels.py`):
 - **TikTok gets no slot.** Krish uploads there by hand. The plan says so.
 - **X gets one post a day**, counting the piece's own, so the mix fills Tuesday,
   Thursday and Saturday. Each is saved in Buffer as a draft and waits for
-  Krish's approval there. A yes to the plan never posts it.
+  Krish's approval there. A yes to the plan never posts it. Krish said on
+  26 December 2026 that the mix may use this slot.
 
 A full week is 45 slots from about 21 ideas. These are **planning targets**.
 Check each placement against the [channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules).
