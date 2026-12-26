@@ -334,7 +334,7 @@ def read_file(tmp):
 
 
 SHIPPED = {'question': 'Who gets paid when AI licenses the news?',
-           'shipped': {'url': 'https://home.makeyourmindup.ai/p/who-gets-paid', 'shipped_at': '2026-11-14'}}
+           'shipped': {'url': 'https://home.makeyourmindup.ai/p/who-gets-paid', 'shipped_at': '2026-11-14T09:00:00Z'}}
 PLAIN = {'question': 'Will AI take my job before the decade is out?'}
 
 
@@ -561,10 +561,10 @@ class KitsTest(unittest.TestCase):
 
     def test_shipped_pieces_are_read_only_from_a_sound_mark_on_the_publications_hosts(self):
         with tempfile.TemporaryDirectory() as tmp:
-            bad = [{'question': 'Is the AI bubble going to burst?', 'shipped': {'url': 'https://elsewhere.example/p', 'shipped_at': '2026-11-14'}},
-                   {'question': 'Who pays when an agent shops?', 'shipped': {'url': 'http://makeyourmindup.ai/a', 'shipped_at': '2026-11-14'}},
+            bad = [{'question': 'Is the AI bubble going to burst?', 'shipped': {'url': 'https://elsewhere.example/p', 'shipped_at': '2026-11-14T09:00:00Z'}},
+                   {'question': 'Who pays when an agent shops?', 'shipped': {'url': 'http://makeyourmindup.ai/a', 'shipped_at': '2026-11-14T09:00:00Z'}},
                    {'question': 'What does an AI agent really cost?', 'shipped': {'url': 'https://makeyourmindup.ai/a', 'shipped_at': 'soon'}},
-                   {'question': 'Can an AI agent sign a contract?', 'shipped': {'url': 'https://makeyourmindup.ai.evil.example/a', 'shipped_at': '2026-11-14'}},
+                   {'question': 'Can an AI agent sign a contract?', 'shipped': {'url': 'https://makeyourmindup.ai.evil.example/a', 'shipped_at': '2026-11-14T09:00:00Z'}},
                    {'question': 'Does AI make the news worse?', 'shipped': 'yes'}]
             questions_file(tmp, [SHIPPED, PLAIN, *bad, dict(SHIPPED, question='who gets paid when AI licenses the news')])
             self.assertEqual(ai_answers.shipped(tmp), [{'question': SHIPPED['question'], **SHIPPED['shipped']}])
@@ -629,12 +629,46 @@ class KitsTest(unittest.TestCase):
             self.assertEqual(client.posted[-1]['mode'], 'append')
             self.assertEqual(ai_answers.problems(read_file(tmp)), [])
 
+    def test_a_page_is_declared_as_answers_engines_contract_asks(self):
+        # answers-engine docs/VENTURE-CONTRACT.md: targets before the page is live, then shipped by AEO's own query_id
+        # with the real moment it went live, always appended, always with the question itself in questions.
+        with tempfile.TemporaryDirectory() as tmp:
+            planned = dict(PLAIN, target='https://www.makeyourmindup.ai/answers/job')
+            questions_file(tmp, [SHIPPED, planned])
+            filed = {'tracked': True, 'latest': None, 'questions': [{'query_id': 'q-paid', 'question': SHIPPED['question']}],
+                     'request': {'id': 'r0', 'state': 'open', 'questions': 2,
+                                 'digest': ai_answers.request_digest(ai_answers.configured(tmp)[0])}}
+            client = FakeClient()
+            lines = ai_answers.sync(client, detailed(filed), tmp, NOW)
+            self.assertEqual(client.posted, [{
+                'questions': [SHIPPED['question'], PLAIN['question']], 'domains': HOSTS, 'mode': 'append',
+                'shipped': [{'query_id': 'q-paid', **SHIPPED['shipped']}],
+                'targets': [{'question': PLAIN['question'], 'url': planned['target']}]}])
+            self.assertIn('1 shipped answer piece and 1 planned page', lines[-1])
+            ai_answers.sync(client, detailed(filed), tmp, NOW)
+            self.assertEqual(len(client.posted), 1, 'told once')
+            # The planned page goes live: it is declared shipped, and no longer a target.
+            data = read_file(tmp)
+            data['questions'][1]['shipped'] = {'url': planned['target'], 'shipped_at': '2027-01-08T09:00:00Z'}
+            (Path(tmp) / ai_answers.QUESTIONS).write_text(json.dumps(data), encoding='utf-8')
+            ai_answers.sync(client, detailed(filed), tmp, NOW)
+            self.assertEqual([e.get('question') for e in client.posted[-1]['shipped']], [None, PLAIN['question']])
+            self.assertNotIn('targets', client.posted[-1])
+            self.assertEqual(ai_answers.problems(read_file(tmp)), [])
+            # A day alone is a guess about the moment, and a target elsewhere is nobody's page.
+            for bad in ({'shipped': {'url': planned['target'], 'shipped_at': '2027-01-08'}},
+                        {'shipped': {'url': planned['target'], 'shipped_at': '2027-13-08T09:00:00Z'}},
+                        {'target': 'https://elsewhere.example/a'}):
+                questions_file(tmp, [dict(PLAIN, **bad)])
+                self.assertTrue(ai_answers.problems(read_file(tmp)), bad)
+                self.assertEqual((ai_answers.shipped(tmp), ai_answers.targets(tmp)), ([], []))
+
     def test_his_yes_keeps_a_shipped_mark_on_the_same_question(self):
         tmp = folder()
         try:
             item = ai_answers.questions_proposal(tmp)
             first = ai_answers.parse_payload(item['exact_payload'])[0][0]
-            mark = {'url': 'https://home.makeyourmindup.ai/p/bubble', 'shipped_at': '2026-11-14'}
+            mark = {'url': 'https://home.makeyourmindup.ai/p/bubble', 'shipped_at': '2026-11-14T09:00:00Z'}
             data = read_file(tmp)
             data['questions'] = [{'question': first, 'shipped': mark}]
             (Path(tmp) / ai_answers.QUESTIONS).write_text(json.dumps(data), encoding='utf-8')
@@ -783,6 +817,31 @@ class OffSiteCandidatesTest(unittest.TestCase):
                       lines)
         for words in ('compare.example', 'substack', 'Synthetic buyer'):
             self.assertNotIn(words, '\n'.join(lines))
+
+
+class NextAnswerPieceTest(unittest.TestCase):
+    """Saturday's line (jobs/answer.md): the question the next page answers, and who writes it."""
+
+    def test_the_first_question_with_no_page_and_one_lost_to_another_site_first(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            other = {'question': 'What is a second synthetic question?'}
+            questions_file(tmp, [SHIPPED, PLAIN, other])
+            self.assertEqual(ai_answers.next_question(tmp), PLAIN['question'], 'a question with a page is done')
+            lost = {'tracked': True, 'misses': [{'question': 'What is a SECOND synthetic question'}]}
+            self.assertEqual(ai_answers.next_question(tmp, lost), other['question'])
+            # A miss nobody approved is never named: the report would carry another party's words.
+            unknown = {'tracked': True, 'misses': [{'question': 'A question nobody approved here?'}]}
+            self.assertEqual(ai_answers.next_question(tmp, unknown), PLAIN['question'])
+            line = ai_answers.piece_line(tmp, unknown)
+            self.assertIn('1 live', line)
+            self.assertIn('content-engine writes the page', line)
+            self.assertIn('question 2 of 3', line)
+            self.assertNotIn(PLAIN['question'], line, 'a report carries counts, never a question')
+            questions_file(tmp, [SHIPPED])
+            self.assertEqual(ai_answers.piece_line(tmp), 'Answer pieces: every approved question has a page.')
+
+    def test_the_committed_questions_give_a_line_a_report_can_carry(self):
+        self.assertLess(len(ai_answers.piece_line(ROOT)), 500)
 
 
 if __name__ == '__main__':

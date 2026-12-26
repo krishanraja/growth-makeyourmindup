@@ -1754,6 +1754,8 @@ def cli(args, root, make_client, out=print, checks=None):
             written, event = ai_answers.approved_write(root, decided, clock())
             lines += written
             lines += ai_answers.sync(client, directive, root, clock())
+            if ny_time(clock()).weekday() == 5:
+                lines.append(ai_answers.piece_line(root, ai_answers.standing(directive)))
             # Krish's instruction (1.20.0): 'received' once, so an earlier report naming it counts.
             state, item = engine_state.instruction(directive)
             told = bool(state == 'open' and engine_state.served(directive) and engine_state.mentioned(client, item['id']))

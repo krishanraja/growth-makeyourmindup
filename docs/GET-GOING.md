@@ -100,7 +100,7 @@ North Star or sends anything.
 
 - [x] **Y4. Other people's audiences, every week.** Swaps and partner pieces, each partner with one tagged link, each send and reply recorded. Krish approves and sends every pitch. *Built 2026-12-26* (`jobs/lattice.md`): the week's counts, one link for each partner, and one command to record a send or an answer. This engine drafts, by Krish's ruling of 5 November 2026; no second drafter was built. *Left, with Krish:* answer the draft that is waiting. *In the live report:* on Mondays, how many asks were sent, answered and are live.
 
-- [ ] **Y11. Answer pieces on a schedule,** once it is settled who writes the draft. Waits for Krish's 20 questions.
+- [x] **Y11. Answer pieces on a schedule.** content-engine writes the page, by Krish's ruling of 26 November 2026. *Built 2026-12-26:* every Saturday the daily runner points to the week's question (`jobs/answer.md`). The 20 questions did not need waiting for: Krish approved them on 15 December 2026. *Left:* content-engine writes the first page and Krish publishes it. *In the live report:* on Saturdays, how many answer pages are live and which question is next, by its number.
 
 - [ ] **Y5. The counted subscribe link.** The test plan first. Switching it on waits for Krish, after a signed-out person on a phone has followed it, subscribed, had the welcome email and unsubscribed.
 
