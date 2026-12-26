@@ -366,6 +366,9 @@ The site's side is its home page, where the one-step sheet is. It is not
 Without them its sign-ups are counted with everyone else's. Neither page may
 gain or lose a way to sign up during the weeks the test runs. An email box on
 the site's first screen goes live before the first Monday or after the last week.
+That box went live on 26 December 2026 at about 20:34 UTC, before any test week, so
+every week sees the same page. Never compare a home page reading from before then
+with one from after it.
 Retained-30-day observations require capture at least 30 days after the end
 of the acquisition cohort. An immature cohort cannot pass validation.
 
