@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "note": "No experiment has started. To start one, set status to running, a start and end time with a UTC offset, and its channel, and predeclare the comparison before measurement. engine/operations.py experiment_errors refuses one that could never be decided.",
+  "note": "No experiment has started. To start one, set status to running, a start and end time with a UTC offset, and its channel, and predeclare the comparison before measurement. engine/operations.py experiment_errors refuses one that could never be decided. One with arms is started with growth.py experiment start (docs/ENGINE.md, Relationships and experiments).",
   "experiments": [
     {
       "experiment_id": "topic-landing",
@@ -112,6 +112,19 @@
       "minimum_observations": 6,
       "sampling_note": "Read daily: at least six comparable days in each weekly arm. A directional read, not statistical power; extend to four weeks if the gap is under a fifth.",
       "ruling": "Ruling (Krish, 2026-12-01): \"Yes to all\" to the site vs Substack sign-up test.",
+      "channel": "instagram",
+      "arms": [
+        {
+          "arm": "site",
+          "what": "The site's one-step Brain Food sheet",
+          "link": "https://www.makeyourmindup.ai/?utm_source=instagram&utm_medium=social&utm_content=bio"
+        },
+        {
+          "arm": "substack",
+          "what": "Substack's own subscribe page",
+          "link": "https://home.makeyourmindup.ai/subscribe?utm_source=instagram&utm_medium=social&utm_content=bio"
+        }
+      ],
       "start": null,
       "end": null
     },

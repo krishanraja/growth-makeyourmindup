@@ -94,7 +94,7 @@ North Star or sends anything.
 
 - [x] **Y1b. The week's plan built by a job.** It runs on GitHub with no model, from content-engine's weekly package. With no finished assets it says so once and fails. *Built 2026-12-26* against a synthetic package (`docs/MIX.md`, "Built by a job"). *Left:* content-engine sends the first real one. *In the live report:* on Sunday, a next week with no plan is one hold naming content-engine.
 
-- [ ] **Y7. The first experiment** (Step 3), `site-vs-substack-signup`: its dates and channel, and each side reported against new subscribers. It starts when Krish sets the profile link.
+- [x] **Y7. The first experiment** (Step 3), `site-vs-substack-signup`: its dates and channel, and each side reported against new subscribers. It starts when Krish sets the profile link. *Built 2026-12-26* (`docs/ENGINE.md`, "Relationships and experiments"). *Left, with Krish:* set the Instagram profile link on a Monday, once posts are running. *In the live report:* a line saying it has its yes and has not started, then each side's new subscribers by week.
 
 - [ ] **Y2. The last piece of the loop** (Step 1): what each go-live was checked against, two alternatives and why this one wins, in its review record. Then one approved idea followed to its sent post.
 

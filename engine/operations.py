@@ -3,6 +3,7 @@ import datetime as dt
 import math
 
 from .core import http_url, identity, instant, ny_time
+from .experiment_arms import arm_errors
 
 METRICS = {
     'followers': ('accounts', 'snapshot'), 'subscribers': ('people', 'snapshot'),
@@ -192,6 +193,7 @@ def experiment_errors(experiments, now=None):
         if name in ids:
             errors.append(name + ': registered twice')
         ids.add(name)
+        errors += arm_errors(entry)
         if entry.get('status') == 'planned':
             if entry.get('start') is not None:
                 errors.append(name + ': has a start but is still planned')

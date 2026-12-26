@@ -343,6 +343,25 @@ metric and quality guardrail before starting. The review floor does not
 establish significance. The decision checker requires a completed window
 and enough distinct qualified observations; it never automatically kills
 or scales a channel. Krish reviews the predeclared rule.
+
+An experiment with `arms` takes turns by the week (`engine/experiment_arms.py`).
+`site-vs-substack-signup` is the first, and it has Krish's yes. He starts it by
+setting the Instagram profile link on a Monday. Then record the dates:
+
+```powershell
+python growth.py experiment start site-vs-substack-signup --on YYYY-MM-DD --first site
+```
+
+It prints the link for each week. Add `--write` to record the dates in
+`experiments.json`. It changes no profile. From then on the daily report gives
+each side's new subscribers by week. A week nobody read says so. The report
+names no winner, because the rule compares sign-ups per 1,000 bio-link visits
+and nothing here reads those visits. Instagram's own insights count taps on the
+profile link, the same way for both sides. Read them there for each whole week
+before deciding. The site cannot count people who arrive at Substack.
+
+The site's side is its home page, where the one-step sheet is. It is not
+`/go/subscribe`, which shows the plain form.
 Retained-30-day observations require capture at least 30 days after the end
 of the acquisition cohort. An immature cohort cannot pass validation.
 

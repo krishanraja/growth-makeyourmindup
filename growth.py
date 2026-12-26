@@ -249,6 +249,9 @@ def main(argv=None):
     if social_args and social_args[0] == 'closeout':
         from engine.closeout import command as closeout
         return closeout(social_args[1:], ROOT)
+    if social_args[:2] == ['experiment', 'start']:
+        from engine.experiment_arms import command as start_experiment
+        return start_experiment(social_args[2:], ROOT)
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--self-test', action='store_true')
     sub = parser.add_subparsers(dest='cmd')
