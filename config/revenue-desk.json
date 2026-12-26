@@ -76,7 +76,7 @@
       "measure_first": {
         "nearest_reading": {"path": "jobs/subscribers.md"},
         "gap": "The weekly Substack capture now has a renewals block (jobs/subscribers.md step 6a, engine/run/subscribers.py renewals), counted only when every first-paid month shows both renewals and paid cancellations; no week has been read with it yet, and whether Substack shows renewals by first-paid month is unconfirmed until the first read.",
-        "plan": "Take two weekly reads with the renewals block. If Substack shows them, the step moves to counted and cohort retention can be read; if it shows no renewals view, Krish connects a read-only source that does (Substack's paid subscriber export read as counts on his PC, or the Stripe account behind the publication read through Control Center), then two readings before any band is proposed."
+        "plan": "Take two weekly reads with the renewals block. If Substack shows them, the step moves to counted and cohort retention can be read; if it shows no renewals view, Krish connects a read-only source that does (Substack's paid subscriber export read as counts on his PC, or the Stripe account behind the publication read through Control Center), then two readings before any band is proposed. growth.py run forecast says how many weeks have been read."
       }
     }
   ],

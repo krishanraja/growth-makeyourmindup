@@ -33,7 +33,7 @@
       },
       {
         "route_id": "mindmake",
-        "what": "Mindmake, Krish's company, at mindmake.co",
+        "what": "Mindmake, Krish's company, at mindmake.co; the link is engine/route.py mindmake_url, whose tags name the post",
         "verified": true,
         "hosts": [
           "mindmake.co",

@@ -89,6 +89,30 @@ class ForecastTests(unittest.TestCase):
                              'last week has not been read')
 
 
+    def test_renewals_need_two_weeks_and_a_gap_is_never_zero(self):
+        def row(week, renewed, cancelled):
+            return {'week_of': week, 'captured_at': week + 'T12:00:00Z', 'read': 'taken',
+                    'renewals': {'renewed': renewed, 'cancelled': cancelled}}
+        for weekly, words in (([row('2027-01-25', None, 1)], 'no week has been read'),
+                              ([row('2027-01-25', 3, 1), row('2027-02-01', None, None)], '1 week read'),
+                              ([row('2027-01-25', 3, 1), row('2027-02-01', 4, 0)], '2 weeks read, enough'),
+                              ([row('2027-02-01', 3, 1), row('2027-02-01', 4, 0)], '1 week read')):
+            with tempfile.TemporaryDirectory() as folder:
+                renewals, leads = forecast.money(root_with(folder, [], weekly=weekly))
+            self.assertIn(words, renewals)
+            self.assertIn('unknown', leads, 'nothing serves this yet, so nothing is claimed')
+
+    def test_the_link_to_mindmake_names_its_post_and_stays_on_the_route(self):
+        from urllib.parse import parse_qs, urlsplit
+        from engine import route
+        from engine.run import spec
+        parts = urlsplit(route.mindmake_url('Engine-2027-02-01'))
+        self.assertEqual(parse_qs(parts.query)['utm_content'], ['engine-2027-02-01'])
+        self.assertTrue(spec.on_route(parts, spec.ecosystem()['routes']['mindmake']))
+        with self.assertRaises(ValueError):
+            route.mindmake_url('reader@example.com')
+
+
 class ProtocolForecastTests(unittest.TestCase):
     """The 1.62.0 forecast on new_subscribers and the reading_stale hold: sent only when Control Center takes them."""
     MONDAY = '2027-02-08T15:00:00Z'

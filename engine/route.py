@@ -128,6 +128,20 @@ def profile_url(channel, root=intensity.ROOT):
                                                                  ('utm_content', PROFILE_SRC)])
 
 
+MINDMAKE = 'https://mindmake.co/'
+MINDMAKE_TAGS = (('utm_source', 'makeyourmindup'), ('utm_medium', 'referral'), ('utm_campaign', 'reader'))
+
+
+def mindmake_url(content):
+    """The link from one post or page of the publication to Mindmake, so a reader who becomes a lead there can be
+    traced to it (docs/GET-GOING.md, Y12): journeys.json's mindmake route, with these tags. Nothing here can count
+    the lead: Mindmake's site keeps the tags and Control Center serves the count."""
+    content = str(content).strip().lower()
+    if not CONTENT.match(content):
+        raise ValueError('utm_content must be a post or page id: lower case letters, digits, - and _, at most 64')
+    return MINDMAKE + '?' + urlencode(MINDMAKE_TAGS + (('utm_content', content),))
+
+
 def item_url(item, channel, root=intensity.ROOT):
     """The one link for a board item's post on one channel: utm_content item_content(item, channel), and on the
     counted route src_of(item), the post key."""

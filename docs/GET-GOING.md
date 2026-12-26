@@ -110,7 +110,7 @@ North Star or sends anything.
 
 - [x] **Y8. Posts that can be judged** (Step 0.4): the counted link, and on Instagram a keyword reply or one weekly verdict on the profile. Measuring: built last. *Built 2026-12-26:* one weekly verdict for Instagram as a whole, by sign-ups through its profile link. Its posts carry no link of their own, so each one alone stays "insufficient". *Left:* the counted link is Y5, and the keyword reply is Step 0.4: both wait for Krish. *In the live report:* each measure run, last week's verdict for Instagram, or why there is none.
 
-- [ ] **Y12. Money.** Renewals each week, and readers who become a Mindmake lead. No target band before two readings. Measuring: built last.
+- [x] **Y12. Money.** Renewals each week, and readers who become a Mindmake lead. No target band before two readings. Measuring: built last. *Built 2026-12-26:* `python growth.py run forecast` says how many weeks of renewals have been read, and `engine/route.py` `mindmake_url` makes a link to Mindmake that names the post. *Left:* two weekly reads on Krish's PC; content-engine uses the link; Control Center serves leads by where they came from. *In the live report:* on Mondays, both lines, unknown until then.
 
 - [ ] **Y10. The market watch** (Step 0.25) as a Codex job on the worker, Fridays 09:00 New York. *Krish said yes on 2026-12-26.* `jobs/market-watch.md` and its row in `automations.json` are ready. *Left:* Krish pastes the words in that file into a Claude session on the laptop, which checks the worker, creates the task and reads it back, then two runs decide whether it stays.
 
