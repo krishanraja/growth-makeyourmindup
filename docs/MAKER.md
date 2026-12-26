@@ -38,7 +38,7 @@ for Content Engine and check the exact revised payload before approval.
    plan lines he read (how many slots a day, which lanes, how many have a
    ready idea) must be the lines these slots make. Anything else holds the
    whole day loudly as `slots_differ_from_plan`.
-3. **Picks the slots of those days** on Instagram, YouTube, TikTok and X,
+3. **Picks the slots of those days** on Instagram, YouTube and X,
    each day under its own week's plan. Never LinkedIn. An idea he did not
    approve, or stopped, holds. An idea already made on that channel this
    week (in the week's index) is `already_made`, so a second run makes
@@ -291,7 +291,8 @@ the slot counts, Buffer drafts and Control Center handoff together. A
 channel refusal and an uncertain save can share this code. Never infer
 that all writes failed or repeat a save on that basis.
 
-The [signed-channel test](../tests/test_run_maker.py) uses four synthetic
+Since 26 December 2026 the plan gives TikTok no slot, so this is the wall behind
+it. The [signed-channel test](../tests/test_run_maker.py) uses four synthetic
 slots. The maker blocks TikTok before sending a draft to Buffer under the
 [current channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules).
 Instagram, X and YouTube each have one unscheduled draft. On the next

@@ -249,11 +249,12 @@ class MixPlanTest(unittest.TestCase):
         # Digests of the canonical plan JSON, made by running this same command with the code of commit 0d8edb0,
         # the parent of the insight desk adapter. A deliberate change to config/mix.json or engine/mix.py that moves
         # them must regenerate them in the same change and say why; nothing about --insight may.
+        # Regenerated 26 December 2026: the plan leaves out TikTok and Sunday, and gives X one draft a day (decision 20).
         hand = self.dir / 'hand.json'
         write_json(hand, [{'idea_id': 'hand-move', 'lane': 'level_up', 'idea': 'TEST FIXTURE hand idea',
                            'claim': 'TEST FIXTURE claim.', 'source_url': None, 'source_date': None}])
-        expected = {(): '5bd7fd3a5043585c29233d1274fb1416234debdbe86727f2fe63c87e0c0bedcc',
-                    ('--ideas', str(hand)): '05e4150a0411d0ff681ff428481e4ee5b0c420b7d2ab463b0fce0eb3220d35b4'}
+        expected = {(): 'c7153733514e746ee85b1c6ad07bd21f8d24d2ada8888d6695b7bae87882ba61',
+                    ('--ideas', str(hand)): '25490a4e105d6f2dcd2621d63e5222d91e871eed5939845631d1e9504961ff51'}
         for extra, digest in expected.items():
             made = json.dumps(self.plan(*extra), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
             self.assertEqual(hashlib.sha256(made.encode('utf-8')).hexdigest(), digest, extra)

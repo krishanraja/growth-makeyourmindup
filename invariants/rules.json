@@ -1297,7 +1297,7 @@
     },
     {
       "id": "R102",
-      "statement": "Instagram, YouTube, TikTok and X take up to four scheduled posts a day with a floor of three the weekly mix plans; their channel records, the social policy bound, run lint's daily cap and the urgency caps agree, no urgency caps them below three, and every other channel keeps its own bound.",
+      "statement": "Instagram, YouTube, TikTok and X take up to four scheduled posts a day with a floor of three the weekly mix plans; their channel records, the social policy bound, run lint's daily cap and the urgency caps agree, no urgency caps them below three, and every other channel keeps its own bound. Since decision 20 (Krish, signed 2026-12-10) the weekly mix gives TikTok no slot and X at most one a day, saved as a draft for his approval, and it lays out nothing on Sunday, his rest day.",
       "source_file": "CHANGES.md",
       "quote": "When it comes to Instagram, YouTube, and TikTok, I am more than happy to pump out three or four posts a day on all three of those platforms. Same with X and Twitter.",
       "enforced_by": [
@@ -1311,7 +1311,7 @@
         "test_four_channels_take_four_a_day_with_a_floor_of_three",
         "test_a_floor_above_its_target_is_refused",
         "test_run_lint_takes_four_scheduled_x_posts_a_day_and_refuses_a_fifth",
-        "test_every_channel_gets_three_or_four_a_day_and_never_under_the_floor",
+        "test_every_slot_is_one_a_post_can_go_out_in",
         "test_u3_and_above_raise_caps_to_the_policy_bounds_only"
       ]
     },

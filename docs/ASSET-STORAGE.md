@@ -14,7 +14,7 @@ places every session. This applies to interactive work and scheduled jobs.
 - **Brand kit (Krish, 2026-11-11):** one canonical kit, `1 Brand kit (permanent)`. Since 26 November 2026
   content-engine makes every asset and reads the kit itself (its `docs/DRIVE.md`); Growth fetches no brand asset
   (`docs/BRAND-KIT.md`). `00_Brand-Assets` is deleted and music lives in the kit's `Music`. Channel art is the kit's `Channel art` since 26 November 2026; `2 Channel art (permanent)` is retired and everything old is in `_Archive / 2026-11-26 v4 brand (retired, do not use)`.
-- **Older Growth library:** [makeyourmindup / 4 Growth](https://drive.google.com/drive/folders/1Ck0Eulgcs5pFIpS_Ds1vJ6mEAW__Xjwy)
+- **Older Growth library:** `makeyourmindup / 4 Growth`
   holds earlier distribution copies. Do not file new posts there. Its
   `mocks` folder holds the approved mock files the maker reads
   (`docs/MAKER.md`).
@@ -82,7 +82,7 @@ to (on 5 November 2026, the 1 November Sunday review,
 continuation below is kept as history.
 
 - 27 October private closeout: `.scratch/session-closeout-20261027/CLOSEOUT.md`.
-- Shopping-agent library: [27 October LinkedIn package](https://drive.google.com/drive/folders/1TJwaaZ5nf13CfwsgYVJiM0o5msYCxTl8).
+- Shopping-agent library: `27 October LinkedIn package`.
 - Existing pilot receipts remain under
   `.scratch/channel-audit/first-carousel-experiment-20261026/`.
 - Latest measurements and next production brief: `.scratch/channel-audit/daily-20261027/`.

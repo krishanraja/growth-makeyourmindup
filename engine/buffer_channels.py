@@ -80,6 +80,13 @@ def frozen_channels():
     return PROPOSED_FROZEN if DECISION_20_SIGNED else frozenset()
 
 
+def approval_only_a_day(channel):
+    """The most posts a day an approval-only channel takes (its weekly slots over seven days), or None when decision
+    20 sets no such limit: the channel is not approval-only, or the decision is unsigned."""
+    if not DECISION_20_SIGNED or channel not in APPROVAL_ONLY_CHANNELS:
+        return None
+    return APPROVAL_ONLY_CHANNELS[channel] // 7
+
 
 def trial_open(channel, day=None):
     """Whether channel is a trial channel still inside its trial on New York day (YYYY-MM-DD, default today)."""

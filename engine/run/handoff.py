@@ -331,6 +331,12 @@ def validate_topup(value):
     return value
 
 
+def most_a_day(channel):
+    """The most posts a day a plan may ask for on channel: its policy bound, or fewer where decision 20 says so."""
+    most = buffer_channels.approval_only_a_day(channel)
+    return mix_rules.max_daily_posts(channel) if most is None else most
+
+
 def validate_mix_plan(value, root=None):
     """The mix plan's closed shape, checked against mix.json and the social records. Returns the
     plan as engine/mix.py builds it, with every concept's ready, text_only and concept_sha256
@@ -349,7 +355,7 @@ def validate_mix_plan(value, root=None):
     for channel, row in targets.items():
         _closed(row, frozenset({'target', 'floor'}), where='targets')
         if not all(type(row[k]) is int for k in row) \
-                or not 0 <= row['floor'] <= row['target'] <= mix_rules.max_daily_posts(channel) or row['target'] < 1:
+                or not 0 <= row['floor'] <= row['target'] <= most_a_day(channel) or row['target'] < 1:
             raise PayloadRejected('bad_targets')
     weights = value['weights']
     if not isinstance(weights, dict) or sorted(weights) != sorted(lanes) or any(

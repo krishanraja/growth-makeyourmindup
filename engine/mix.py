@@ -37,6 +37,10 @@ one lane. The sheet's hash rides beside the plan as `insight`; concept_sha256 an
 exactly as before. Like --ideas, --insight also runs the hook guard above unless --offline is given. Without --insight
 nothing here changes.
 
+Decision 20 (Krish, 2026-12-10; engine/buffer_channels.py) came after the ruling above and the plan follows it. TikTok
+gets no slot, because Krish uploads there by hand and nothing here may. Sunday gets none either (mix.json rest_days). X gets one post a day, counting the series
+piece, and each waits in Buffer as a draft for his own approval: his yes to the plan never posts it.
+
 Nothing here posts, schedules, sends or writes outside where --out points.
 """
 import argparse
@@ -47,7 +51,7 @@ import re
 import sys
 
 from . import concepts as concept_rules
-from . import divergent, intensity, stale_asks
+from . import buffer_channels, divergent, intensity, stale_asks
 from .control_center import proposal
 from .core import TIMEZONE, calendar_date, http_url, ny_time, read_json, write_json
 from .social import inventory as social_inventory, max_daily_posts
@@ -107,6 +111,12 @@ def load(root=ROOT):
     if not (isinstance(learn['min_judged'], int) and learn['min_judged'] >= 1 and 0 < learn['band'] <= 1
             and isinstance(learn['step'], int) and learn['step'] >= 1):
         raise ValueError('mix.json learning needs min_judged, band and step')
+    # A channel decision 20 freezes takes no post from this engine, so it gets no slot and no placement.
+    frozen = buffer_channels.frozen_channels()
+    cfg['by_hand'] = [c for c in channels if c in frozen]
+    cfg['channels'] = [c for c in channels if c not in frozen]
+    for lane in cfg['lanes'].values():
+        lane['placements'] = {c: fmt for c, fmt in lane['placements'].items() if c not in frozen}
     return cfg
 
 
@@ -124,7 +134,9 @@ def targets(root=ROOT, urgency=None):
         floor = record.get('daily_posts_floor') or cap
         if cap is None or floor is None or floor > cap:
             raise ValueError(channel + ' needs a daily target and a floor no higher than it')
-        out[channel] = (cap, floor)
+        most = buffer_channels.approval_only_a_day(channel)
+        # No floor there: on a series day the piece's own post is that day's one.
+        out[channel] = (cap, floor) if most is None else (min(cap, most), 0)
     return out
 
 
@@ -304,7 +316,8 @@ def plan(inventory, week_of, ideas=(), mocks=None, learned=None, root=ROOT, urge
     slots, shortfalls, used = [], [], {}
     for channel in cfg['channels']:
         target, floor = caps[channel]
-        times = [(day, t) for day in week for t in day_times(day, cfg, target, floor)]
+        times = [(day, t) for day in week if DAYS[day.weekday()] not in rest_days(cfg)
+                 for t in day_times(day, cfg, target, floor)]
         order = interleave(quotas(len(times), lane_weights))
         seen = set()
         for (day, t), lane_name in zip(times, order):
@@ -367,6 +380,11 @@ def week_part(pid, week_of):
     return isinstance(pid, str) and (pid == base or (pid.startswith(base + ':p') and pid[len(base) + 2:].isdigit()))
 
 
+def _and(names):
+    names = list(names)
+    return names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
+
+
 def _channels(names):
     names = list(names)
     if sorted(names) == sorted(CHANNEL_NAMES):
@@ -392,7 +410,8 @@ def _days(days):
 def ceiling(mix, channel):
     """The most posts a day release can allow on a channel this week: its planned target, or its policy
     bound if urgency rises (engine/intensity.py daily_cap never goes above either)."""
-    return max(mix['targets'][channel]['target'], max_daily_posts(channel))
+    most = buffer_channels.approval_only_a_day(channel)
+    return max(mix['targets'][channel]['target'], max_daily_posts(channel)) if most is None else most
 
 
 def _caps_line(mix, channels):
@@ -450,6 +469,9 @@ def _sections(mix, cfg):
                  + '; '.join(d[:3] + ' ' + ', '.join(v) for d, v in order.items()) + '.')
     lines.append('')
     lines.append(_terms(mix, channels))
+    if cfg['by_hand']:
+        lines.append('Not in this plan: ' + ', '.join(CHANNEL_NAMES[c] for c in cfg['by_hand'])
+                     + ', which Krish uploads by hand.')
     tail = []
     if mix['shortfalls']:
         tail.append('Empty slots: ' + str(len(mix['shortfalls'])) + ' (missing ideas or open past pieces), never filled'
@@ -470,7 +492,15 @@ def _terms(mix, channels):
             ' verified, the one capability check; a post that fails any of these is held, never posted. Delete'
             ' or change a concept\'s line and that concept and every post from it stop. Change or add any other'
             ' line and no concept is approved until a plan carrying your change is approved. Your no stops them all.'
-            ' LinkedIn stays your click.')
+            ' LinkedIn stays your click.' + _drafts_line(channels))
+
+
+def _drafts_line(channels):
+    names = [CHANNEL_NAMES[c] for c in channels if buffer_channels.approval_only_a_day(c) is not None]
+    if not names:
+        return ''
+    return (' On ' + ' and '.join(names) + ' this yes posts nothing: each post is saved in Buffer as a draft and waits for'
+            ' your approval there.')
 
 
 def payload_text(mix, cfg):
@@ -547,8 +577,8 @@ def plan_proposal(mix, cfg):
     return proposal(proposal_id(mix['week_of']),
                     'Approve the week of ' + mix['week_of'] + ': ' + str(ready_count) + ' ideas and their mocks',
                     'One press approves the ideas and mocks for the week; posts made exactly from them may then go'
-                    ' out on Instagram, YouTube, TikTok and X, each still reviewed, at most '
-                    + _caps_line(mix, cfg['channels']) + ' a day.',
+                    ' out on ' + _and(CHANNEL_NAMES[c] for c in cfg['channels']) + ', each still reviewed, at most '
+                    + _caps_line(mix, cfg['channels']) + ' a day.' + _drafts_line(cfg['channels']),
                     'advice', 'strategy', 'plan_approved', exact_payload=text, reference='docs/MIX.md',
                     expires_at=stale_asks.week_ends(mix['week_of']), stage='plan')
 

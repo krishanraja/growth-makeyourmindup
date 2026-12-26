@@ -7,8 +7,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
-from engine import cc_loop, intensity, mix
+from engine import buffer_channels, cc_loop, intensity, mix
 from engine.core import write_json
 from engine.run import spec as spec_module
 from engine.social import FLOOD_CHANNELS, inventory, max_daily_posts
@@ -59,6 +60,9 @@ def mocks_for(result):
 def full_plan(**kw):
     first = mix.plan(inventory_of(), WEEK, ideas(), urgency=4)
     return mix.plan(inventory_of(), WEEK, ideas(), mocks_for(first), urgency=4, **kw)
+
+
+PLANNED = ('instagram', 'youtube')  # the two channels the mix fills every posting day
 
 
 class Volume(unittest.TestCase):
@@ -116,22 +120,46 @@ class Volume(unittest.TestCase):
 
 
 class Layout(unittest.TestCase):
-    def test_every_channel_gets_three_or_four_a_day_and_never_under_the_floor(self):
+    def test_every_slot_is_one_a_post_can_go_out_in(self):
+        # Decision 20 (Krish, 10 Dec 2026): TikTok by hand, X one a day as a draft. Sunday is a rest day (2 Nov 2026).
+        # The plan filled all of these until 26 December 2026, and only the later walls stopped the posts.
         result = full_plan()
         per_day = collections.Counter((s['channel'], s['day']) for s in result['slots'])
-        for channel in FLOOD_CHANNELS:
-            for day in mix.DAYS:
-                expected = 3 if day in ('Monday', 'Wednesday', 'Friday') else 4
-                self.assertEqual(per_day[(channel, day)], expected, channel + ' ' + day)
-        self.assertEqual(sum(per_day.values()), 4 * 25)
+        for day in mix.DAYS:
+            series = day in ('Monday', 'Wednesday', 'Friday')
+            most = 0 if day == 'Sunday' else 3 if series else 4
+            for channel in PLANNED:
+                self.assertEqual(per_day[(channel, day)], most, channel + ' ' + day)
+            self.assertEqual(per_day[('x', day)], 0 if series or day == 'Sunday' else 1, 'the series piece is one')
+        self.assertEqual({s['channel'] for s in result['slots']}, {'instagram', 'youtube', 'x'})
+        self.assertEqual(sum(per_day.values()), 2 * 21 + 3)
+        for slot in result['slots']:
+            draft = slot['channel'] == 'x'
+            self.assertEqual(buffer_channels.decision_20_errors(slot['channel'], slot['due_at'][:10], draft), [])
+            self.assertFalse(mix.is_rest_day(slot['due_at']))
+        self.assertFalse([p for c in result['concepts'] for p in c['placements'] if p['channel'] == 'tiktok'])
+
+    def test_the_plan_he_reads_says_what_his_yes_does_not_do(self):
+        item = full_plan()['proposal']
+        self.assertIn('Not in this plan: TikTok, which Krish uploads by hand.', item['exact_payload'])
+        for text in (item['exact_payload'], item['why']):
+            self.assertIn('On X this yes posts nothing: each post is saved in Buffer as a draft', text)
+            self.assertIn('X 1 a day', text)
+        self.assertIn('Instagram, YouTube Shorts and X', item['why'])
+
+    def test_before_decision_20_was_signed_all_four_channels_were_planned(self):
+        with mock.patch.object(buffer_channels, 'DECISION_20_SIGNED', None):
+            result = full_plan()
+        self.assertEqual(collections.Counter(s['channel'] for s in result['slots']), {c: 21 for c in FLOOD_CHANNELS})
+        self.assertNotIn('by hand', result['proposal']['exact_payload'])
         self.assertEqual(result['external_writes'], 0)
 
     def test_the_default_ratio_is_half_repurposed_carousels(self):
         result = full_plan()
         self.assertEqual(result['weights'], {'repurposed_carousel': 50, 'meme': 25, 'positive_news': 15, 'level_up': 10})
-        for channel in FLOOD_CHANNELS:
+        for channel in PLANNED:
             self.assertEqual(result['per_channel'][channel],
-                             {'repurposed_carousel': 13, 'meme': 6, 'positive_news': 4, 'level_up': 2})
+                             {'repurposed_carousel': 11, 'meme': 5, 'positive_news': 3, 'level_up': 2})
 
     def test_lanes_are_interleaved_through_the_week_not_bunched(self):
         result = full_plan()
@@ -140,7 +168,8 @@ class Layout(unittest.TestCase):
             self.assertFalse(a == b == 'meme', 'two memes never run back to back')
         days = collections.defaultdict(set)
         for s in result['slots']:
-            days[(s['channel'], s['day'])].add(s['lane'])
+            if s['channel'] in PLANNED:
+                days[(s['channel'], s['day'])].add(s['lane'])
         self.assertTrue(all('repurposed_carousel' in lanes for lanes in days.values()),
                         'a repurposed carousel every day on every channel')
 
@@ -162,11 +191,11 @@ class Layout(unittest.TestCase):
         result = mix.plan(inv, WEEK, (), urgency=4)
         concept = result['concepts'][0]
         self.assertNotIn({'channel': 'instagram', 'format': 'carousel'}, concept['placements'])
-        self.assertIn({'channel': 'tiktok', 'format': 'carousel'}, concept['placements'])
+        self.assertIn({'channel': 'youtube', 'format': 'short-video'}, concept['placements'])
 
     def test_empty_slots_are_shortfalls_never_filled(self):
         result = mix.plan({'pieces': []}, WEEK, (), urgency=4)
-        self.assertEqual(len(result['shortfalls']), 100)
+        self.assertEqual(len(result['shortfalls']), 45)
         self.assertTrue(all(s['concept_id'] is None for s in result['slots']))
         self.assertEqual(result['concepts'], [])
 
@@ -327,7 +356,7 @@ class Learning(unittest.TestCase):
         result = full_plan(learned=learned)
         self.assertEqual(result['weights']['meme'], 30)
         self.assertIn('Learned from last week: memes 25 to 30', result['proposal']['exact_payload'])
-        self.assertGreater(result['per_channel']['x']['meme'], 6)
+        self.assertGreater(result['per_channel']['instagram']['meme'], 5)
 
 
 if __name__ == '__main__':

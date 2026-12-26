@@ -95,11 +95,18 @@ def without_memes(summary):
     return summary
 
 
+def seven_day_plan(*args, **kwargs):
+    """A plan laid out over seven days, as it was until 26 December 2026: these tests are about making the posts of
+    set days, and tests/test_mix.py holds the layout."""
+    with mock.patch.object(mix, 'rest_days', return_value=set()):
+        return mix.plan(*args, **kwargs)
+
+
 def maker_plan():
     """One positive-news concept (carousels, a Short, one image on X: the same placements as a past piece's) on
     all four channels on Tuesday, ready with its claim and three mock files; two memes not ready yet, so
     Tuesday's Off days hold two options and the week's mix has a Tuesday (Ruling, Krish, 2026-10-30)."""
-    return mix.plan(inventory_of(0), WEEK, IDEAS, {NEWS: {'claim': CLAIM, 'mock_sha256': [sha(d) for d in DRIVE.values()]}},
+    return seven_day_plan(inventory_of(0), WEEK, IDEAS, {NEWS: {'claim': CLAIM, 'mock_sha256': [sha(d) for d in DRIVE.values()]}},
                     urgency=4)
 
 
@@ -415,8 +422,12 @@ class MakerTests(unittest.TestCase):
 
     def test_signed_channel_hold_keeps_other_drafts_and_never_duplicates_them(self):
         # This module normally exercises the earlier unsigned rules. Apply the signed rules to the same four slots.
+        # The plan no longer gives TikTok a slot at all (engine/mix.py), so the plan is held to its old four channels
+        # here: this proves the wall behind it still stands if one ever comes back.
         self.approved(routed=True)
-        with mock.patch.object(buffer_channels, 'DECISION_20_SIGNED', '2026-12-10'):
+        with mock.patch.object(buffer_channels, 'DECISION_20_SIGNED', '2026-12-10'), \
+                mock.patch.object(buffer_channels, 'frozen_channels', return_value=frozenset()), \
+                mock.patch.object(buffer_channels, 'approval_only_a_day', return_value=None):
             first, code = self.make()
             self.assertEqual((code, first['holds'], first['mutations']), (1, {'draft_not_saved': 1}, 3), first)
             posts = self.buf.posts
@@ -944,7 +955,7 @@ class MakerTests(unittest.TestCase):
 
     def past_plan(self):
         """Last week's plan was reported, so a week without one is the first in a row."""
-        past = mix.plan(inventory_of(0), '2026-11-02', IDEAS,
+        past = seven_day_plan(inventory_of(0), '2026-11-02', IDEAS,
                         {NEWS: {'claim': CLAIM, 'mock_sha256': [sha(d) for d in DRIVE.values()]}}, urgency=4)
         self.assertEqual(self.handoff(dispatch_of(past), now='2026-11-02T12:00:00Z')[1], 0)
         self.cc.calls = []
@@ -996,7 +1007,7 @@ class MakerTests(unittest.TestCase):
     def test_a_past_week_whose_slots_record_is_missing_is_skipped_and_noted(self):
         # W45's plan was reported with no slots record (6 to 8 November). On Sunday's run its only day is the rest day
         # that ends it: nothing of it can be made, so its hold is noted and never fails the run.
-        past = mix.plan(inventory_of(0), '2026-11-02', IDEAS,
+        past = seven_day_plan(inventory_of(0), '2026-11-02', IDEAS,
                         {NEWS: {'claim': CLAIM, 'mock_sha256': [sha(d) for d in DRIVE.values()]}}, urgency=4)
         summary, code = self.handoff(dispatch_of(past), now='2026-11-02T12:00:00Z')
         self.assertEqual(code, 0, summary)
@@ -1101,7 +1112,7 @@ class MakerTests(unittest.TestCase):
     def test_a_reported_plan_after_the_standing_plan_is_asked_about_once(self):
         # F141: this week used to hold as mix_not_approved, exit 0, with no line and no ask anywhere.
         ideas = [dict(IDEAS[0], source_date='2026-12-22'), *IDEAS[1:]]
-        plan = mix.plan(inventory_of(0), '2026-12-28', ideas,
+        plan = seven_day_plan(inventory_of(0), '2026-12-28', ideas,
                         {NEWS: {'claim': CLAIM, 'mock_sha256': [sha(d) for d in DRIVE.values()]}}, urgency=4)
         receipt, code = self.handoff(dispatch_of(plan), now='2026-12-27T13:00:00Z')
         self.assertEqual(code, 0, receipt)

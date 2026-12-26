@@ -128,6 +128,7 @@ class WeekPlanTests(unittest.TestCase):
     def test_a_full_week_comes_by_link_and_makes_the_same_plan(self):
         whole = package()
         for by_channel in whole['mock_captions'].values():
+            by_channel['tiktok'] = {}  # content-engine may still write one; the plan has no TikTok slot to put it in
             for entry in by_channel.values():
                 entry['words'] = (SECRET + ' ') * 100
         self.run_it(whole)
