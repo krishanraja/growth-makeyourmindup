@@ -47,8 +47,7 @@ Do not touch the GitHub secret of the same name: the runner needs it.
 There are no Claude routines to create (Krish, 29 Oct 2026: "I want zero
 Claude routines. No Claude schedules of any kind in this architecture").
 A new schedule is a GitHub Actions workflow; the ones this engine needs are
-already in this repository. Making is done by sessions and the existing
-automations on your PC.
+already in this repository. Making is done by the maker and by sessions.
 
 If you created a "Growth: make", "Growth: plan" or "Growth: watch" routine
 on claude.ai before 29 October, delete it: open **Code**, then

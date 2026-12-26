@@ -104,8 +104,9 @@ Readers increasingly meet a piece through a Google result or an AI
 assistant's answer before they meet Krish. The strategy, the host checklist
 Krish applies (crawler access, `llms.txt`, structured data, favicon, social
 cards) and the measurement are in `docs/CHANNEL_PLAYBOOK.md`, "Search and AI
-answers: GEO and AEO". The weekly `answer` job turns one real reader
-question and one published piece into an answer-first draft. Pages are the
+answers: GEO and AEO". Each week this engine names one real reader
+question and the published piece that answers it, and content-engine writes the
+answer-first page (`jobs/answer.md`). Pages are the
 same for readers and crawlers: no cloaking, no hidden text, nothing written
 only for machines.
 

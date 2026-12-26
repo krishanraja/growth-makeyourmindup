@@ -1,5 +1,5 @@
 {
- "_about": "The eleven scheduled tasks this engine runs as, in one place. Ten belong to Krish's PC. An entry with `runs_on` `worker` is created only on the worker, never on his PC. A Codex session asked to \"create the automations\" builds them from this file (AGENTS.md, \"When Krish says: create the automations\"); the README table is the same list for reading. Times are New York (America/New_York), except the conversion slot, which runs the weekly live-browser channel audit under the 2026-10-21 ruling at Saturday 12:00 Europe/London; its own timezone overrides the default.",
+ "_about": "The eleven job definitions of this engine, in one place. None is created on Krish's PC (Ruling, Krish, 2026-11-16). An entry with `runs_on` `worker` is created only on the worker; an entry without it is the record of an older job file and is created nowhere until Krish says it is still needed. A session asked to \"create the automations\" follows it (AGENTS.md, \"When Krish says: create the automations\"); the README table is the same list for reading. Times are New York (America/New_York), except the conversion slot, which runs the weekly live-browser channel audit under the 2026-10-21 ruling at Saturday 12:00 Europe/London; its own timezone overrides the default.",
  "timezone": "America/New_York",
  "run_in": "this local project (not a new worktree), so every run shares the lists and the token file",
  "access": "network on (the public feed, the channels, controlcenter.krishraja.com); the signed-in browser when available",
@@ -21,7 +21,8 @@
    "name": "Growth: subscribers",
    "schedule": "RRULE:FREQ=WEEKLY;BYDAY=MO;BYHOUR=6;BYMINUTE=15",
    "job": "jobs/subscribers.md",
-   "prompt": "Run jobs/subscribers.md as AGENTS.md says."
+   "prompt": "Run jobs/subscribers.md as AGENTS.md says.",
+   "runs_on": "worker"
   },
   {
    "name": "Growth: day pack",

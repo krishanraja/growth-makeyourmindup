@@ -2,8 +2,8 @@
 
 Ruling (Krish, 2026-11-12): the engine reads subscribers every week and judges posts by subscribers, not
 engagement. This job is the weekly read. The automation "Growth: subscribers" (`automations.json`, Mondays
-06:15 New York) runs it on Krish's PC, in his signed-in browser, because Substack has no public API. Follow
-it exactly. It reads; it never changes anything in Substack.
+06:15 New York) runs it on the worker, in the browser there that is signed in to Substack (Ruling, Krish,
+2026-11-16), because Substack has no public API. It is never created on Krish's PC. Follow it exactly. It reads; it never changes anything in Substack.
 
 Read `BROWSER.md` first. The walls for this job:
 
@@ -17,7 +17,7 @@ Read `BROWSER.md` first. The walls for this job:
 
 ## Steps
 
-Run each command on its own line in PowerShell (`python`, or `py` if that is missing).
+Run each command on its own line (`python3` where `python` is missing).
 
 1. Get the latest: `git pull --ff-only`.
 2. Make this week's capture file:

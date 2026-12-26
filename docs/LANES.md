@@ -6,9 +6,8 @@ is `lanes.json`; this page is the plain summary, and where the two differ,
 `lanes.json` wins.
 
 Checked on 26 December 2026: eleven GitHub Actions workflows run in L0
-(below); nine PC automations and the daily heartbeat were kept until W46,
-which ended on 15 November (whether any still runs on Krish's PC is
-unverified), and the weekly Substack read (`jobs/subscribers.md`) stands; the four
+(below); eleven automations are defined and none is created on Krish's PC any more
+("The automations" below); the four
 engine sessions (Acquisition, Engagement, Publishing, and Measurement and
 Allocation) run only when Krish opens one ("The four engine
 sessions" below); and Make Your Mind Up outreach and social engagement are
@@ -77,8 +76,8 @@ Never add the two or convert GA4 signals into confirmed subscribers.
 
 Krish: "I want zero Claude routines. No Claude schedules of any kind in
 this architecture". There is no L1 lane. A new schedule is a GitHub
-Actions job in L0, never a Claude routine. The existing Codex automations on
-Krish's PC (below) are kept as they are.
+Actions job in L0, never a Claude routine. What is left of the older Codex automations
+is below, under "The automations".
 
 **The one exception** (Krish, 2026-10-29): "make an exception for
 makeyourmindup". Exactly one Claude scheduled session is allowed, "Spend Make
@@ -91,8 +90,8 @@ and `check_lanes` fails any other Claude session or routine.
 ## Who makes
 
 Making is not a lane of its own, and since 26 November 2026 no asset or caption is made here: content-engine
-makes them all. Buffer drafts of its finished assets and the week's packet are made by interactive sessions and by
-the existing jobs on Krish's PC, under the same walls. The one other exception is the maker
+makes them all. Buffer drafts of its finished assets and the week's packet are made by interactive sessions, under
+the same walls. The one other exception is the maker
 (`maker.yml`, `docs/MAKER.md`): an L0 job that drafts each day's posts from
 ideas he already approved, with content-engine's files and captions, and hands them off in the same
 run. It is the one L0 job that calls a model (the Anthropic API, for each caption's share declaration and its
@@ -116,18 +115,27 @@ through the handoff's own code instead of a dispatch:
   before Krish sees it. A post made from an approved idea goes in the
   go-live manifest with its idea and its review; it is never asked again.
 
-The jobs on Krish's PC run only while his PC is on: ten of the eleven automations in
-`automations.json` (their times are in `README.md`; the channel audit is
-Saturday 12:00 London) and the 09:00 London daily heartbeat. Nine were kept
-until W46, which ended on 15 November 2026; `lanes.json` names the L0 job that takes over each one, where
-there is one. The tenth, the weekly Substack read (`jobs/subscribers.md`,
-Mondays 06:15 New York), is `standing`: Substack has no public API, so only
-his signed-in browser can read it, and no L0 job takes it over (Ruling,
-Krish, 2026-11-12).
+### The automations
 
-The eleventh, the market watch (`jobs/market-watch.md`, Fridays 09:00 New York),
-runs on the worker and never on his PC. It is `standing` too: it reads public
-pages in the worker's browser and drafts nothing (Ruling, Krish, 2026-12-26).
+`automations.json` holds eleven job definitions; their times are in `README.md`. No
+session creates one on Krish's PC: the Codex app there uses Heartside's accounts
+(Ruling, Krish, 2026-11-16).
+
+- **Two belong on the worker** and are `standing`. The market watch
+  (`jobs/market-watch.md`, Fridays 09:00 New York) reads public pages and drafts nothing.
+  The weekly Substack read (`jobs/subscribers.md`, Mondays 06:15 New York) needs a
+  signed-in browser, because Substack has no public API (Ruling, Krish, 2026-11-12).
+  Neither has a schedule yet.
+- **Nine were kept until 15 November 2026** and have had no ruling since. On 26 December
+  2026 no commit to `lists/` since 16 November came from any of them, and Control Center's
+  activity log for 19 to 21 and 24 to 26 December names none. That does not prove their
+  tasks are gone from the PC. Newer jobs do the main work of two: `measure.yml` the
+  numbers, and the daily runner with content-engine the answer piece. One duty has no
+  newer job: the numbers job was also to file Krish's kept chat lines with the key on the
+  PC (`engine/backstop.py`).
+- **The daily heartbeat still runs** (`jobs/daily-growth.md`, 09:00 London). The activity
+  log shows it in the Codex app on 26 December 2026, looking for editors to approach.
+  Whether to stop it and the nine is Krish's decision.
 
 ### The four engine sessions (built 5 November 2026)
 

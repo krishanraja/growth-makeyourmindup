@@ -632,11 +632,14 @@ class RuntimeTests(unittest.TestCase):
         subscribers = next(r for r in config['automations'] if r['job'] == 'jobs/subscribers.md')
         self.assertEqual(subscribers['schedule'], 'RRULE:FREQ=WEEKLY;BYDAY=MO;BYHOUR=6;BYMINUTE=15')
         self.assertNotIn('timezone', subscribers)
-        # The eleventh, the market watch, is Fridays on the worker, never on Krish's PC (Krish, 2026-12-26).
+        # The eleventh, the market watch, is Fridays (Krish, 2026-12-26).
         watch = next(r for r in config['automations'] if r['job'] == 'jobs/market-watch.md')
         self.assertEqual(watch['schedule'], 'RRULE:FREQ=WEEKLY;BYDAY=FR;BYHOUR=9;BYMINUTE=0')
-        self.assertEqual([r['job'] for r in config['automations'] if r.get('runs_on') == 'worker'],
-                         ['jobs/market-watch.md'])
+        # This engine's browser work belongs on the worker, never on Krish's PC (Krish, 2026-11-16).
+        self.assertEqual({r['job'] for r in config['automations'] if r.get('runs_on') == 'worker'},
+                         {'jobs/market-watch.md', 'jobs/subscribers.md'})
+        setup = (ROOT / 'AGENTS.md').read_text(encoding='utf-8').split('## When Krish says: "create the automations"')[1]
+        self.assertIn("**On Krish's PC it creates nothing.**", setup.split('\n## ')[0])
         # The weekly edition's Substack step (jobs/edition.md, Krish, 2026-11-25) runs on the worker and is off
         # until Krish turns it on: lanes.json names it, and no automations.json entry runs it yet.
         self.assertEqual({r['job'] for r in config['automations']},

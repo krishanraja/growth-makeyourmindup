@@ -1,8 +1,7 @@
 # Get going
 
-**Start with the Next line in `NOW.md`, then `docs/plans/A1.md` (13 November 2026).** It is the one plan for this engine: it consolidates every open step below, the
-counted-lattice exhibit, NOW.md's waiting items and the briefs, in order. Work it top to bottom; the steps below stay as history and
-as the detail A1 points to.
+**Start with the Next line in `NOW.md`, then "The whole plan (2026-12-26)" below.** That is the current plan for this engine. The plan of
+13 November (`docs/plans/A1.md`) and the older steps on this page stay as history and as detail; where they differ, the whole plan wins.
 
 When Krish opens this repository and says "Get going", this is the work. AGENTS.md says how to use it; this file says what to do. Written 2026-10-19 by Control Center, from this engine's first live reports.
 
@@ -104,13 +103,13 @@ North Star or sends anything.
 
 - [ ] **Y5. The counted subscribe link.** The test plan first. *Built 2026-12-26:* the plan (`docs/SUBSCRIBE-ROUTE-TEST.md`) and a check that refuses to switch the link on before a full pass is written down. *Left:* the walk itself. Switching it on waits for Krish, after a signed-out person on a phone has followed it, subscribed, had the welcome email and unsubscribed.
 
-- [x] **Y3. A weekly forecast, and who leaves.** A reading older than fourteen days fails one run a week. Measuring: built last. *Built 2026-12-26:* `python growth.py run forecast`. It needs three whole weeks read out of the last eight, and has two, so it says unknown. Who leaves is read on Krish's PC only. *In the live report:* on Mondays, both lines; any day, the age in the first line once it passes a week.
+- [x] **Y3. A weekly forecast, and who leaves.** A reading older than fourteen days fails one run a week. Measuring: built last. *Built 2026-12-26:* `python growth.py run forecast`. It needs three whole weeks read out of the last eight, and has two, so it says unknown. Who leaves is read on the machine that takes it only. *In the live report:* on Mondays, both lines; any day, the age in the first line once it passes a week.
 
 - [x] **Y9b. Seven checks on Meta advertising** in the paid audit, each unknown until read. Measuring: built last. *Built 2026-12-26:* `MYMU-M01` to `MYMU-M07`. *Left:* somebody signed in to Meta answers them (`jobs/measurement.md`). *In the live report:* on Mondays, how many were read in the last fortnight and which are wrong. The plan put this in `measure.yml`; it is in the Monday report because nobody reads that log.
 
 - [x] **Y8. Posts that can be judged** (Step 0.4): the counted link, and on Instagram a keyword reply or one weekly verdict on the profile. Measuring: built last. *Built 2026-12-26:* one weekly verdict for Instagram as a whole, by sign-ups through its profile link. Its posts carry no link of their own, so each one alone stays "insufficient". *Left:* the counted link is Y5, and the keyword reply is Step 0.4: both wait for Krish. *In the live report:* each measure run, last week's verdict for Instagram, or why there is none.
 
-- [x] **Y12. Money.** Renewals each week, and readers who become a Mindmake lead. No target band before two readings. Measuring: built last. *Built 2026-12-26:* `python growth.py run forecast` says how many weeks of renewals have been read, and `engine/route.py` `mindmake_url` makes a link to Mindmake that names the post. *Left:* two weekly reads on Krish's PC; content-engine uses the link; Control Center serves leads by where they came from. *In the live report:* on Mondays, both lines, unknown until then.
+- [x] **Y12. Money.** Renewals each week, and readers who become a Mindmake lead. No target band before two readings. Measuring: built last. *Built 2026-12-26:* `python growth.py run forecast` says how many weeks of renewals have been read, and `engine/route.py` `mindmake_url` makes a link to Mindmake that names the post. *Left:* two weekly reads of Substack; content-engine uses the link; Control Center serves leads by where they came from. *In the live report:* on Mondays, both lines, unknown until then.
 
 - [ ] **Y10. The market watch** (Step 0.25) as a Codex job on the worker, Fridays 09:00 New York. *Krish said yes on 2026-12-26.* `jobs/market-watch.md` and its row in `automations.json` are ready. *Left:* Krish pastes the words in that file into a Claude session on the laptop, which checks the worker, creates the task and reads it back, then two runs decide whether it stays.
 
