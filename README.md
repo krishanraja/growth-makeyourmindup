@@ -107,9 +107,9 @@ an `instruction_ack` when the session acted on his instruction.
 [docs/LANES.md](docs/LANES.md) says, in plain words, what runs on its own
 (L0 GitHub Actions), what waits for one press in Control Center (L2) and
 what waits for Krish's hands (L3: LinkedIn, the Buffer plan, one-time set-up
-in [docs/SETUP-ONCE.md](docs/SETUP-ONCE.md)). GitHub Actions runs ten
+in [docs/SETUP-ONCE.md](docs/SETUP-ONCE.md)). GitHub Actions runs eleven
 engine workflows: control-center, release, measure, keys, handoff, check,
-maker ([docs/MAKER.md](docs/MAKER.md)), ledger, learn
+mix-plan ([docs/MIX.md](docs/MIX.md), "Built by a job"), maker ([docs/MAKER.md](docs/MAKER.md)), ledger, learn
 ([docs/MIX.md](docs/MIX.md), "Learning") and discoverability (Mondays,
 `engine/run/discoverability.py`), plus three housekeeping workflows:
 auto-merge, branch-sweep and stray-guard (AGENTS.md, "No branch is ever left

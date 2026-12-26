@@ -92,7 +92,7 @@ North Star or sends anything.
 
 - [x] **Y9a. What boosts cost, in the daily report** (Step 4). The readings are already recorded. A week nobody read stays missing, never zero. *In the live report:* `paid_boosts_usd` now says which week nobody read, and what the seven recorded boosts cost. It becomes a number once all five ads platforms are read after a week ends (`jobs/measurement.md`).
 
-- [ ] **Y1b. The week's plan built by a job.** It runs on GitHub with no model, from content-engine's weekly package. With no finished assets it says so once and fails.
+- [x] **Y1b. The week's plan built by a job.** It runs on GitHub with no model, from content-engine's weekly package. With no finished assets it says so once and fails. *Built 2026-12-26* against a synthetic package (`docs/MIX.md`, "Built by a job"). *Left:* content-engine sends the first real one. *In the live report:* on Sunday, a next week with no plan is one hold naming content-engine.
 
 - [ ] **Y7. The first experiment** (Step 3), `site-vs-substack-signup`: its dates and channel, and each side reported against new subscribers. It starts when Krish sets the profile link.
 

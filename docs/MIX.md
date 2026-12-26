@@ -39,6 +39,32 @@ These are **planning targets**. Sunday stays a rest day. Check each
 remaining placement against the [channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules).
 The planner can allocate a slot on a channel that Buffer cannot schedule.
 
+## Built by a job
+
+`.github/workflows/mix-plan.yml` runs `python growth.py run weekplan`
+([`engine/run/weekplan.py`](../engine/run/weekplan.py)) with no model. It has two jobs.
+
+- **When content-engine sends its weekly package** (`repository_dispatch` of
+  type `growth-week-package`), it builds the same plan as `mix plan` above and
+  sends it through the same handoff as any other. Krish still approves it.
+- **On Sundays at 14:23 UTC,** after the learn job, it checks that next week has
+  a plan. With none it posts one hold naming content-engine and fails. A package
+  with no finished asset gets the same hold.
+
+The package is `growth-week-package/1`. Every field in it is one the planner or
+the handoff already takes, under the same name:
+
+| Field | What it holds |
+|---|---|
+| `schema`, `week_of` | `growth-week-package/1` and the Monday |
+| `ideas` | the `--ideas` list above |
+| `mocks` | the `--mocks` map above |
+| `mock_files`, `mock_covers`, `mock_captions` (optional) | the [handoff's own fields](../engine/run/handoff.py): each file's Drive id, each cut's cover frame, each caption by channel |
+
+GitHub carries at most 65,535 characters in one wake. No real package has been
+sent yet. The one in [`tests/test_run_weekplan.py`](../tests/test_run_weekplan.py) is synthetic.
+Try one with `python growth.py run weekplan --package FILE`, which reports nothing.
+
 ## Which source dates qualify
 
 For `positive_news`, [`idea_pool`](../engine/mix.py) requires the primary
