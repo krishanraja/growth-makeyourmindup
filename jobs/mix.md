@@ -34,9 +34,8 @@ Check [the v5 rules](../docs/V5-REBRAND.md), [planner inputs](../docs/MIX.md),
 | `mix_not_approved` | Check the proposed IDs against approved options and their current days. Verify the weekly decision only if there are no individual approvals. |
 | `mix_hash_mismatch` or unreadable board | Hold the plan. Reconcile the version, days and formats against the board. Preserve all stops and declines. |
 
-[Reminder coverage](../docs/MAKER.md#with-no-approved-mix) depends on the
-standing plan’s listed Mondays. Verify the target week directly even when
-the maker exits successfully or no reminder arrives.
+[The maker's reminders](../docs/MAKER.md#with-no-approved-mix) cover every week, once a
+week. Verify the target week directly even when the maker exits successfully.
 
 ## Steps
 

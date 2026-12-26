@@ -74,10 +74,11 @@ plan. For each week, in order:
    Nothing here schedules, publishes or deletes; release.yml schedules each post, later,
    only while every gate still passes.
 
-With no approved mix the maker drafts nothing. In weeks covered by the standing plan
-that he has not declined, a missing plan gets one notice (tell_no_plan) and a
-reported plan awaiting a board decision gets one ask (raise_ask). Outside those
-weeks the ordinary holds apply, with no standing notice or ask (make_week).
+With no approved mix the maker drafts nothing. In every week, a missing plan gets one
+notice (tell_no_plan) and a reported plan awaiting a board decision gets one ask
+(raise_ask). Until 26 December 2026 that stopped with the standing plan's last week, so
+a later week could wait on his yes and report green. Only a week of a standing plan he
+declined keeps the ordinary holds, with no notice or ask (declined_weeks, make_week).
 A week whose only days in this run are rest days (the Sunday that ends a past week) has nothing
 to make: it is skipped and its hold, if any, noted in skipped_weeks, never failing the run.
 
@@ -516,24 +517,21 @@ def draft_metadata(channel, files, title):
 
 # With no approved weekly mix: one ask a week (Ruling, Krish, 2026-11-12)
 
-def standing_plan(root, decisions):
-    """The standing plan (specs/standing-plan.json), or None when there is none or his latest decision on it is a no:
-    then a week with no approved mix holds as it always did."""
-    path = Path(root) / STANDING_PLAN
-    if not path.is_file():
-        return None
+def declined_weeks(root, decisions):
+    """The Mondays of the standing plan (specs/standing-plan.json) when his latest decision on it is a no: those weeks
+    hold with no notice and no ask. Empty otherwise, so a week the plan never covered is told and asked like any other
+    (F141: the plan's last week was 21 December 2026, and the weeks after it said nothing)."""
     try:
-        plan = read_json(path)
+        plan = read_json(Path(root) / STANDING_PLAN)
     except (ValueError, OSError):
-        return None
+        return frozenset()
     if not isinstance(plan, dict) or not isinstance(plan.get('weeks'), list) \
-            or not isinstance(plan.get('channels'), list) or not isinstance(plan.get('proposal_id'), str):
-        return None
+            or not isinstance(plan.get('proposal_id'), str):
+        return frozenset()
     on_it = sorted((d for d in decisions or [] if isinstance(d, dict) and d.get('proposal_id') == plan['proposal_id']),
                    key=lambda d: str(d.get('decided_at') or ''))
-    if on_it and on_it[-1].get('decision') == 'declined':
-        return None
-    return plan
+    declined = bool(on_it) and on_it[-1].get('decision') == 'declined'
+    return frozenset(w for w in plan['weeks'] if isinstance(w, str)) if declined else frozenset()
 
 
 def no_approved_mix(state):
@@ -647,9 +645,9 @@ class Maker:
         # 2026-11-26): the maker binds each pass to its saved post so it counts once live.
         self.judges = {}
         self.board = None  # the board client whose mix press approves the week (autorelease.mix_binding)
-        # With no approved weekly mix (Ruling, Krish, 2026-11-12): the standing plan, what each week was drafted from,
+        # With no approved weekly mix (Ruling, Krish, 2026-11-12): the weeks he declined, what each week was drafted from,
         # each such week's reason and ask, and the weeks skipped because nothing of them can be made in this run.
-        self.standing_doc = None
+        self.declined = frozenset()
         self.drafted_from, self.standing, self.skipped = {}, {}, {}
         # The engine's 1.20.0 state for the live reports this run posts (report_state): read once, on first need.
         self.state_read, self.state_fields = False, None
@@ -928,7 +926,7 @@ def make_week(work, monday, days, decisions, proposals, folder, cfg, voices):
         tally.count('week_stopped')
         return
     why = no_approved_mix(state)
-    if why and work.standing_doc is not None and monday in work.standing_doc['weeks']:
+    if why and monday not in work.declined:
         work.drafted_from[label] = 'no_approved_mix'
         if why == NO_PLAN:
             work.standing[label] = {'why': why, 'notice': 'week_over' if stale_asks.week_over(monday, work.now)
@@ -1055,7 +1053,7 @@ def maker(cc, buffer, anthropic, now=None, deliver=False, fetch=None, root=None,
         if decisions is None:
             raise autorelease.Unpaged()
         proposals = autorelease.signed_golives(cc, decisions, {}, now)
-        work.standing_doc = standing_plan(root, decisions)
+        work.declined = declined_weeks(root, decisions)
         cfg = mix_rules.load(root)
         voices = {c: (inventory(root)['channel'].get(c) or {}).get('account_context')
                   for c in concept_rules.CONCEPT_CHANNELS}

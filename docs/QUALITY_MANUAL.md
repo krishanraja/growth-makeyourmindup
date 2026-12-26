@@ -21,7 +21,7 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 - **Bad.** Found 22 December 2026: no job had built a plan since 29 October, and the maker kept asking Krish to approve one that did not exist and passed green (a2439b1).
 - **Check.** Blocks the merge: `python growth.py --self-test` runs `tests/test_mix.py` and `tests/test_board_mix.py`, which hold the lanes, the source dates across the new year and which of his decisions counts. It does not know whether an idea is any good. Run by hand: `python growth.py mix plan --week-of 2026-12-28 --ideas FILE --mocks FILE`, which lists the slots it cannot fill.
 - **Judge.** Krish, on the board. content-engine's own judges pass the asset before it gets here.
-- **Last result.** 23 December 2026: the ideas for 28 December had passed review, and no piece was selected in the six daily views checked ([NOW.md](../NOW.md)).
+- **Last result.** 23 December 2026: the ideas for 28 December had passed review, and no piece was selected in the six daily views checked ([NOW.md](../NOW.md)). 26 December 2026: from that week on, a plan waiting for his yes would have waited in silence. It now asks, and a missing plan says so (F141).
 - **Raise it.** Take one week all the way through [`jobs/mix.md`](../jobs/mix.md), with fewer ideas and none unfinished. Then do the same the next week.
 - **Stop when.** Four weeks running have an approved plan by Sunday. Do not add a lane before that.
 
@@ -171,6 +171,7 @@ The full register is `invariants/failures.json`. These are the ones to know.
 | 22 December 2026 | A file content-engine copies was changed and nobody was told | `tests/test_vendored_copies.py` (F137) |
 | 24 December 2026 | A test forbade starting any experiment | `tests/test_engine.py` (F139) |
 | 24 December 2026 | Documents gave volumes and times the code no longer used | `tests/test_current_documents.py` (F140) |
+| 26 December 2026 | The weekly reminders ended with the week of 21 December | `tests/test_run_maker.py` (F141) |
 | 24 December 2026 | A Note or series post is released without the voice check | No check yet |
 | 24 December 2026 | The Instagram line promises a Saturday email that has never been sent | No check yet |
 
