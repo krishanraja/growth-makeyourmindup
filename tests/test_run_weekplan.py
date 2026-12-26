@@ -3,12 +3,15 @@
 The package here is a synthetic fixture: content-engine has not sent a real one. Control Center is the local stand-in.
 Every word, id and digest is made up, and nothing leaves this process.
 """
+import contextlib
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
 import tempfile
 import unittest
+from unittest import mock
 
 try:
     from test_autonomy import CapableStandIn as StandIn
@@ -136,6 +139,29 @@ class WeekPlanTests(unittest.TestCase):
         summary, code = self.run_it(wake, fetch_bytes=read)
         self.assertEqual((code, summary['plan']), (0, 'handed_off'), summary)
         self.assertEqual(json.loads((self.tmp / 'payload.json').read_text(encoding='utf-8')), first)
+
+    def test_no_drive_id_or_address_reaches_the_public_log(self):
+        """The whole command, on a good week, a broken one and an error nobody foresaw: codes only, no traceback."""
+        good = package()
+        wake, read = self.linked(good)
+        broken = dict(good, mock_files={h: LINK for h in good['mock_files']})
+        listed = dict(good, mock_covers=list(good['mock_files'].values()))
+
+        def surprise(url, cap):
+            raise RuntimeError('could not open ' + url)
+        for given, reader in ((good, None), (wake, read), (broken, None), (listed, None), (wake, surprise)):
+            path, out, err, said = self.tmp / 'p.json', io.StringIO(), io.StringIO(), []
+            path.write_text(json.dumps(given), encoding='utf-8')
+            self.cc.reports = {}
+            with mock.patch.object(weekplan.buffer_api, 'download_bytes', reader or read), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                weekplan.main(['--package', str(path), '--now', SATURDAY, '--deliver', '--out', str(self.tmp / 'o.json')],
+                              make_cc=self.cc.client, out=said.append, root=ROOT, inventory=inventory_of(0))
+            log = out.getvalue() + err.getvalue() + ' '.join(said)
+            self.assertEqual(len(said), 1, 'one line, whatever went wrong')
+            for private in ('SyntheticDriveFile', 'files.example', SECRET):
+                self.assertNotIn(private, log)
+            self.assertNotIn('files.example', json.dumps(list(self.cc.reports.values())), 'no report keeps the address')
 
     def test_a_link_is_refused_with_a_code_and_never_guessed_at(self):
         def broken(code):
