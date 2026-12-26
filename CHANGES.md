@@ -4,6 +4,11 @@
   by Codex every Friday at 9am New York time?". Once a week, for up to an hour, Codex on the worker reads public pages of
   up to ten other publications and leaves up to five ideas for the week's plan (`jobs/market-watch.md`). It never posts,
   replies, follows, subscribes or pays. It stops after two runs if no idea from it reached the plan.
+- 2026-12-26: Ruling (Krish, 2026-12-26): "yes to all", answering "May the week's mix use your one X slot a day?".
+  Decision 20 gave X one post a day and did not say whether a post from the week's mix could be that one. It can.
+  Nothing else about X moves: at most one a day counting the piece's own post, saved in Buffer as an unscheduled draft,
+  and posted only when Krish approves it there (`docs/MIX.md`). No behaviour changed, because the plan already worked
+  this way while the question was open. Nothing was sent, posted, scheduled or spent.
 - 2026-12-25: Ruling (Krish, 2026-12-25): "It's not about targets. It's about the idea that I can accomplish anything. I can build empires and dynasties. Nothing is out of my reach and the system needs to make me feel that through every sinew"
   The same day he said: "Yes, start building it into the fleet. Get as far as you possibly can executing your
   recommendations autonomously from here". So what this engine writes about the number says how far there is to go

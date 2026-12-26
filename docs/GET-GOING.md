@@ -98,7 +98,7 @@ North Star or sends anything.
 
 - [ ] **Y2. The last piece of the loop** (Step 1): what each go-live was checked against, two alternatives and why this one wins, in its review record. Then one approved idea followed to its sent post. *Built 2026-12-26:* the first half. content-engine sends its reason as `mock_choices` (`docs/MIX.md`), and every review record carries it or says nobody recorded one. *Left:* content-engine sends the reasons and names each cut's cover frame; then one real idea is followed from the board to its sent post, with each place a person stepped in written down.
 
-- [ ] **Y4. Other people's audiences, every week.** Swaps and partner pieces, each partner with one tagged link, each send and reply recorded. Krish approves and sends every pitch.
+- [x] **Y4. Other people's audiences, every week.** Swaps and partner pieces, each partner with one tagged link, each send and reply recorded. Krish approves and sends every pitch. *Built 2026-12-26* (`jobs/lattice.md`): the week's counts, one link for each partner, and one command to record a send or an answer. This engine drafts, by Krish's ruling of 5 November 2026; no second drafter was built. *Left, with Krish:* answer the draft that is waiting. *In the live report:* on Mondays, how many asks were sent, answered and are live.
 
 - [ ] **Y11. Answer pieces on a schedule,** once it is settled who writes the draft. Waits for Krish's 20 questions.
 

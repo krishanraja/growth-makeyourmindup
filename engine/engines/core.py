@@ -883,6 +883,13 @@ def command(argv, root=ROOT, out=print):
     d.add_argument('name', choices=ENGINES); d.add_argument('id'); d.add_argument('--note', required=True)
     d.add_argument('--next', help='for a handoff: what the source engine does next, for the report back')
     d.add_argument('--now', help='YYYY-MM-DD')
+    la = sub.add_parser('lattice', parents=[common], help='the borrowed-audience lane this week: counts only (jobs/lattice.md)')
+    la.add_argument('--now', help='YYYY-MM-DD')
+    li = sub.add_parser('link', parents=[common], help='the one tagged subscribe link for one Acquisition opportunity')
+    li.add_argument('id')
+    oc = sub.add_parser('outcome', parents=[common], help='record what happened to one ask: sent, replied, declined, live')
+    oc.add_argument('id'); oc.add_argument('rung'); oc.add_argument('--on', required=True, help='YYYY-MM-DD')
+    oc.add_argument('--evidence', required=True, help='where the proof is kept; never a name or an address')
     r = sub.add_parser('session', parents=[common], help='Krish\'s session links, kept in ' + SESSIONS_FILE.as_posix())
     rs = r.add_subparsers(dest='session_cmd')
     rset = rs.add_parser('set', parents=[common], help='record the session link for one engine')
@@ -926,6 +933,19 @@ def command(argv, root=ROOT, out=print):
             out(json.dumps(result, indent=2, ensure_ascii=False))
             out('\n' + report_back_text(report_back(result, args.note, args.next, root)))
             return 0
+    elif args.cmd in ('lattice', 'link', 'outcome'):
+        from engine.core import today
+        from engine.engines import acquisition
+        records = load('acquisition', root)
+        if args.cmd == 'lattice':
+            result = acquisition.lattice(records, args.now or today())
+        elif args.cmd == 'link':
+            if records.get(args.id, {}).get('kind') != 'opportunity':
+                raise ValueError('no acquisition opportunity ' + args.id)
+            result = {'opportunity_id': args.id, 'link': acquisition.partner_link(args.id)}
+        else:
+            result = [acquisition.add(line, root)
+                      for line in acquisition.outcome_lines(records, args.id, args.rung, args.on, args.evidence)]
     elif args.cmd == 'session':
         if args.session_cmd == 'set':
             result = set_session(args.engine, args.link, root, args.now)
