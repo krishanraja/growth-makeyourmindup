@@ -43,7 +43,7 @@ from pathlib import Path
 import sys
 
 from .. import divergent, engine_state, intensity, meter
-from ..cc_loop import (STATE_DIR, count, WEB_ANALYTICS_FILE, keep_subscribers, keep_web_analytics, revision, run, summary,
+from ..cc_loop import (STATE_DIR, boosts_objective, count, WEB_ANALYTICS_FILE, keep_subscribers, keep_web_analytics, revision, run, summary,
                        web_analytics_activity, web_analytics_block, web_analytics_summary)
 from ..control_center import SLUG, STATE_MAX, build_report, iso, objective
 from ..core import instant, ny_time, read_json, today, write_json
@@ -73,7 +73,6 @@ NEW_CHANNEL = 'new channel: its first 14 days are a baseline with no verdicts'
 COMMAND = 'measure'
 NOT_MEASURED = ('The measure job reads Buffer and the GA4 rows Control Center sends, not the Substack '
                 'dashboard, so the North Star is measured by the numbers job')
-NO_SPEND = 'This engine has no spend authority, bought no boosts and does not read platform ad spend'
 
 
 def run_id(now):
@@ -396,7 +395,7 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
         holds.append(hold)
     activity.append({'line': meter.cost_line('before this report')})
     activity.append({'line': 'Posted, sent, published and spent nothing'})
-    objectives = [objective('new_subscribers', reason=NOT_MEASURED), objective('paid_boosts_usd', reason=NO_SPEND)]
+    objectives = [objective('new_subscribers', reason=NOT_MEASURED), boosts_objective(root, now)]
     status = 'degraded' if work_error or analytics_hold or hold else ('ready' if posts or joined else 'held')
     if status == 'held' and not holds:
         holds.append({'reason': 'Nothing to measure this run', 'detail': None})

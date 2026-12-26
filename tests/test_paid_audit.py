@@ -11,6 +11,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from engine.cc_loop import boosts_objective
 from engine.buffer_channels import BUFFER_CHANNEL_ID
 from engine.run import cli
 from engine.run import paid_audit as pa
@@ -155,6 +156,74 @@ class BoostReadings(unittest.TestCase):
                      [boost(platform='meta', start='2026-11-13', end='2026-11-14')])
         self.assertEqual(row(report, 'ig')['class'], 'paid_window')  # sent within LEAD_DAYS before the window
         self.assertNotEqual(row(report, 'tt')['class'], 'paid_window')
+
+
+def spent(platform, start, end, cents, read_at, rid=None, currency='USD', note=None):
+    record = boost(platform, start, end, cents, rid or 'msr-' + platform + start)
+    record['detail']['read_at'] = read_at
+    record['detail']['paid_boost']['currency'] = currency
+    if note is not None:
+        record['detail']['note'] = note
+        del record['detail']['paid_boost']['currency']
+    return record
+
+
+class WhatAWeekOfBoostsCost(unittest.TestCase):
+    """The paid_boosts_usd objective (docs/GET-GOING.md, Y9a): a number only for a wholly known week."""
+    MONDAY = dt.date(2026, 11, 9)
+    OTHERS = ('tiktok', 'youtube', 'x', 'linkedin')
+
+    def week(self, *extra, leave_out=()):
+        return [spent('meta', '2026-11-10', '2026-11-12', 1250, '2026-11-16')] + [
+            spent(p, '2026-11-09', '2026-11-15', 0, '2026-11-16') for p in self.OTHERS if p not in leave_out] + list(extra)
+
+    def test_a_week_read_on_every_platform_is_measured_in_dollars(self):
+        self.assertEqual(pa.boost_spend(self.week(), self.MONDAY), {'value': 12.5, 'reason': None})
+
+    def test_an_unread_week_is_missing_and_never_zero(self):
+        found = pa.boost_spend([], self.MONDAY)
+        self.assertIsNone(found['value'])
+        self.assertEqual(found['reason'], 'No ads account was read for the week of 9 November 2026')
+        found = pa.boost_spend(self.week(), dt.date(2026, 11, 16))
+        self.assertIsNone(found['value'])
+        self.assertIn('Recorded so far: 5 boosts', found['reason'])
+        self.assertIn('USD 12.50', found['reason'])
+
+    def test_one_unread_platform_or_a_read_before_the_week_ended_leaves_it_missing(self):
+        found = pa.boost_spend(self.week(leave_out=('x',)), self.MONDAY)
+        self.assertIsNone(found['value'])
+        self.assertIn('was not read after it ended on X.', found['reason'])
+        early = self.week(spent('x', '2026-11-09', '2026-11-15', 0, '2026-11-15'), leave_out=('x',))
+        self.assertIsNone(pa.boost_spend(early, self.MONDAY)['value'])
+
+    def test_pounds_an_unknown_price_and_a_boost_across_two_weeks_are_never_a_dollar_total(self):
+        for extra, why in ((spent('meta', '2026-11-13', '2026-11-14', 900, '2026-11-16', 'b2', 'GBP'), 'not charged in dollars'),
+                           (spent('meta', '2026-11-13', '2026-11-14', None, '2026-11-16', 'b2'), 'shows no spend'),
+                           (spent('meta', '2026-11-13', '2026-11-17', 900, '2026-11-18', 'b2'), 'ran into another week')):
+            found = pa.boost_spend(self.week(extra), self.MONDAY)
+            self.assertIsNone(found['value'], why)
+            self.assertIn(why, found['reason'])
+        pounds = pa.boost_spend(self.week(spent('meta', '2026-11-13', '2026-11-14', 900, '2026-11-16', 'b2', note='GBP. 9.00 spent.')),
+                                self.MONDAY)
+        self.assertIn('USD 12.50 and GBP 9.00', pounds['reason'], 'each currency on its own')
+
+    def test_a_boost_read_twice_counts_once_with_its_newest_reading(self):
+        again = spent('meta', '2026-11-10', '2026-11-12', 1500, '2026-11-17')
+        self.assertEqual(pa.boost_spend(self.week(again), self.MONDAY)['value'], 15.0)
+
+    def test_the_report_names_the_last_whole_new_york_week(self):
+        now = dt.datetime(2026, 11, 16, 12, tzinfo=dt.timezone.utc)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / pa.RECORDS
+            path.parent.mkdir(parents=True)
+            path.write_text('\n'.join(json.dumps(r) for r in self.week()), encoding='utf-8')
+            found = boosts_objective(folder, now)
+            self.assertEqual((found['value'], found['availability']), (12.5, 'measured'))
+            self.assertEqual((found['window_start'], found['window_end']), ('2026-11-09T05:00:00Z', '2026-11-16T05:00:00Z'))
+            path.write_text('{not json', encoding='utf-8')
+            self.assertEqual((boosts_objective(folder, now)['value'], boosts_objective(folder, now)['availability']),
+                             (None, 'missing'))
+        self.assertEqual(boosts_objective(folder, now)['availability'], 'missing')
 
 
 class NorthStarExposure(unittest.TestCase):

@@ -503,9 +503,13 @@ by the GitHub runner (below).
 week's Substack `new_free` observations, validated and added with the same
 rules as `growth.py measure --aggregate`, only when the windows start on
 Monday at midnight New York time and have no gap. Anything else is `null`
-with its reason; a measured zero is `0`. `paid_boosts_usd` is always
-missing with its reason: this engine has no spend authority, bought no
-boosts and does not read platform ad spend.
+with its reason; a measured zero is `0`. `paid_boosts_usd` covers the last
+whole New York week and reads the boosts recorded in
+`engines/records/measurement.jsonl` (`boost_spend` in
+`engine/run/paid_audit.py`). It is a number only when every ads platform was
+read after that week ended and every boost in it shows its spend in dollars.
+Otherwise it is missing, and the reason says what the recorded boosts cost,
+each currency on its own.
 
 **Decisions.** `finish` records every proposal it reported in
 `.scratch/cc/proposals.json` and Krish's decisions in

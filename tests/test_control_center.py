@@ -379,7 +379,9 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(report['status'], 'held')
         for item in report['objectives']:
             self.assertEqual((item['value'], item['availability']), (None, 'missing'))
-            self.assertTrue(item['reason'].startswith('Measured only in the publication workspace'))
+        people, money = report['objectives']
+        self.assertTrue(people['reason'].startswith('Measured only in the publication workspace'))
+        self.assertTrue(money['reason'].startswith('No ads account was read for the week of 5 October 2026'), money)
         self.assertEqual({p['wall'] for p in report['proposals']}, {'strategy'})
         # With nothing sent before: the standing plan once, the one best planned experiment, and the proposed
         # AI-answer questions once (Ruling, Krish, 2026-11-13).

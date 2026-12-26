@@ -43,7 +43,7 @@ DATE = re.compile(r'\b(\d{4}-\d{2}-\d{2})\b')
 SPENDING = re.compile(r'\b(spend\w*|paid|budget|money|costs?)\b', re.IGNORECASE)
 CHANGES = ('increase', 'reduce', 'stop')
 BOOST_PLATFORMS = ('meta', 'tiktok', 'youtube', 'x', 'linkedin')
-BOOST_KEYS = ('platform', 'window_start', 'window_end', 'spend_cents', 'piece')
+BOOST_KEYS = ('platform', 'window_start', 'window_end', 'spend_cents', 'currency', 'piece')
 
 
 def _text(value):
@@ -339,9 +339,11 @@ def _observation_errors(d):
         if not isinstance(boost, dict) or set(boost) - set(BOOST_KEYS) or boost.get('platform') not in BOOST_PLATFORMS \
                 or not _day(boost.get('window_start')) or not _day(boost.get('window_end')) \
                 or _day(boost['window_end']) < _day(boost['window_start']) \
-                or (boost.get('spend_cents') is not None and not _count(boost['spend_cents'])):
+                or (boost.get('spend_cents') is not None and not _count(boost['spend_cents'])) \
+                or (boost.get('currency') is not None and not re.match(r'^[A-Z]{3}$', str(boost['currency']))):
             errors.append('detail.paid_boost is {platform: ' + '|'.join(BOOST_PLATFORMS)
-                          + ', window_start, window_end: YYYY-MM-DD, spend_cents: whole number or null, piece}')
+                          + ', window_start, window_end: YYYY-MM-DD, spend_cents: whole number or null, '
+                          + 'currency: USD, GBP or another three-letter code, piece}')
         if d.get('metric') in SUBSCRIBER_METRICS:
             errors.append('a paid boost reading is never a North Star subscriber reading')
     if d.get('metric') in SUBSCRIBER_METRICS:

@@ -32,6 +32,7 @@ import argparse
 import datetime as dt
 import json
 from pathlib import Path
+import re
 import sys
 
 from ..buffer_channels import READ_CHANNEL_ID, read_channel
@@ -56,6 +57,7 @@ PLATFORM_CHANNELS = {'meta': ('facebook', 'instagram', 'threads'), 'tiktok': ('t
 READ_WHERE = {'meta': "Meta Ads Manager and the Page's boost history", 'tiktok': 'TikTok Promote',
               'youtube': 'YouTube Studio traffic sources (Shorts feed, search, external or ads) and Google Ads',
               'x': 'X Ads', 'linkedin': 'LinkedIn Campaign Manager'}
+PLATFORM_NAMES = {'meta': 'Meta', 'tiktok': 'TikTok', 'youtube': 'YouTube', 'x': 'X', 'linkedin': 'LinkedIn'}
 # Substack Notes has no ads platform: a Note far above its median was lifted by Substack, never bought.
 BOOSTABLE = {c for chans in PLATFORM_CHANNELS.values() for c in chans}
 # Which Substack growth-source labels a boost on each ads platform could feed (invariants/sources.json keys).
@@ -173,8 +175,8 @@ def first_line(words, limit=72):
 
 def boost_readings(records):
     """The paid_boost observations among the records that pass measurement's own validation, and the ones that
-    do not, with why."""
-    found, refused = [], []
+    do not, with why. A boost read twice keeps its id, and only its newest reading counts."""
+    found, refused = {}, []
     for record in records:
         if not isinstance(record, dict) or record.get('kind') != 'observation':
             continue
@@ -186,12 +188,73 @@ def boost_readings(records):
             refused.append({'id': record.get('id'), 'errors': errors})
             continue
         boost = detail['paid_boost']
-        found.append({'id': record.get('id'), 'platform': boost['platform'],
+        found.pop(record.get('id'), None)
+        found[record.get('id')] = {'id': record.get('id'), 'platform': boost['platform'],
                       'window_start': dt.date.fromisoformat(boost['window_start']),
                       'window_end': dt.date.fromisoformat(boost['window_end']),
-                      'spend_cents': boost.get('spend_cents'), 'piece': boost.get('piece'),
-                      'metric': detail.get('metric'), 'value': detail.get('value'), 'read_at': detail.get('read_at')})
-    return found, refused
+                      'spend_cents': boost.get('spend_cents'), 'currency': _currency(boost, detail),
+                      'piece': boost.get('piece'),
+                      'metric': detail.get('metric'), 'value': detail.get('value'), 'read_at': detail.get('read_at')}
+    return list(found.values()), refused
+
+
+def _currency(boost, detail):
+    """The currency the ads page showed: the reading's own field, else the first word of its note, where every reading
+    before 26 December 2026 names it ("GBP. ...", "USD (shown as $). ..."). None when neither says."""
+    if boost.get('currency'):
+        return boost['currency']
+    found = re.match(r'(USD|GBP|EUR)\b', detail.get('note') or '')
+    return found.group(1) if found else None
+
+
+def _money(boosts):
+    """'USD 86.45 and GBP 13.90': each currency on its own, because nothing here knows an exchange rate."""
+    totals = {}
+    for b in boosts:
+        if b['spend_cents'] is not None:
+            code = b['currency'] or 'in an unnamed currency'
+            totals[code] = totals.get(code, 0) + b['spend_cents']
+    order = sorted(totals, key=lambda c: (c != 'USD', c))
+    return ' and '.join('{} {}.{:02d}'.format(c, totals[c] // 100, totals[c] % 100) for c in order)
+
+
+def _long_day(day):
+    return '{} {}'.format(day.day, day.strftime('%B %Y'))
+
+
+def boost_spend(records, monday):
+    """What boosts cost in the New York week that starts on `monday`, for the paid_boosts_usd objective.
+
+    `value` is dollars only when the week is wholly known: every ads platform was read after the week ended, and every
+    boost that touched it sits inside it with its spend shown in dollars. Anything less is None with `reason`, which
+    still says what the recorded boosts cost. An unread week is never a zero, and pounds are never added to dollars."""
+    boosts, refused = boost_readings(records)
+    sunday = monday + dt.timedelta(days=6)
+    week = [b for b in boosts if b['window_start'] <= sunday and b['window_end'] >= monday]
+    read = {b['platform'] for b in week if dt.date.fromisoformat(b['read_at']) > sunday}
+    unread = [p for p in PLATFORM_CHANNELS if p not in read]
+    name = 'the week of ' + _long_day(monday)
+    why = []
+    if unread:
+        why.append('no ads account was read for ' + name if not week else
+                   name + ' was not read after it ended on ' + ', '.join(PLATFORM_NAMES[p] for p in unread))
+    if any(b['window_start'] < monday or b['window_end'] > sunday for b in week):
+        why.append('a boost ran into another week, and its spend is not shown by week')
+    if any(b['spend_cents'] is None for b in week):
+        why.append('a boost shows no spend')
+    if any(b['spend_cents'] and b['currency'] != 'USD' for b in week):
+        why.append('a boost was not charged in dollars')
+    if refused:
+        why.append(str(len(refused)) + ' boost reading(s) could not be used')
+    if not why:
+        return {'value': sum(b['spend_cents'] for b in week) / 100, 'reason': None}
+    known = ''
+    if boosts:
+        known = '. Recorded so far: {} boosts from {} to {}, {}, last read on {}'.format(
+            len(boosts), _long_day(min(b['window_start'] for b in boosts)), _long_day(max(b['window_end'] for b in boosts)),
+            _money(boosts) or 'no spend shown', _long_day(dt.date.fromisoformat(max(b['read_at'] for b in boosts))))
+    reason = '; '.join(why) + known
+    return {'value': None, 'reason': reason[0].upper() + reason[1:]}
 
 
 def covering(post, boosts):
