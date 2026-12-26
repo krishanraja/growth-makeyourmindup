@@ -1016,6 +1016,28 @@ def link_window(block, links, config, start, end, channel):
             'sign_ups': _directive_outcome(mine, config, 'sign_up', _event_flags(block)), 'reason': None}
 
 
+def profile_window(block, config, start, end, channel):
+    """Sessions and sign-ups through one channel's profile link from start to end: the rows whose utm_content is the
+    profile's (route.PROFILE_SRC) and whose source is that channel. {sessions, sign_ups, reason}; unknown is None."""
+    sources = {channel, route.FROM.get(channel)}
+    out = {'sessions': None, 'sign_ups': None, 'reason': None}
+    if not matches_property(block, config):
+        out['reason'] = "today's directive carried no web_analytics for " + config['measurement_id']
+        return out
+    try:
+        rows = directive_rows(block, window=(start, end))
+    except ValueError as exc:
+        out['reason'] = 'the GA4 rows could not be read: ' + str(exc)
+        return out
+    if rows is None:
+        out['reason'] = 'Control Center sent no per-post rows'
+        return out
+    mine = [r for r in rows if r['content'] == route.PROFILE_SRC and r['source'] in sources]
+    found = _directive_outcome(mine, config, 'sign_up', _event_flags(block))
+    out.update(sessions=_directive_sessions(mine), sign_ups=found['value'], reason=found['reason'])
+    return out
+
+
 def days_covered(block, start, end, now=None):
     """(True, None) when Control Center's rows cover every day from start to end, else (False, why).
 

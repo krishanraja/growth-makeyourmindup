@@ -161,6 +161,14 @@ class CounterTests(unittest.TestCase):
                        {'from_day': '2026-12-12', 'to_day': '2026-12-18'}):
             self.assertIsNone(measure.counter_from(broken)[0])
 
+    def test_sign_ups_on_the_site_itself_are_said_apart_and_credited_to_no_post(self):
+        from engine import route
+        rows = ROWS + [{'day': '2026-12-16', 'event': 'signup', 'from': 'mym', 'src': 'site-sheet', 'n': 2}]
+        line = measure.counter_line(measure.counter_block(counter(rows))[0], None)
+        self.assertIn('signup on the site itself, credited to no post, 5', line)
+        self.assertNotIn('mym', line.split('by from: ')[1].split(';')[0])
+        self.assertNotIn(measure.SITE_DOOR, route.CHANNEL_BY_FROM)
+
     def test_the_counter_line_is_counts_only(self):
         block, _ = measure.counter_block(counter(ROWS))
         line = measure.counter_line(block, None)

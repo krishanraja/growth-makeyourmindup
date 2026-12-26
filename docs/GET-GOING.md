@@ -108,7 +108,7 @@ North Star or sends anything.
 
 - [x] **Y9b. Seven checks on Meta advertising** in the paid audit, each unknown until read. Measuring: built last. *Built 2026-12-26:* `MYMU-M01` to `MYMU-M07`. *Left:* somebody signed in to Meta answers them (`jobs/measurement.md`). *In the live report:* on Mondays, how many were read in the last fortnight and which are wrong. The plan put this in `measure.yml`; it is in the Monday report because nobody reads that log.
 
-- [ ] **Y8. Posts that can be judged** (Step 0.4): the counted link, and on Instagram a keyword reply or one weekly verdict on the profile. Measuring: built last.
+- [x] **Y8. Posts that can be judged** (Step 0.4): the counted link, and on Instagram a keyword reply or one weekly verdict on the profile. Measuring: built last. *Built 2026-12-26:* one weekly verdict for Instagram as a whole, by sign-ups through its profile link. Its posts carry no link of their own, so each one alone stays "insufficient". *Left:* the counted link is Y5, and the keyword reply is Step 0.4: both wait for Krish. *In the live report:* each measure run, last week's verdict for Instagram, or why there is none.
 
 - [ ] **Y12. Money.** Renewals each week, and readers who become a Mindmake lead. No target band before two readings. Measuring: built last.
 
