@@ -22,7 +22,7 @@ import sys
 
 from ..core import ny_time
 from . import measure
-from .subscribers import HISTORY
+from .subscribers import HISTORY, renewals_line
 
 ROOT = Path(__file__).resolve().parents[2]
 WEEKS_NEEDED = 3
@@ -172,6 +172,22 @@ def leaving(root=ROOT, now=None):
     return out
 
 
+LEADS = ('Readers who became a Mindmake lead: unknown, because Control Center does not serve leads by where they came '
+         'from yet')
+
+
+def money(root=ROOT):
+    """The money lines: renewals from the weekly read on this machine, and readers who became a Mindmake lead."""
+    try:
+        text = (Path(root) / HISTORY).read_text(encoding='utf-8')
+        renewals = renewals_line([json.loads(line) for line in text.splitlines() if line.strip()])
+    except OSError:
+        renewals = "Renewals: unknown, because the weekly Substack read is kept on Krish's PC, not here"
+    except (ValueError, KeyError):
+        renewals = 'Renewals: unknown, because the weekly Substack record did not read'
+    return [renewals, LEADS]
+
+
 def lines(root=ROOT, now=None):
     """The Monday lines for Control Center's report."""
     seen, gone = forecast(root, now), leaving(root, now)
@@ -189,7 +205,7 @@ def lines(root=ROOT, now=None):
     second = ('Who left last week: unknown, because ' + gone['reason'] if gone['reason'] else
               'Who left last week: ' + shown(gone['unsubscribed']) + ' unsubscribed from the weekly email and '
               + shown(gone['cancelled']) + ' stopped paying')
-    return [first, second]
+    return [first, second] + money(root)
 
 
 def main(argv=None, out=print, root=ROOT):

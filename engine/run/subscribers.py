@@ -387,6 +387,33 @@ def renewals(capture):
             'cohorts': cohorts, 'reason': None}
 
 
+RENEWAL_READINGS = 2
+
+
+def renewal_weeks(rows):
+    """[(week_of, renewed, cancelled)] for each week whose renewals were counted, oldest first, one per week: its
+    newest reading. rows are the private weekly records (summary). A week with a gap is left out, never zero."""
+    found = {}
+    for row in rows:
+        part = row.get('renewals') if isinstance(row, dict) and isinstance(row.get('renewals'), dict) else {}
+        if isinstance(part.get('renewed'), int) and isinstance(part.get('cancelled'), int):
+            found[row['week_of']] = (row['week_of'], part['renewed'], part['cancelled'])
+    return [found[week] for week in sorted(found)]
+
+
+def renewals_line(rows):
+    """The money line: the newest renewals reading, and whether there are enough to propose a band. No band is
+    proposed here: a band binds only on Krish's yes (config/revenue-desk.json, bands)."""
+    weeks = renewal_weeks(rows)
+    if not weeks:
+        return 'Renewals: unknown, because no week has been read with both renewals and cancellations'
+    week, renewed, cancelled = weeks[-1]
+    return ('Renewals, week of ' + week + ': ' + str(renewed) + ' renewed, ' + str(cancelled) + ' cancelled. '
+            + (str(len(weeks)) + ' weeks read, enough to propose a normal range to Krish'
+               if len(weeks) >= RENEWAL_READINGS else
+               '1 week read; a normal range needs ' + str(RENEWAL_READINGS)))
+
+
 def _target(metric, week):
     ladder = metric['ladder']
     if isinstance(ladder, list) and ladder and week > ladder[-1][0]:
