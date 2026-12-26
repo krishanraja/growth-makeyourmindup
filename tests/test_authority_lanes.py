@@ -153,8 +153,10 @@ class LanesTests(unittest.TestCase):
         config = json.loads((ROOT / 'automations.json').read_text(encoding='utf-8'))['automations']
         mapped = {e['name']: e for e in self.lanes['automations']}
         for entry in config:
-            # Only the weekly Substack read stands: it needs his signed-in browser, so no L0 job takes it over.
-            wanted = 'standing' if entry['job'] == 'jobs/subscribers.md' else 'kept-until-W46'
+            # The weekly Substack read and the market watch (Krish, 2026-12-26) stand: each needs a signed-in
+            # browser, so no L0 job takes them over.
+            wanted = ('standing' if entry['job'] in ('jobs/subscribers.md', 'jobs/market-watch.md')
+                      else 'kept-until-W46')
             self.assertEqual(mapped[entry['name']]['status'], wanted, entry['name'])
             self.assertIn(entry['job'], mapped[entry['name']]['jobs'])
         self.assertEqual(tuple(self.lanes['lanes']), ('L0_code', 'L2_eyes', 'L3_hands'))

@@ -622,16 +622,21 @@ class RuntimeTests(unittest.TestCase):
                 clock.side_effect = lambda value=None: instant(value or NOW)
                 self.assertEqual(growth.main(['post', envelope]), 0)
 
-    def test_ten_automations_one_per_job_file(self):
+    def test_eleven_automations_one_per_job_file(self):
         config = read_json(ROOT / 'automations.json')
         self.assertEqual(config['timezone'], 'America/New_York')
-        self.assertEqual(len(config['automations']), 10)
+        self.assertEqual(len(config['automations']), 11)
         # Conversion runs the weekly audit. Daily browser work has its own
-        # Codex heartbeat, not an extra entry in this ten-job configuration.
+        # Codex heartbeat, not an extra entry in this configuration.
         # The tenth, the weekly Substack read, is Mondays after the week ends (Krish, 2026-11-12).
         subscribers = next(r for r in config['automations'] if r['job'] == 'jobs/subscribers.md')
         self.assertEqual(subscribers['schedule'], 'RRULE:FREQ=WEEKLY;BYDAY=MO;BYHOUR=6;BYMINUTE=15')
         self.assertNotIn('timezone', subscribers)
+        # The eleventh, the market watch, is Fridays on the worker, never on Krish's PC (Krish, 2026-12-26).
+        watch = next(r for r in config['automations'] if r['job'] == 'jobs/market-watch.md')
+        self.assertEqual(watch['schedule'], 'RRULE:FREQ=WEEKLY;BYDAY=FR;BYHOUR=9;BYMINUTE=0')
+        self.assertEqual([r['job'] for r in config['automations'] if r.get('runs_on') == 'worker'],
+                         ['jobs/market-watch.md'])
         # The weekly edition's Substack step (jobs/edition.md, Krish, 2026-11-25) runs on the worker and is off
         # until Krish turns it on: lanes.json names it, and no automations.json entry runs it yet.
         self.assertEqual({r['job'] for r in config['automations']},

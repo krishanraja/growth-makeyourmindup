@@ -45,7 +45,8 @@ week. Verify the target week directly even when the maker exits successfully.
 2. Collect the week's sourced filler inputs from Content Engine in
    `.scratch/mix/ideas-<Monday>.json` using the [mix format](../docs/MIX.md).
    Include memes, positive news with a primary source from the last seven
-   days and level-up advice. Never invent a source, a claim or a date.
+   days and level-up advice. Read the latest [market watch](market-watch.md)
+   note on the worker, if there is one, for ideas. Never invent a source, a claim or a date.
 3. Take the mocks, captions and YouTube titles from content-engine: it makes every asset and every word
    (Ruling, Krish, 2026-11-26). Write `.scratch/mix/mocks-<Monday>.json` with each concept's claim and the sha256 of
    its files. A concept with no finished mock stays not ready; never make one here.

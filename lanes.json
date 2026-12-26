@@ -604,6 +604,15 @@
       ],
       "status": "off-until-krish",
       "successor": null
+    },
+    {
+      "name": "Growth: market watch",
+      "source": "automations.json",
+      "jobs": [
+        "jobs/market-watch.md"
+      ],
+      "status": "standing",
+      "successor": null
     }
   ],
   "claude_sessions": [

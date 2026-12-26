@@ -259,8 +259,10 @@ python growth.py cc runner
 
 ## Existing runtime
 
-There are ten scheduled job definitions in `automations.json`, run on
-Krish's PC (`lanes.json`). Nine were kept until W46, which ended on 15
+There are eleven scheduled job definitions in `automations.json`. Ten run on
+Krish's PC (`lanes.json`); the eleventh, the weekly
+[market watch](jobs/market-watch.md), runs on the worker (Ruling, Krish,
+2026-12-26). Of the ten, nine were kept until W46, which ended on 15
 November 2026; whether any of them still runs on that PC was not verified on 21
 December. The tenth, the weekly
 Substack read ([jobs/subscribers.md](jobs/subscribers.md)), was added on 12
@@ -286,6 +288,7 @@ changes follow New York, rather than storing a one-time local conversion.
 | Answer piece | Sat 09:00 | `Run jobs/answer.md as AGENTS.md says.` |
 | Weekly channel audit / front door | Sat 12:00 Europe/London | `Run jobs/conversion.md as AGENTS.md says, starting with jobs/channel-audit.md.` |
 | Report | Sun 07:00 | `Run jobs/report.md as AGENTS.md says.` |
+| Market watch (on the worker) | Fri 09:00 | `Run jobs/market-watch.md as AGENTS.md says.` |
 
 `python growth.py doctor` separately checks public-feed and authenticated
 Control Center read access. It does not prove signed-in social insights are

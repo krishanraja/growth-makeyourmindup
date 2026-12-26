@@ -1,5 +1,9 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-26: Ruling (Krish, 2026-12-26): "Set up market watch", answering "Shall I set up the weekly market watch, run
+  by Codex every Friday at 9am New York time?". Once a week, for up to an hour, Codex on the worker reads public pages of
+  up to ten other publications and leaves up to five ideas for the week's plan (`jobs/market-watch.md`). It never posts,
+  replies, follows, subscribes or pays. It stops after two runs if no idea from it reached the plan.
 - 2026-12-25: Ruling (Krish, 2026-12-25): "It's not about targets. It's about the idea that I can accomplish anything. I can build empires and dynasties. Nothing is out of my reach and the system needs to make me feel that through every sinew"
   The same day he said: "Yes, start building it into the fleet. Get as far as you possibly can executing your
   recommendations autonomously from here". So what this engine writes about the number says how far there is to go

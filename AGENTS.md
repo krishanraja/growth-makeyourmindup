@@ -849,7 +849,7 @@ into next week's mix (Ruling, Krish, 2026-11-12: the engine reads
 subscribers every week and judges posts by subscribers, not engagement). The maker (`docs/MAKER.md`) turns each next day's posts from
 the ideas Krish approved into Buffer drafts, from content-engine's finished assets and captions word for word (Ruling,
 Krish, 2026-11-26), and hands them off; it never schedules and never writes a caption. With no approved mix for a week
-it makes nothing and asks him once that week (Ruling, Krish, 2026-11-12). The ten automations below run on Krish's PC; nine were kept until W46, which ended on 15 November 2026 (`docs/LANES.md`), and the weekly Substack read stands, because only his signed-in browser can read Substack (Ruling, Krish, 2026-11-12).
+it makes nothing and asks him once that week (Ruling, Krish, 2026-11-12). Ten of the automations below run on Krish's PC and the market watch runs on the worker (Ruling, Krish, 2026-12-26); nine were kept until W46, which ended on 15 November 2026 (`docs/LANES.md`), and the weekly Substack read stands, because only his signed-in browser can read Substack (Ruling, Krish, 2026-11-12).
 
 ## The schedule (New York time)
 
@@ -898,8 +898,10 @@ this, in order, and nothing else:
    conversion into another local zone can drift around clock changes. If
    the scheduler cannot store the named zone, explain the limitation and
    arrange the required future adjustments; do not claim permanent parity.
-4. **Create the ten scheduled tasks** from `automations.json`, using
+4. **Create this machine's scheduled tasks** from `automations.json`, using
    Codex's own scheduled tasks (a Codex chat can create and update them).
+   An entry with `runs_on` `worker` is created only on the worker; the other
+   ten only on Krish's PC.
    For each entry:
    - name: the entry's `name`;
    - prompt: the entry's `prompt`, exactly;
@@ -914,9 +916,9 @@ this, in order, and nothing else:
    second one. Never create a task that is not in `automations.json`, and
    never one whose prompt asks to post, send or publish.
 5. **Read back.** List the scheduled tasks and show Krish a table: name, next
-   run (his local time), and the prompt. Every row in `automations.json` must
-   be there exactly once. Say so plainly, or name what is missing.
-6. **Prove one end to end.** Run the numbers job once now (`jobs/numbers.md`,
+   run (his local time), and the prompt. Every row in `automations.json` for this
+   machine must be there exactly once. Say so plainly, or name what is missing.
+6. **Prove one end to end** (Krish's PC only). Run the numbers job once now (`jobs/numbers.md`,
    as AGENTS.md says). Confirm it printed "stored in Control Center", then
    "readback digest matches" and "attempt succeeded" from its last step. Give
    Krish the link https://controlcenter.krishraja.com/#/growth?section=packs.
