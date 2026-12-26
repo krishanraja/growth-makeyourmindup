@@ -3,6 +3,7 @@
 The package here is a synthetic fixture: content-engine has not sent a real one. Control Center is the local stand-in.
 Every word, id and digest is made up, and nothing leaves this process.
 """
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -24,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WEEK = '2026-11-09'
 SATURDAY, SUNDAY = '2026-11-07T15:00:00Z', '2026-11-08T14:23:00Z'
 MISSING = 'makeyourmindup:mixplan-missing:2026-W46'
+LINK = 'https://files.example/week.json'
 SECRET = 'Synthetic caption that must never be logged.'
 
 
@@ -55,9 +57,9 @@ class WeekPlanTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
 
-    def run_it(self, given=None, now=SATURDAY, deliver=True):
+    def run_it(self, given=None, now=SATURDAY, deliver=True, fetch_bytes=None):
         summary, code = weekplan.weekplan(given, self.cc.client(), now, deliver, ROOT, inventory_of(0),
-                                          out_path=self.tmp / 'payload.json')
+                                          out_path=self.tmp / 'payload.json', fetch_bytes=fetch_bytes)
         self.assertNotIn(SECRET, json.dumps(summary), 'counts and codes only')
         self.assertNotIn('SyntheticDriveFile', json.dumps(summary))
         return summary, code
@@ -106,6 +108,56 @@ class WeekPlanTests(unittest.TestCase):
                             (package(mocks={'meme-meme-0': {'files': SECRET}}), 'package_mocks')):
             summary, exit_code = self.run_it(given)
             self.assertEqual((exit_code, summary['error']), (1, code), summary)
+        self.assertEqual(self.cc.reports, {})
+
+    def linked(self, value, digest=None, **change):
+        """The wake that names value by link, and the read that answers it."""
+        data = json.dumps(value).encode('utf-8')
+        wake = {'schema': weekplan.SCHEMA, 'week_of': WEEK,
+                'package': {'url': LINK, 'sha256': digest or hashlib.sha256(data).hexdigest()}}
+
+        def read(url, cap):
+            self.assertEqual((url, cap), (LINK, weekplan.MAX_PACKAGE_BYTES))
+            return data
+        return dict(wake, **change), read
+
+    def test_a_full_week_comes_by_link_and_makes_the_same_plan(self):
+        whole = package()
+        for by_channel in whole['mock_captions'].values():
+            for entry in by_channel.values():
+                entry['words'] = (SECRET + ' ') * 100
+        self.run_it(whole)
+        first = json.loads((self.tmp / 'payload.json').read_text(encoding='utf-8'))
+        self.cc.reports = {}
+        wake, read = self.linked(whole)
+        self.assertGreater(len(json.dumps(whole)), 65535, 'too big for one wake')
+        self.assertLess(len(json.dumps(wake)), 400)
+        summary, code = self.run_it(wake, fetch_bytes=read)
+        self.assertEqual((code, summary['plan']), (0, 'handed_off'), summary)
+        self.assertEqual(json.loads((self.tmp / 'payload.json').read_text(encoding='utf-8')), first)
+
+    def test_a_link_is_refused_with_a_code_and_never_guessed_at(self):
+        def broken(code):
+            def read(url, cap):
+                raise weekplan.BufferError(code)
+            return read
+        good, read = self.linked(package())
+        ref = good['package']
+        for wake, reader, code in (
+                (self.linked(package(), digest='0' * 64)[0], read, 'package_sha256_mismatch'),
+                (dict(good, package=dict(ref, url='http://files.example/week.json')), read, 'package_url'),
+                (dict(good, package=dict(ref, sha256='abc')), read, 'package_sha256'),
+                (dict(good, ideas=[]), read, 'package_fields'),
+                (dict(good, schema='growth-week-package/2'), read, 'package_schema'),
+                (good, broken('asset_too_large'), 'package_too_large'),
+                (good, broken('asset_download_failed'), 'package_unreadable'),
+                (*self.linked(package(week_of='2026-11-16')), 'package_week_of'),
+                (*self.linked([SECRET]), 'package_week_of'),
+                # A file that is itself a link is not followed.
+                (*self.linked(good), 'package_fields')):
+            summary, exit_code = self.run_it(wake, fetch_bytes=reader)
+            self.assertEqual((exit_code, summary['error']), (1, code), summary)
+            self.assertNotIn('files.example', json.dumps(summary))
         self.assertEqual(self.cc.reports, {})
 
     def test_a_week_that_is_over_is_refused_by_the_handoff(self):

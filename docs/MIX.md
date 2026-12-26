@@ -61,7 +61,19 @@ the handoff already takes, under the same name:
 | `mocks` | the `--mocks` map above |
 | `mock_files`, `mock_covers`, `mock_captions` (optional) | the [handoff's own fields](../engine/run/handoff.py): each file's Drive id, each cut's cover frame, each caption by channel |
 
-GitHub carries at most 65,535 characters in one wake. No real package has been
+GitHub carries at most 65,535 characters in one wake, and a full week with its
+captions is larger. So a wake may carry a link to the package instead:
+
+```json
+{"schema": "growth-week-package/1", "week_of": "YYYY-MM-DD", "package": {"url": "https://...", "sha256": "..."}}
+```
+
+The link opens the package above as a JSON file, with no sign-in. The job checks
+its sha256 and its week, and refuses a file over 2 MB. Small weeks can still
+come whole. This job never prints the link, but anyone who has it can open the
+file.
+
+No real package has been
 sent yet. The one in [`tests/test_run_weekplan.py`](../tests/test_run_weekplan.py) is synthetic.
 Try one with `python growth.py run weekplan --package FILE`, which reports nothing.
 
