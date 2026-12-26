@@ -62,5 +62,5 @@ never pasted anywhere else.
 | Secret | Read by | Note |
 |---|---|---|
 | `CONTROL_CENTER_ENGINE_TOKEN` | control-center, keys, measure, release, handoff, maker | Issued by Control Center for this engine alone ([KEY.md](KEY.md)) |
-| `GROWTH_WRITEBACK_TOKEN` | release (the board tick and the mix press), maker, ledger | Set by 1 November 2026, when the first ledger run read the board with it. It must match the value in content-engine's Vercel |
+| `GROWTH_WRITEBACK_TOKEN` | release (the board tick and the mix press), maker, ledger, mix-plan (reading the weekly package) | Set by 1 November 2026, when the first ledger run read the board with it. It must match the value in content-engine's Vercel |
 | `ANTHROPIC_API_KEY` | maker | Without it the maker holds as `anthropic_key_missing` ([MAKER.md](MAKER.md)) |

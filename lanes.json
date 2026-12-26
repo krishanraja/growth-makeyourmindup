@@ -276,12 +276,13 @@
       "id": "mix-plan",
       "lane": "L0_code",
       "workflow": "mix-plan.yml",
-      "trigger": "repository_dispatch growth-week-package from content-engine with its weekly package; Sundays 14:23 UTC (09:23 New York), after the learn job, to check that next week has a plan; and by hand (a dry run unless deliver is ticked)",
+      "trigger": "Sundays 14:23 UTC (09:23 New York), after the learn job, to read next week's package from content-engine's board, or say there is none; Mondays 19:23 UTC (14:23 New York), after Krish's press, to read the same week once more; repository_dispatch growth-week-package with a package; and by hand (a dry run unless deliver is ticked)",
       "may_write": [
         "the week's plan proposal to Control Center through the handoff's own code, for Krish's yes, with its readback",
         "one held report a week naming content-engine when next week has no plan or no finished asset"
       ],
       "never": [
+        "write to content-engine's board: this job only reads it",
         "schedule, post, send, publish or spend",
         "write a caption, make an asset, choose a source or fill a gap in the package",
         "approve a plan, or change what Krish approved",
@@ -292,7 +293,8 @@
         "propose-week"
       ],
       "secrets": [
-        "CONTROL_CENTER_ENGINE_TOKEN"
+        "CONTROL_CENTER_ENGINE_TOKEN",
+        "GROWTH_WRITEBACK_TOKEN"
       ]
     },
     {

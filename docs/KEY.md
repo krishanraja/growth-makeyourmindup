@@ -59,8 +59,8 @@ other copy is the file on Krish's PC for Codex workspace runs:
   `keys.yml` (06:50 UTC), `measure.yml` (07:11, 13:11 and 19:11 UTC),
   `release.yml` (every 30 minutes), `handoff.yml` (when a session or PC
   automation that saved drafts wakes it), `maker.yml` (04:30 UTC),
-  `learn.yml` (Sundays 10:30 UTC), `mix-plan.yml` (Sundays 14:23 UTC and when
-  content-engine wakes it) and `discoverability.yml` (Mondays 07:41
+  `learn.yml` (Sundays 10:30 UTC), `mix-plan.yml` (Sundays 14:23 UTC, Mondays
+  19:23 UTC and when a package is sent to it; it also reads `GROWTH_WRITEBACK_TOKEN`) and `discoverability.yml` (Mondays 07:41
   UTC). All but `control-center.yml`, `mix-plan.yml` and `discoverability.yml` also read the
   Buffer key ([set up once](SETUP-ONCE.md), step 1). The other L0
   workflows read no engine key: `ledger.yml` reads `BUFFER_API_KEY` and

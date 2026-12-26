@@ -22,14 +22,30 @@ except ImportError:  # run as tests.test_run_weekplan
 
 from engine import mix
 from engine.run import maker, weekplan
+from engine.run.board_tick import Board, BoardError
 from engine.run.invariants import check_lanes, load_authority
 
 ROOT = Path(__file__).resolve().parents[1]
 WEEK = '2026-11-09'
 SATURDAY, SUNDAY = '2026-11-07T15:00:00Z', '2026-11-08T14:23:00Z'
+MONDAY = '2026-11-09T19:23:00Z'
 MISSING = 'makeyourmindup:mixplan-missing:2026-W46'
 LINK = 'https://files.example/week.json'
 SECRET = 'Synthetic caption that must never be logged.'
+
+
+class FakeBoard:
+    """content-engine's board: each read takes the next answer, a package or an error, and the last one repeats."""
+
+    def __init__(self, *answers):
+        self.answers, self.asked = list(answers), []
+
+    def week_package(self, monday):
+        self.asked.append(monday)
+        answer = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
 
 
 def package(finished=6, **extra):
@@ -60,9 +76,9 @@ class WeekPlanTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
 
-    def run_it(self, given=None, now=SATURDAY, deliver=True, fetch_bytes=None):
+    def run_it(self, given=None, now=SATURDAY, deliver=True, fetch_bytes=None, **more):
         summary, code = weekplan.weekplan(given, self.cc.client(), now, deliver, ROOT, inventory_of(0),
-                                          out_path=self.tmp / 'payload.json', fetch_bytes=fetch_bytes)
+                                          out_path=self.tmp / 'payload.json', fetch_bytes=fetch_bytes, **more)
         self.assertNotIn(SECRET, json.dumps(summary), 'counts and codes only')
         self.assertNotIn('SyntheticDriveFile', json.dumps(summary))
         return summary, code
@@ -102,6 +118,74 @@ class WeekPlanTests(unittest.TestCase):
     def test_the_maker_does_not_say_the_same_thing_twice(self):
         self.run_it(now=SUNDAY)
         self.assertIsNotNone(maker.cc_records.read_report(self.cc.client(), maker.no_plan_run_id('2026-W46')))
+
+    def test_sunday_reads_the_board_and_monday_reads_the_same_week_again(self):
+        board = FakeBoard(package(finished=1), package())
+        summary, code = self.run_it(now=SUNDAY, board=board)
+        self.assertEqual((code, summary['plan'], summary['board'], summary['concepts']['ready']),
+                         (0, 'handed_off', 'read', 1), summary)
+        first = json.loads((self.tmp / 'payload.json').read_text(encoding='utf-8'))
+        summary, code = self.run_it(now=MONDAY, board=board, again=True)
+        self.assertEqual((code, summary['plan'], summary['concepts']['ready']), (0, 'handed_off', 6), summary)
+        self.assertEqual(board.asked, [WEEK, WEEK], 'Monday reads the week that has begun, not the next one')
+        second = json.loads((self.tmp / 'payload.json').read_text(encoding='utf-8'))
+        self.assertEqual([(s['slot_id'], s['concept_id']) for s in first['slots']],
+                         [(s['slot_id'], s['concept_id']) for s in second['slots']], 'no post moves between the reads')
+        self.assertIn('makeyourmindup:mixplan:2026-W46:2', self.cc.reports)
+        before = len(self.cc.reports)
+        summary, code = self.run_it(now=MONDAY, board=board, again=True)
+        self.assertEqual((code, len(self.cc.reports)), (0, before), 'the same package changes nothing')
+
+    def test_no_package_on_the_board_is_the_sunday_hold_and_never_a_second_one_on_monday(self):
+        for name in weekplan.NO_PACKAGE_CODES:
+            self.cc.reports = {}
+            board = FakeBoard(BoardError(name, 404))
+            summary, code = self.run_it(now=SUNDAY, board=board)
+            self.assertEqual((code, summary['error'], summary['notice'], len(board.asked)), (1, name, 'told', 1), summary)
+            self.assertIn(weekplan.WHY[name], self.cc.reports[MISSING]['holds'][0]['detail'])
+            summary, code = self.run_it(now=MONDAY, board=board, again=True)
+            self.assertEqual((code, summary['plan'], len(self.cc.reports)), (0, 'missing', 1), summary)
+
+    def test_a_plan_already_made_stands_when_the_board_has_none_or_nothing_finished(self):
+        self.run_it(package())
+        before = len(self.cc.reports)
+        for answer in (BoardError('week_package_not_found', 404), package(finished=0, mock_files={}, mock_captions={})):
+            summary, code = self.run_it(now=SUNDAY, board=FakeBoard(answer))
+            self.assertEqual((code, summary['plan'], len(self.cc.reports)), (0, 'already_reported', before), summary)
+
+    def test_a_board_that_could_not_be_read_is_never_told_as_no_package(self):
+        waits = []
+        board = FakeBoard(BoardError('ideas_unavailable', 503), BoardError('board_timeout'), package())
+        summary, code = self.run_it(now=SUNDAY, board=board, sleep=waits.append)
+        self.assertEqual((code, summary['plan'], tuple(waits)), (0, 'handed_off', weekplan.READ_WAITS), summary)
+        self.cc.reports = {}
+        for error, reads in ((BoardError('board_store_unavailable', 503), 3), (BoardError('unauthorized', 401), 1),
+                             (BoardError('board_not_found', 404), 1), (BoardError('week_package_too_large', 500), 1)):
+            board = FakeBoard(error)
+            summary, code = self.run_it(now=SUNDAY, board=board, sleep=waits.append)
+            self.assertEqual((code, summary['error'], len(board.asked)), (1, error.code, reads), summary)
+        summary, code = self.run_it(now=SUNDAY, board=FakeBoard(package(week_of='2026-11-16')))
+        self.assertEqual((code, summary['error']), (1, 'package_week_of'), 'another week is never built as this one')
+        self.assertEqual(self.cc.reports, {}, 'a failed read says nothing to Krish about a missing package')
+
+    def test_the_board_read_is_one_get_of_the_week(self):
+        asked, board = [], Board('synthetic-token')
+        board._request = lambda *call: asked.append(call) or {}
+        board.week_package(WEEK)
+        self.assertEqual(asked, [('GET', '/api/board/' + WEEK + '/week-package')])
+
+    def test_the_command_reads_the_board_only_when_no_package_is_given(self):
+        said, board = [], FakeBoard(BoardError('week_package_off', 404))
+        weekplan.main(['weekplan', '--again', '--now', MONDAY], make_board=lambda: board, out=said.append)
+        self.assertEqual((board.asked, json.loads(said[-1])['board']), ([WEEK], 'week_package_off'))
+        path = self.tmp / 'given.json'
+        path.write_text(json.dumps(package(schema='x')), encoding='utf-8')
+        weekplan.main(['weekplan', '--package', str(path)], make_board=lambda: board, out=said.append)
+        self.assertEqual(len(board.asked), 1)
+
+    def test_the_monday_read_keeps_its_week_when_github_starts_it_late(self):
+        for now in ('2026-12-28T19:23:00Z', '2026-12-29T03:00:00Z', '2026-12-29T09:00:00Z'):
+            self.assertEqual(weekplan.this_monday(weekplan.instant(now)).isoformat(), '2026-12-28')
 
     def test_a_malformed_package_is_refused_with_a_code_and_nothing_is_reported(self):
         for given, code in ((package(schema='growth-week-package/2'), 'package_schema'),
@@ -218,15 +302,15 @@ class WeekPlanTests(unittest.TestCase):
 
     def test_the_workflow_holds_one_key_reads_only_and_logs_nothing_private(self):
         text = (ROOT / '.github' / 'workflows' / 'mix-plan.yml').read_text(encoding='utf-8')
-        for needle in ("cron: '23 14 * * 0'", 'types: [growth-week-package]', 'contents: read', 'group: mix-plan',
+        for needle in ("cron: '23 14 * * 0'", "cron: '23 19 * * 1'", "github.event.schedule == '23 19 * * 1'", 'types: [growth-week-package]', 'contents: read', 'group: mix-plan',
                        'persist-credentials: false', 'python growth.py run weekplan "$@"'):
             self.assertIn(needle, text)
-        self.assertEqual(set(re.findall(r'secrets\.(\w+)', text)), {'CONTROL_CENTER_ENGINE_TOKEN'})
+        self.assertEqual(set(re.findall(r'secrets\.(\w+)', text)), {'CONTROL_CENTER_ENGINE_TOKEN', 'GROWTH_WRITEBACK_TOKEN'})
         for banned in ('upload-artifact', 'set -x', 'contents: write', 'client_payload }}', 'anthropic', 'claude'):
             self.assertNotIn(banned, text.lower())
         lanes = json.loads((ROOT / 'lanes.json').read_text(encoding='utf-8'))
         job = next(j for j in lanes['jobs'] if j['id'] == 'mix-plan')
-        self.assertEqual((job['lane'], job['secrets']), ('L0_code', ['CONTROL_CENTER_ENGINE_TOKEN']))
+        self.assertEqual((job['lane'], job['secrets']), ('L0_code', ['CONTROL_CENTER_ENGINE_TOKEN', 'GROWTH_WRITEBACK_TOKEN']))
         self.assertEqual(check_lanes(lanes, load_authority(), ROOT), [])
 
 
