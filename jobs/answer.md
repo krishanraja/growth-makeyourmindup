@@ -3,6 +3,18 @@
 Kind `daily` (it is a distribution draft from a published piece, so it uses
 the existing kind, wall and close event; Saturday has no day pack, so its
 run id never collides). Platform `substack`, placement `answer-piece`.
+
+**Who writes it, and when.** content-engine writes the page. Krish ruled on 26
+November 2026 that content-engine makes every asset and this engine "makes
+nothing" (`AGENTS.md`, "Content-engine makes every asset"), and an answer piece is
+an asset. This engine picks the question, names the published piece that answers
+it, checks the page that comes back and puts it to Krish. The daily runner gives
+the week's question every Saturday, in its report to Control Center, by its place
+in `config/ai-answer-questions.json`
+(`engine/ai_answers.py`, `piece_line`): the first approved question with no page
+yet, and one another site is cited first on before any other. The 20 questions
+have had Krish's yes since 15 December 2026.
+
 Read `AGENTS.md`, `PLAYBOOK.md`, `BROWSER.md`, `docs/ENGINE.md` and
 `docs/CHANNEL_PLAYBOOK.md`, "Search and AI answers". This job shares the
 day's 20-minute queue with the front door.
@@ -76,7 +88,8 @@ served the file says so, and step 1 reads the misses and moves as before.
 3. **Skip duplicates.** Read the local envelopes from earlier weeks. If the
    same question already has an answer piece, propose an update to it only
    when the source changed; never a second page for the same question.
-4. **Draft answer-first** (the shape `check` enforces):
+4. **Brief content-engine** with the question, the piece's link and excerpt, and
+   this shape, which `check` enforces on what comes back:
    - Line 1: the reader's question, as they would type it, ending in `?`.
    - Then a blank line and the answer in at most 60 words, plain enough to
      be quoted alone, in Krish's voice and only from the excerpt.
@@ -87,15 +100,16 @@ served the file says so, and step 1 reads the misses and moves as before.
    - What I don't know yet, when the piece says so.
    - The full piece: one link from
      `python growth.py link <piece URL> substack daily --asset <asset_id> --placement answer-piece --variant a`.
-   Write it under Krish's approved voice rules (`.scratch/cc/voice-rules.txt`, "His approved voice rules" in `AGENTS.md`): how it is written only, never what it is about, and never in a score or review.
+   content-engine writes it under Krish's approved voice rules (`.scratch/cc/voice-rules.txt`, "His approved voice rules" in `AGENTS.md`): how it is written only, never what it is about, and never in a score or review.
    Apply `knowledge/COPY-DOCTRINE.md` and the house rules. No percentages,
    no em dashes, no invented numbers or first-hand testing the piece does
    not show. The draft is new useful text that answers one question; it is
    never a copy or a rewrite of the article, and never a page written for
    machines. The same words are what every reader and every crawler sees.
 5. **Review before the queue.** Read the draft against the source excerpt,
-   claim by claim. Make at least one alternative opening answer and keep the
-   one a reader could quote without the rest of the page. Note in the
+   claim by claim. Ask content-engine for at least one alternative opening
+   answer and keep the one a reader could quote without the rest of the page.
+   Send a fault back with its reason; never rewrite it here. Note in the
    envelope's `why_now` which question it answers and where it was asked.
    Give it priority 2 (a live conversion blocker from the front door
    outranks it), about 8 minutes, and a `success_check` such as "the opening
@@ -116,21 +130,28 @@ served the file says so, and step 1 reads the misses and moves as before.
    It must print "readback digest matches" and "attempt succeeded". If it
    prints a failure code instead, name that code in the final message.
 
+**Naming the page before it is live.** Once Krish has said yes to a page and its address
+is settled, put `"target": "https://<the address>"` on its question in
+`config/ai-answer-questions.json`. The runner then tells answers-engine which page is
+meant to win that question (`targets` in answers-engine's `docs/VENTURE-CONTRACT.md`).
+
 **Recording a published answer piece.** Krish publishes an answer piece
 himself; the engine never does. When a run finds one of an earlier week's
 drafts live (read the page itself, logged out, on `home.makeyourmindup.ai` or
 `makeyourmindup.ai`), mark its question shipped in
 `config/ai-answer-questions.json`, so answers-engine checks whether it is cited:
 
-    {"question": "<the question, exactly as on file>", "shipped": {"url": "https://home.makeyourmindup.ai/p/<slug>", "shipped_at": "YYYY-MM-DD"}}
+    {"question": "<the question, exactly as on file>", "shipped": {"url": "https://home.makeyourmindup.ai/p/<slug>", "shipped_at": "YYYY-MM-DDTHH:MM:SSZ"}}
 
 Add the question first, word for word, if it is not on file. The url is the
 live page's own https address on one of the file's `domains`; `shipped_at`
-is the day it went out, as the page shows it. Only a page you read today is
+is the real moment it went live, with its time. If you do not know it, leave the
+page unmarked until you do. Mark it by the Saturday before a research Sunday (3, 17
+and 31 January 2027). Only a page you read today is
 marked, never one you expect or one Krish described; a mark is never
 invented, never moved to another question and never set by the engine.
 `python growth.py --self-test` checks the file's shape
 (`engine/ai_answers.py:problems`). Commit the file with a message naming the
 job and date. Once Control Center serves the detail, the runner tells AEO of
-the shipped pieces with its next request, and on their own (`mode: append`)
+the planned and shipped pages with its next request, and on their own (`mode: append`)
 once each time the list changes, recorded in the file as `shipped_sent`.

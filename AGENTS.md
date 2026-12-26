@@ -97,14 +97,11 @@ same commit. Leave a line in place if you cannot do it, and say why in one
 sentence at the end of your run. An engine session ("Four engines") leaves
 these to a setup session and does its own engine's work.
 
-- **The ninth automation is not scheduled yet.** `automations.json` gained
-  "Growth: answer piece" (Saturdays 09:00 New York, `jobs/answer.md`) on
-  2026-10-21, after the other eight were created in Codex. A Codex session
-  that can create scheduled tasks runs steps 1, 2, 4 and 5 of "When Krish
-  says: create the automations" below for that one entry, updating rather
-  than duplicating. A session that cannot (the GitHub Actions runner, a
-  cloud session without Codex scheduled tasks) reports it as a hold on Krish's list with reason
-  `automation_missing` and does not ask him to paste anything.
+- **The ninth automation needs no schedule on the PC.** "Growth: answer piece"
+  stays in `automations.json` as the record of its job file. Since 26 December
+  2026 the daily runner names the week's question every Saturday, and
+  content-engine writes the page (`jobs/answer.md`). Do not create the
+  automation in Codex: it would make a second writer.
 - **The tenth automation is not scheduled yet.** `automations.json` gained
   "Growth: subscribers" (Mondays 06:15 New York, `jobs/subscribers.md`) on
   2026-11-12: the weekly Substack read (Ruling, Krish, 2026-11-12: the engine
@@ -862,7 +859,7 @@ it makes nothing and asks him once that week (Ruling, Krish, 2026-11-12). The te
 | Tuesday 07:00 | Pitches (feeds Acquisition; never to Control Center) | `pitches` | `jobs/pitches.md` |
 | Wednesday 07:00 | Partners (feeds Acquisition; never to Control Center) | `partners` | `jobs/partners.md` |
 | Thursday 07:00 | Recommendations (feeds Acquisition; never to Control Center) | `swaps` | `jobs/swaps.md` |
-| Saturday 09:00 | The answer piece | `daily` | `jobs/answer.md` |
+| Saturday, in the daily runner's report | The answer piece: the week's question, for content-engine to write | `daily` | `jobs/answer.md` |
 | Saturday 12:00 London | Weekly live channel audit, then front door | `conversion` | `jobs/channel-audit.md` |
 | Sunday 07:00 | The weekly report | `report` | `jobs/report.md` |
 

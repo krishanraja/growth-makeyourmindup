@@ -283,7 +283,7 @@ changes follow New York, rather than storing a one-time local conversion.
 | Pitches | Tue 07:00 | `Run jobs/pitches.md as AGENTS.md says.` |
 | Partners | Wed 07:00 | `Run jobs/partners.md as AGENTS.md says.` |
 | Recommendations | Thu 07:00 | `Run jobs/swaps.md as AGENTS.md says.` |
-| Answer piece | Sat 09:00 | `Run jobs/answer.md as AGENTS.md says.` |
+| Answer piece | not scheduled on the PC since 26 December 2026: the daily runner names the question on Saturdays and content-engine writes the page | `Run jobs/answer.md as AGENTS.md says.` |
 | Weekly channel audit / front door | Sat 12:00 Europe/London | `Run jobs/conversion.md as AGENTS.md says, starting with jobs/channel-audit.md.` |
 | Report | Sun 07:00 | `Run jobs/report.md as AGENTS.md says.` |
 

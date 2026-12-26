@@ -531,7 +531,7 @@
         "jobs/answer.md"
       ],
       "status": "kept-until-W46",
-      "successor": null
+      "successor": "control-center"
     },
     {
       "name": "Growth: report",

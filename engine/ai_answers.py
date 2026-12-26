@@ -79,7 +79,7 @@ from pathlib import Path
 import re
 
 from .control_center import _latest, amendment_ok, iso, proposal
-from .core import write_json
+from .core import instant, write_json
 
 QUESTIONS = 'config/ai-answer-questions.json'
 PROPOSED = 'config/ai-answer-questions-proposed.json'
@@ -110,7 +110,8 @@ AUTHOR_WORK = re.compile(
     r'|credentials?|expertise|sameas|founders?|headshots?)(?![a-z])', re.I)
 SETTLED = ("AEO-Engine's request on file still reads otherwise than the file's questions, which were already asked for, "
            'so they were not asked again.')
-SHIPPED_AT = re.compile(r'^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2}))?$')
+# The real moment the page went live, never a date alone (answers-engine docs/VENTURE-CONTRACT.md, section 3).
+SHIPPED_AT = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})$')
 # AEO's off-site routes (kits, 2026-12-15). `none` means AEO found no route that wins: listed nowhere.
 ROUTES = ('comparison_inclusion', 'listing', 'guest_piece', 'correction', 'answer_thread', 'none')
 WHY_MAX = 200
@@ -454,8 +455,8 @@ def _shipped_entry(row, hosts):
     """{question, url, shipped_at} for a question an answer-piece session marked shipped, or None.
 
     The mark is `shipped: {url, shipped_at}` on the question's entry in the file: the https address of the
-    published answer piece, on one of the publication's hosts, and the day (or moment) it went out. The engine
-    never writes one."""
+    published answer piece, on one of the publication's hosts, and the moment it went out. The engine never
+    writes one."""
     if not isinstance(row, dict) or not isinstance(row.get('shipped'), dict):
         return None
     question = ' '.join(str(row.get('question') or '').split())
@@ -464,6 +465,10 @@ def _shipped_entry(row, hosts):
     if not valid(question) or not isinstance(url, str) or len(url) > 2000 or not _on_domains(url, hosts):
         return None
     if not isinstance(shipped_at, str) or not SHIPPED_AT.match(shipped_at):
+        return None
+    try:
+        instant(shipped_at)
+    except ValueError:
         return None
     return {'question': question, 'url': url, 'shipped_at': shipped_at}
 
@@ -481,9 +486,79 @@ def shipped(root):
     return out[:MAX_QUESTIONS]
 
 
+def _target_entry(row, hosts):
+    """{question, url} for a question whose entry names the page meant to win it (`target`), or None."""
+    question = ' '.join(str(row.get('question') or '').split()) if isinstance(row, dict) else ''
+    url = row.get('target') if isinstance(row, dict) else None
+    if not valid(question) or not isinstance(url, str) or len(url) > 2000 or not _on_domains(url, hosts):
+        return None
+    return {'question': question, 'url': url}
+
+
+def targets(root):
+    """The pages meant to win a question and not live yet, each question once, at most 25. A shipped one is told as
+    shipped instead."""
+    data = _read(root)
+    hosts = [h for h in data.get('domains') or [] if isinstance(h, str)]
+    out, seen = [], {_key(e['question']) for e in shipped(root)}
+    for row in data.get('questions') if isinstance(data.get('questions'), list) else ():
+        entry = _target_entry(row, hosts)
+        if entry and _key(entry['question']) not in seen:
+            seen.add(_key(entry['question']))
+            out.append(entry)
+    return out[:MAX_QUESTIONS - len(shipped(root))]
+
+
+def query_ids(s):
+    """{question key: query_id} as AEO gave them, from its newest run's questions and its kits."""
+    rows = s.get('questions') if isinstance(s, dict) and isinstance(s.get('questions'), list) else []
+    found = {}
+    for row in [r for r in rows if isinstance(r, dict)] + kits(s):
+        question, qid = _text(row.get('question')), _text(row.get('query_id'), 200)
+        if question and qid:
+            found[_key(question)] = qid
+    return found
+
+
+def declared(entries, s):
+    """The shipped list as it is sent: a page is named by AEO's own query_id where one is held, since other words are
+    another question, and by the question itself only where none is."""
+    ids = query_ids(s)
+    return [{**({'query_id': ids[_key(e['question'])]} if _key(e['question']) in ids else {'question': e['question']}),
+             'url': e['url'], 'shipped_at': e['shipped_at']} for e in entries]
+
+
+def next_question(root, s=None):
+    """The question the next answer piece should answer, or None when every approved one has a page. One AEO says
+    another site is cited first on comes before the rest; then the file's own order. It is always a question from
+    config/ai-answer-questions.json, which is public already, never a kit's own words."""
+    data = _read(root)
+    done = {_key(e['question']) for e in shipped(root)}
+    rows = data.get('questions') if isinstance(data.get('questions'), list) else []
+    waiting = [q for q in (' '.join(str(r.get('question') or '').split()) for r in rows if isinstance(r, dict))
+               if valid(q) and _key(q) not in done]
+    # A kit's title is not a question; a kit's question and a miss are, so each is matched by its words.
+    missed = {_key(k['question']) for k in kits(s) if k.get('question')} if isinstance(s, dict) else set()
+    missed |= {_key(m) for m in misses_and_moves(s)}
+    return next((q for q in waiting if _key(q) in missed), waiting[0] if waiting else None)
+
+
+def piece_line(root, s=None):
+    """Saturday's line: which question is next, by its place in the file (a report carries counts, never a question's
+    words), and who writes the page (content-engine; Ruling, Krish, 2026-11-26)."""
+    question, live = next_question(root, s), len(shipped(root))
+    if question is None:
+        return 'Answer pieces: every approved question has a page.'
+    rows = [_key(' '.join(str(r.get('question') or '').split())) if isinstance(r, dict) else None
+            for r in _read(root)['questions']]
+    return ('Answer pieces: ' + str(live) + ' live. Next is question ' + str(rows.index(_key(question)) + 1) + ' of '
+            + str(len(rows)) + ' in ' + QUESTIONS + '. content-engine writes the page from a published piece '
+            '(jobs/answer.md), and Krish publishes it.')
+
+
 def shipped_digest(entries):
-    """One digest per shipped list, so the same list is told to AEO once."""
-    rows = sorted((e['question'], e['url'], e['shipped_at']) for e in entries)
+    """One digest per list of shipped pages or of targets, so the same list is told to AEO once."""
+    rows = sorted((e['question'], e['url'], e.get('shipped_at', '')) for e in entries)
     return hashlib.sha256(json.dumps(rows, separators=(',', ':')).encode('utf-8')).hexdigest()
 
 
@@ -517,15 +592,18 @@ def problems(data):
             out.append(f'question {i}: from must be a string')
         if 'shipped' in row and _shipped_entry(row, hosts) is None:
             out.append(f'question {i}: shipped must be {{url, shipped_at}}, the https address of the published answer '
-                       'piece on one of the domains and an ISO date or time')
+                       'piece on one of the domains and the ISO date and time it went live')
+        if 'target' in row and _target_entry(row, hosts) is None:
+            out.append(f'question {i}: target must be the https address, on one of the domains, of the page meant to win it')
     ask = data.get('ask')
     if ask is not None and ask != 'pending' and not isinstance(ask, dict):
         out.append('ask must be pending or the record of the ask')
     if isinstance(ask, dict) and 'digest' in ask and not (isinstance(ask['digest'], str) and DIGEST.match(ask['digest'])):
         out.append('ask.digest must be the request_digest of the questions asked')
-    sent = data.get('shipped_sent')
-    if sent is not None and not (isinstance(sent, dict) and isinstance(sent.get('sha256'), str) and DIGEST.match(sent['sha256'])):
-        out.append('shipped_sent must record the sha256 of the shipped list last told to AEO')
+    for name in ('shipped_sent', 'targets_sent'):
+        sent = data.get(name)
+        if sent is not None and not (isinstance(sent, dict) and isinstance(sent.get('sha256'), str) and DIGEST.match(sent['sha256'])):
+            out.append(name + ' must record the sha256 of the list last told to AEO')
     return out
 
 
@@ -540,23 +618,43 @@ def _record(root, **fields):
     return True
 
 
-def _tell_shipped(client, root, entries, hosts, now):
-    """Tell AEO of the shipped answer pieces once per change (`mode: append`): their questions and addresses."""
-    if not entries:
+def _pages(ship, aim):
+    """'1 shipped answer piece and 2 planned pages', in counts only."""
+    said = [f'{len(ship)} shipped answer piece{"" if len(ship) == 1 else "s"}'] if ship else []
+    said += [f'{len(aim)} planned page{"" if len(aim) == 1 else "s"}'] if aim else []
+    return ' and '.join(said)
+
+
+def _sent_records(ship, aim, now, request_id):
+    """What was told, kept in the file so it is told once per change."""
+    return {name: {'sha256': shipped_digest(rows), 'at': iso(now), 'request_id': request_id, 'answers': len(rows)}
+            for name, rows in (('shipped_sent', ship), ('targets_sent', aim)) if rows}
+
+
+def _tell_pages(client, root, ship, aim, hosts, now, s):
+    """Tell AEO of the shipped answer pieces and the planned pages, once per change of either list (`mode: append`, so
+    the questions already waiting stay)."""
+    data = _read(root)
+
+    def news(name, rows):
+        sent = data.get(name)
+        return rows if rows and not (isinstance(sent, dict) and sent.get('sha256') == shipped_digest(rows)) else []
+    ship, aim = news('shipped_sent', ship), news('targets_sent', aim)
+    if not ship and not aim:
         return []
-    digest = shipped_digest(entries)
-    sent = _read(root).get('shipped_sent')
-    if isinstance(sent, dict) and sent.get('sha256') == digest:
-        return []
-    n = len(entries)
-    pieces = f'{n} shipped answer piece{"" if n == 1 else "s"}'
-    body = {'questions': [e['question'] for e in entries], 'domains': hosts, 'mode': 'append', 'shipped': entries}
+    pieces = _pages(ship, aim)
+    # Both lists name different questions (targets leaves the shipped ones out), so none is asked twice.
+    body = {'questions': [e['question'] for e in ship + aim][:MAX_QUESTIONS], 'domains': hosts, 'mode': 'append'}
+    if ship:
+        body['shipped'] = declared(ship, s)
+    if aim:
+        body['targets'] = aim
     try:
         out = client.answers_request(body)
     except Exception as error:  # noqa: BLE001 - one line, never a failed run
         return [f'Could not tell answers-engine of {pieces} ({getattr(error, "code", "answers_request_failed")}); the next run tells it again.']
     out = out if isinstance(out, dict) else {}
-    if not _record(root, shipped_sent={'sha256': digest, 'at': iso(now), 'request_id': out.get('request_id'), 'answers': n}):
+    if not _record(root, **_sent_records(ship, aim, now, out.get('request_id'))):
         return [f'Told answers-engine of {pieces}; could not record it, so the next run tells it again.']
     return [f'Told answers-engine of {pieces}, to check each is cited, from its next research run.']
 
@@ -565,7 +663,7 @@ def sync(client, directive, root, now=None):
     """The publication's AI answers in a few lines, asking AEO when none is on file, again when Krish's approved
     questions were written since the last ask, and again when the request on file carries a digest that differs from
     the file's own questions. With the detail served, the kits are counted, the request says `mode: replace`, and the
-    shipped answer pieces go with every request, and on their own once per change. A standing that could not be read
+    shipped answer pieces and planned pages go with every request, and on their own once per change. A standing that could not be read
     asks nothing and records nothing. Never raises."""
     if not served(directive):
         return []
@@ -594,9 +692,9 @@ def sync(client, directive, root, now=None):
         # Center kept fewer, say): asking again would change nothing, so never every day.
         lines.append(SETTLED)
         changed = False
-    ship = shipped(root) if detail else []
+    ship, aim = (shipped(root), targets(root)) if detail else ([], [])
     if filed and not pending and not changed:
-        return lines + _tell_shipped(client, root, ship, hosts, now)
+        return lines + _tell_pages(client, root, ship, aim, hosts, now, s)
     if not questions:
         return lines + ['No real reader question is on file to ask answers-engine about yet; jobs/answer.md adds one when it finds one.']
     body = {'questions': questions, 'domains': hosts}
@@ -604,7 +702,9 @@ def sync(client, directive, root, now=None):
         # Sent only once Control Center serves the detail: an older route would refuse fields it does not know.
         body['mode'] = 'replace'
         if ship:
-            body['shipped'] = ship
+            body['shipped'] = declared(ship, s)
+        if aim:
+            body['targets'] = aim
     try:
         out = client.answers_request(body)
     except Exception as error:  # noqa: BLE001 - one line, never a failed run
@@ -618,15 +718,13 @@ def sync(client, directive, root, now=None):
         # differs from these same questions never asks every day.
         record['ask'] = {'request_id': out.get('request_id'), 'asked_at': iso(now), 'questions': n,
                          **({'digest': mine} if keep else {})}
-    if ship:
-        record['shipped_sent'] = {'sha256': shipped_digest(ship), 'at': iso(now), 'request_id': out.get('request_id'),
-                                  'answers': len(ship)}
+    record.update(_sent_records(ship, aim, now, out.get('request_id')))
     if record and not _record(root, **record):
         if pending:
             return lines + [f'Asked answers-engine to track {n} question{"" if n == 1 else "s"} Krish approved; could not record the ask, so the next run asks again.']
         return lines + [f'Asked answers-engine to track {n} reader question{"" if n == 1 else "s"}; could not record the ask, '
                         'so the next run may ask again.']
-    told = f', with {len(ship)} shipped answer piece{"" if len(ship) == 1 else "s"}' if ship else ''
+    told = ', with ' + _pages(ship, aim) if ship or aim else ''
     if pending:
         return lines + [f'Asked answers-engine to track the {n} question{"" if n == 1 else "s"} Krish approved{told}, from its next research run.']
     if changed:
@@ -904,11 +1002,11 @@ def _write_approved(root, pid, approved, refused, digest, amended, decided_at, s
     mine = {_key(q) for q in approved}
     kept = [q for q in data.get('questions') or []
             if _key(_clean(q.get('question') if isinstance(q, dict) else q)) not in mine]
-    # A shipped mark an answer-piece session set on the same question stays with it; the engine never sets one.
-    marks = {_key(_clean(q.get('question'))): q['shipped'] for q in data.get('questions') or []
-             if isinstance(q, dict) and isinstance(q.get('shipped'), dict)}
+    # A shipped or target mark an answer-piece session set on the same question stays with it; the engine sets none.
+    marks = {_key(_clean(q.get('question'))): {k: q[k] for k in ('target', 'shipped') if k in q}
+             for q in data.get('questions') or [] if isinstance(q, dict)}
     data['questions'] = [dict({'question': q, 'from': 'krish_approved'},
-                              **({'shipped': marks[_key(q)]} if _key(q) in marks else {})) for q in approved] + kept
+                              **marks.get(_key(q), {})) for q in approved] + kept
     data['approved'] = {'proposal_id': pid, 'sha256': digest, 'amended': amended,
                         'decided_at': decided_at, 'questions': len(approved), **({'source': source} if source else {})}
     data['ask'] = 'pending'
