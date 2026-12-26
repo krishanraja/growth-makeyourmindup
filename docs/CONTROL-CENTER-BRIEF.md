@@ -23,7 +23,7 @@ Written 2026-10-18 by Control Center. This brief **supersedes `docs/CONTROL_CENT
 | Slug in the path | `makeyourmindup` |
 | `engine_id` | `growth-makeyourmindup` |
 | `product_slug` | `publication` |
-| Aim | The publication grows every week from posts people share because they are useful, with zero paid boosts, and the right leaders make up most of the new subscribers. By 2026-12-31 |
+| Aim | The publication grows every week from posts people share because they are useful, with zero paid boosts, and the right leaders make up most of the new subscribers. By 2027-03-29 |
 | Objectives | `new_subscribers`: per week (America/New_York), its target this repository's North Star block's (above; the registry's own copy is unset); `paid_boosts_usd`: target 0 |
 | Cadence | daily |
 | State | Switched on 2026-10-18, with dispatch on. Your bearer arrives in this repository's secrets as `CONTROL_CENTER_ENGINE_TOKEN`, with `CONTROL_CENTER_URL` as a variable. Until then, build against `mode: synthetic` |

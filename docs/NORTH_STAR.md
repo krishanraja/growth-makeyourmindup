@@ -8,7 +8,7 @@ Serves: the goal "Leaders name Mindmake first when asked who helps with AI", whi
 
 Job: win new readers through posts that people share, with no paid adverts.
 
-> By 31 December 2026, the publication grows every week from posts people share because they are useful, with zero paid boosts, and people who make the calls or make the work in the creative, arts, music, entertainment, media and sports industries make up most of the new subscribers.
+> By 29 March 2027, the publication grows every week from posts people share because they are useful, with zero paid boosts, and people who make the calls or make the work in the creative, arts, music, entertainment, media and sports industries make up most of the new subscribers.
 
 Set by Krish on 18 October 2026; its reader narrowed by Krish on 26 November 2026. It is not reached yet. It is what every session in this repository works toward.
 
