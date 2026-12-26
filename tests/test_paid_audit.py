@@ -340,5 +340,48 @@ class Command(unittest.TestCase):
         self.assertTrue(all(isinstance(b['window_start'], dt.date) for b in boosts))
 
 
+
+class MetaChecksTest(unittest.TestCase):
+    """The seven Meta checks (docs/GET-GOING.md, Y9b): each unknown until somebody has looked, and again once old."""
+
+    def look(self, found, read_at='2026-11-14', rid='msr-meta-1'):
+        return {'id': rid, 'engine': 'measurement', 'kind': 'observation', 'state': 'recorded',
+                'detail': {'metric': 'meta_checks_read', 'unit': 'checks', 'data_source': 'Meta ad pages, synthetic',
+                           'read_at': read_at, 'value': sum(1 for r in found.values() if r != 'unknown'),
+                           'meta_checks': found}}
+
+    def results(self, records):
+        return {c['id']: c['result'] for c in pa.meta_checks(records, NOW)}
+
+    def test_all_seven_are_in_the_audit_and_unknown_until_read(self):
+        report = run([])
+        found = {c['id']: c['result'] for c in report['checks'] if c['id'].startswith('MYMU-')}
+        self.assertEqual(found, dict.fromkeys(pa.META_CHECKS, 'unknown'))
+        self.assertEqual(len(found), 7)
+        self.assertIn('none of the 7', pa.meta_line([], NOW))
+
+    def test_the_newest_reading_of_each_check_counts_and_an_old_one_is_unknown(self):
+        records = [self.look({'MYMU-M01': 'pass', 'MYMU-M02': 'fail'}),
+                   self.look({'MYMU-M02': 'pass', 'MYMU-M01': 'unknown'}, '2026-11-15', 'msr-meta-2'),
+                   self.look({'MYMU-M03': 'pass'}, '2026-10-20', 'msr-meta-0')]
+        found = self.results(records)
+        self.assertEqual((found['MYMU-M01'], found['MYMU-M02']), ('pass', 'pass'))
+        self.assertEqual(found['MYMU-M03'], 'unknown', 'a look over a fortnight old is not a pass')
+        self.assertEqual(found['MYMU-M04'], 'unknown')
+
+    def test_a_wrong_answer_is_named_in_the_line(self):
+        line = pa.meta_line([self.look({'MYMU-M01': 'pass', 'MYMU-M02': 'fail'})], NOW)
+        self.assertIn('2 of 7 checks read, 1 not so: no boost or ad is running', line)
+
+    def test_a_malformed_look_is_refused_and_never_counted(self):
+        for bad in ({'MYMU-M99': 'pass'}, {'MYMU-M01': 'yes'}, {}):
+            record = self.look(bad)
+            self.assertTrue(pa.validate_detail(record), bad)
+            self.assertEqual(set(self.results([record]).values()), {'unknown'}, bad)
+        miscounted = self.look({'MYMU-M01': 'pass'})
+        miscounted['detail']['value'] = 7
+        self.assertTrue(pa.validate_detail(miscounted))
+
+
 if __name__ == '__main__':
     unittest.main()

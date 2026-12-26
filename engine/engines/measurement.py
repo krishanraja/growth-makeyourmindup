@@ -43,6 +43,19 @@ DATE = re.compile(r'\b(\d{4}-\d{2}-\d{2})\b')
 SPENDING = re.compile(r'\b(spend\w*|paid|budget|money|costs?)\b', re.IGNORECASE)
 CHANGES = ('increase', 'reduce', 'stop')
 BOOST_PLATFORMS = ('meta', 'tiktok', 'youtube', 'x', 'linkedin')
+# The seven things Codex reads in the publication's own Meta ad pages (docs/GET-GOING.md, Y9b). Each is a question a
+# person can answer by looking, asked because one of them went wrong in November 2026
+# (docs/reviews/2026-11-16-what-works.md). The audit reports each as unknown until it has been read.
+META_CHECKS = {
+    'MYMU-M01': 'the ad pages open belong to Make Your Mind Up and to no other business',
+    'MYMU-M02': 'no boost or ad is running',
+    'MYMU-M03': 'nothing is waiting to start, and no setting boosts posts by itself',
+    'MYMU-M04': 'every boost on the page has a dated reading on file here',
+    'MYMU-M05': 'every boost shows a last day and a most it can spend',
+    'MYMU-M06': "each boost's link opens the subscribe page and carries the tags that name the boost",
+    'MYMU-M07': 'what each boost was asked to bring is link clicks or subscribers, not views or profile visits',
+}
+META_RESULTS = ('pass', 'fail', 'unknown', 'not_applicable')
 BOOST_KEYS = ('platform', 'window_start', 'window_end', 'spend_cents', 'currency', 'piece')
 
 
@@ -346,6 +359,13 @@ def _observation_errors(d):
                           + 'currency: USD, GBP or another three-letter code, piece}')
         if d.get('metric') in SUBSCRIBER_METRICS:
             errors.append('a paid boost reading is never a North Star subscriber reading')
+    if 'meta_checks' in d:
+        found = d['meta_checks']
+        if not isinstance(found, dict) or not found or set(found) - set(META_CHECKS) \
+                or any(result not in META_RESULTS for result in found.values()):
+            errors.append('detail.meta_checks is {' + ', '.join(META_CHECKS) + ': ' + '|'.join(META_RESULTS) + '}')
+        elif value != sum(1 for result in found.values() if result != 'unknown'):
+            errors.append('a meta_checks reading has as its value the number of checks read')
     if d.get('metric') in SUBSCRIBER_METRICS:
         week = _day(d.get('week_of'))
         if week is None or week.weekday() != 0:

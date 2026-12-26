@@ -37,7 +37,7 @@ import sys
 
 from ..buffer_channels import READ_CHANNEL_ID, read_channel
 from ..core import instant, read_json, write_json
-from ..engines.measurement import validate_detail
+from ..engines.measurement import META_CHECKS, validate_detail
 from .buffer_reads import _words, metric_values
 from .measure import label_key, load_sources, validate_capture
 from .measure_auto import INDICATORS, LOOKBACK_DAYS, WINDOW_HOURS, _median
@@ -66,6 +66,8 @@ PLATFORM_SOURCES = {'meta': ('facebook', 'instagram', 'threads'), 'tiktok': ('ti
 # A boost usually promotes a post that is already live, so a post sent this many days before a boost window opens
 # is inside its reach too.
 LEAD_DAYS = 3
+# A look at the ad pages speaks for the fortnight it was taken in: a boost can be started any day after.
+META_FRESH_DAYS = 14
 # Proposed defaults for Krish's approval. A post is far past its channel at REACH_MULTIPLE times the median of the
 # channel's ordinary organic posts. On a channel an ads platform can boost, with at least MIN_PAID_EXPOSURE views or
 # impressions, it is suspected paid when its interactions per 1,000 are at or under RATE_FRACTION of the channel's
@@ -196,6 +198,43 @@ def boost_readings(records):
                       'piece': boost.get('piece'),
                       'metric': detail.get('metric'), 'value': detail.get('value'), 'read_at': detail.get('read_at')}
     return list(found.values()), refused
+
+
+def meta_checks(records, now=None):
+    """The seven Meta checks (measurement.META_CHECKS), one result each. Each check takes its newest valid reading. One
+    nobody has read, or read over META_FRESH_DAYS ago, is unknown: never a pass."""
+    today = instant(now).date()
+    newest = {}
+    for record in records:
+        detail = record.get('detail') if isinstance(record, dict) and isinstance(record.get('detail'), dict) else {}
+        if record.get('kind') != 'observation' or 'meta_checks' not in detail or validate_detail(record):
+            continue
+        read_at = dt.date.fromisoformat(detail['read_at'])
+        for name, result in detail['meta_checks'].items():
+            if result != 'unknown' and read_at <= today and (name not in newest or read_at >= newest[name][0]):
+                newest[name] = (read_at, result, record.get('id'))
+    out = []
+    for name, question in META_CHECKS.items():
+        read_at, result, rid = newest.get(name, (None, 'unknown', None))
+        if read_at is None:
+            out.append(check(name, 'unknown', question + ': never read'))
+        elif (today - read_at).days > META_FRESH_DAYS:
+            out.append(check(name, 'unknown', question + ': last read ' + _long_day(read_at) + ', too long ago', [rid]))
+        else:
+            out.append(check(name, result, question + ': read ' + _long_day(read_at), [rid]))
+    return out
+
+
+def meta_line(records, now=None):
+    """Monday's line for Control Center's report."""
+    found = meta_checks(records, now)
+    failed = [c for c in found if c['result'] == 'fail']
+    unread = sum(1 for c in found if c['result'] == 'unknown')
+    if unread == len(found):
+        return 'Meta ad pages: none of the ' + str(len(found)) + ' checks has been read in the last fortnight'
+    return ('Meta ad pages: ' + str(len(found) - unread) + ' of ' + str(len(found)) + ' checks read, '
+            + (str(len(failed)) + ' not so: ' + '; '.join(META_CHECKS[c['id']] for c in failed) if failed
+               else 'none wrong'))
 
 
 def _currency(boost, detail):
@@ -424,6 +463,7 @@ def audit(capture, records, now=None, since=None, substack=None, sources_path='i
                         'posts look paid but no boost has been read, so whether money was spent is unknown'
                         if suspects else 'no boost read and no post looks paid',
                         [b['id'] for b in boosts] or [r['post_id'] for r in suspects]))
+    checks += meta_checks(records, now)
     recs = []
     for row in suspects:
         platform = next(p for p, chans in sorted(PLATFORM_CHANNELS.items()) if row['channel'] in chans)

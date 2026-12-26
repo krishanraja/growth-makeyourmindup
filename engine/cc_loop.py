@@ -742,7 +742,13 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
         except (OSError, ValueError, KeyError, TypeError):
             holds.append({'reason': "The outreach records could not be read",
                           'detail': 'engines/records/acquisition.jsonl; run growth.py engine check'})
+        from .run import paid_audit
         activity += [{'line': line} for line in forecast.lines(root, now)]
+        try:
+            activity.append({'line': paid_audit.meta_line(paid_audit.read_records(root / paid_audit.RECORDS), now)})
+        except (OSError, ValueError):
+            holds.append({'reason': 'The advertising records could not be read',
+                          'detail': 'engines/records/measurement.jsonl; run growth.py engine check'})
     activity += pilot_activity + [{'line': 'Posted, sent, published and spent nothing'}]
     holds += pilot_holds
     objectives = [
