@@ -90,6 +90,9 @@ Four event types, each with a closed client_payload (unknown keys refused):
   channel (Ruling, Krish, 2026-11-26: content-engine writes every caption;
   copied from its piece manifest). The maker posts exactly those words and
   holds a slot with none as `caption_missing`,
+  and so is one whose optional "mock_choices" {concept_id: why this version
+  won} changed (check_choice; GET-GOING.md, Y2), carried into each post's
+  review record and never a gate,
   and the maker reads the highest; its keys must still be the plan's own mock
   hashes, and every file's bytes are still hashed by the maker and by
   release. With
@@ -162,13 +165,14 @@ ISO_DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 # A slot made from an approved concept: its concept and its review (never words of the post).
 DERIVED_KEYS = frozenset({'concept_id', 'review'})
 REVIEW_KEYS = frozenset({'slot_id', 'verdict', 'lens', 'payload_sha256', 'reader_answer', 'share', 'asset_names'})
+REVIEW_OPTIONAL = frozenset({'choice'})
 CONCEPT_ID = re.compile(r'^[a-z0-9][a-z0-9-]{0,63}$')
 LENS = re.compile(r'^[a-z0-9][a-z0-9-]*$')
 # growth-mix-plan: the plan file's own fields (a client_payload holds at most ten top-level keys).
 MIX_KEYS = frozenset({'week_of', 'targets', 'weights', 'moved', 'slots', 'concepts', 'shortfalls'})
 # Optional: each approved mock file's Drive file id, for the maker's downloads (never part of what he approves).
 # records_only: write the week's slots and mock records and nothing else, for a plan already reported and in force.
-MIX_OPTIONAL = frozenset({'mock_files', 'mock_covers', 'mock_captions', 'records_only'})
+MIX_OPTIONAL = frozenset({'mock_files', 'mock_covers', 'mock_captions', 'mock_choices', 'records_only'})
 DRIVE_ID = re.compile(r'^[A-Za-z0-9_-]{10,128}$')
 MAX_MOCK_FILES = 400
 MIX_SLOT_KEYS = frozenset({'slot_id', 'channel', 'format', 'lane', 'day', 'due_at', 'concept_id'})
@@ -278,7 +282,9 @@ def _derived(slot):
     if not isinstance(slot['concept_id'], str) or not CONCEPT_ID.match(slot['concept_id']):
         raise PayloadRejected('bad_concept_id')
     review = slot['review']
-    _closed(review, REVIEW_KEYS, where='review')
+    _closed(review, REVIEW_KEYS, REVIEW_OPTIONAL, where='review')
+    if 'choice' in review:
+        check_choice(review['choice'])
     if not isinstance(review['slot_id'], str) or not SLOT_ID.match(review['slot_id']) \
             or not isinstance(review['verdict'], str) or not CONCEPT_ID.match(review['verdict']) \
             or not isinstance(review['lens'], str) or not LENS.match(review['lens']) \
@@ -454,9 +460,10 @@ def validate_mock_files(value, mix):
 
 class MockMap(dict):
     """The mock manifest {sha256: Drive file id}, with .covers {video sha256: its designed cover's frame in ms} and
-    .captions {concept_id: {channel or "channel:format": {"words", "title"?}}}."""
+    .captions {concept_id: {channel or "channel:format": {"words", "title"?}}} and .choices (choices_of)."""
     covers = None
     captions = None
+    choices = None
 
 
 def validate_mock_covers(value, files):
@@ -510,6 +517,39 @@ def validate_mock_captions(value, mix):
     if set(captions) - {c['concept_id'] for c in mix['concepts']}:
         raise PayloadRejected('caption_not_in_plan')
     return captions
+
+
+CHOICE_KEYS = frozenset({'checked_against', 'alternatives', 'why_this_one'})
+CHOICE_MAX = 2400  # of canonical JSON, so the reason never crowds the review out of its one record
+
+
+def check_choice(value):
+    """Why one concept's version won, closed: {checked_against: the doctrine it was checked against, alternatives: at
+    least two others that were made, each {what, why_not}, why_this_one}. Its maker writes it; nothing here does."""
+    others = value.get('alternatives') if isinstance(value, dict) else None
+    if not isinstance(value, dict) or set(value) != CHOICE_KEYS or not _text(value['checked_against'], 300) \
+            or not _text(value['why_this_one'], 600) or not isinstance(others, list) or not 2 <= len(others) <= 5 \
+            or not all(isinstance(o, dict) and set(o) == {'what', 'why_not'} and _text(o['what'], 300)
+                       and _text(o['why_not'], 300) for o in others) or len(canonical_json(value)) > CHOICE_MAX:
+        raise PayloadRejected('bad_choice')
+    return value
+
+
+def choices_of(value, ids=None):
+    """({concept_id: choice}, how many were left out). A reason that cannot be read, or names no concept of the plan,
+    is left out and counted: it never refuses a plan or holds a post (GET-GOING.md, Y2: no new gate)."""
+    if value is None:
+        return {}, 0
+    if not isinstance(value, dict):
+        return {}, 1
+    out = {}
+    for cid in sorted(value, key=str):
+        try:
+            if isinstance(cid, str) and CONCEPT_ID.match(cid) and (ids is None or cid in ids):
+                out[cid] = check_choice(value[cid])
+        except PayloadRejected:
+            continue
+    return out, len(value) - len(out)
 
 
 VALIDATORS = {GO_LIVE: validate_manifest, WEEK_PACKET: validate_packet, MAKE_PIECE: validate_piece,
@@ -1113,6 +1153,8 @@ def review_record(slot, line):
     body = {key: review[key] for key in ('slot_id', 'verdict', 'lens', 'payload_sha256')}
     if review['reader_answer'] is not None:
         body['send_test'] = {'reader_answer': review['reader_answer']}
+    if 'choice' in review:
+        body['choice'] = review['choice']  # why this version won, for a reader of the record; nothing judges it
     return {'schema': cc_records.REVIEW, 'payload_sha256': slot['payload_sha256'],
             'slot': {'slot_id': slot['slot'], 'channel': line['channel'], 'format': slot['format'],
                      'due_at': slot['due_at'], 'link_placement': slot['link_placement'],
@@ -1137,6 +1179,8 @@ def derived_record(buffer, slot, fetch, now, window=None):
         return None, 'asset_count_differs'
     record = review_record(slot, line)
     if not cc_records.fits(cc_records.REVIEW, record):
+        record['review'].pop('choice', None)  # never the reason a post is held
+    if not cc_records.fits(cc_records.REVIEW, record):
         return None, 'review_too_large'
     return record, None
 
@@ -1145,10 +1189,13 @@ def derived_reports(records, now, root):
     """One review report per derived slot, at review:<payload_sha256[:12]>, and each New York day's entries."""
     rev, reports, days = revision(root), [], {}
     for record in records:
+        choice = record['review'].get('choice')
         reports.append(cc_records.record_report(
             cc_records.review_run_id(record['payload_sha256']), cc_records.REVIEW, record,
             ['Review of a post made from concept ' + record['slot']['concept_id'] + ', for the release that'
-             ' schedules it once its concept is approved', 'Posted, sent, published and spent nothing'], now, rev))
+             ' schedules it once its concept is approved. ' + (
+                 'It says why this version won over ' + str(len(choice['alternatives'])) + ' others' if choice
+                 else 'Nobody recorded why this version was chosen'), 'Posted, sent, published and spent nothing'], now, rev))
         day = ny_time(record['slot']['due_at']).date().isoformat()
         days.setdefault(day, []).append({'payload_sha256': record['payload_sha256'],
                                          'due_at': record['slot']['due_at'], 'channel': record['slot']['channel'],
@@ -1266,6 +1313,7 @@ def week_records(mix, version, files, now, root, first=1, manifest_version=1):
 
     covers = getattr(files, 'covers', None) or {}
     captions = getattr(files, 'captions', None) or {}
+    choices = getattr(files, 'choices', None) or {}
 
     def mocks(group, number, total):
         # group mixes ('file', sha256, Drive id) and ('caption', concept_id, key, entry) items, files first.
@@ -1281,6 +1329,9 @@ def week_records(mix, version, files, now, root, first=1, manifest_version=1):
                 chunk_captions.setdefault(item[1], {})[item[2]] = item[3]
         if chunk_captions:
             record['captions'] = chunk_captions  # only when set, so a record made before captions is unchanged
+        chunk_choices = {item[1]: item[2] for item in group if item[0] == 'choice'}
+        if chunk_choices:
+            record['choices'] = chunk_choices  # only when set, as above
         return record
 
     out = []
@@ -1290,10 +1341,11 @@ def week_records(mix, version, files, now, root, first=1, manifest_version=1):
             ['The slots of the mix plan for the week of ' + mix['week_of'] + ', chunk ' + str(record['chunk'])
              + ' of ' + str(record['chunks']) + ', for the maker', 'Posted, sent, published and spent nothing'],
             now, rev)))
-    if files or captions:
+    if files or captions or choices:
         items = [('file', k, v) for k, v in sorted((files or {}).items())] + [
             ('caption', cid, key, entry) for cid, by_channel in sorted(captions.items())
-            for key, entry in sorted(by_channel.items())]
+            for key, entry in sorted(by_channel.items())] + [
+            ('choice', cid, choice) for cid, choice in sorted(choices.items())]
         for record in cc_records.chunked(cc_records.MOCKS, mocks, items):
             out.append((cc_records.MOCKS, cc_records.record_report(
                 cc_records.mocks_run_id(label, key, first + record['chunk'] - 1), cc_records.MOCKS, record,
@@ -1315,12 +1367,15 @@ def deliver_mocks(cc, mix, version, files, now, root, summary):
     current = cc_records.latest_version(found)
     covers = getattr(files, 'covers', None) or {}
     captions = getattr(files, 'captions', None) or {}
-    had = {}
+    choices = getattr(files, 'choices', None) or {}
+    had, chosen = {}, {}
     for chunk in current or []:
+        chosen.update(chunk.get('choices') or {})
         for cid, by_channel in (chunk.get('captions') or {}).items():
             had.setdefault(cid, {}).update(by_channel)
     if current is not None and {k: v for c in current for k, v in (c.get('files') or {}).items()} == dict(files) \
-            and {k: v for c in current for k, v in (c.get('covers') or {}).items()} == covers and had == captions:
+            and {k: v for c in current for k, v in (c.get('covers') or {}).items()} == covers and had == captions \
+            and chosen == choices:
         summary['reports']['already_reported'] += 1
         return
     reports = [report for schema, report in week_records(
@@ -1387,9 +1442,12 @@ def handoff(event, payload, cc=None, buffer=None, now=None, deliver=False, fetch
             files, missing = validate_mock_files(payload.get('mock_files'), mix)
             covers = validate_mock_covers(payload.get('mock_covers'), files)
             captions = validate_mock_captions(payload.get('mock_captions'), mix)
-            if files is not None or captions:
+            choices, unread = choices_of(payload.get('mock_choices'), {c['concept_id'] for c in mix['concepts']})
+            if unread:
+                summary['holds']['choice_unreadable'] = unread
+            if files is not None or captions or choices:
                 files = MockMap(files or {})
-                files.covers, files.captions = covers, captions
+                files.covers, files.captions, files.choices = covers, captions, choices
             records_only = payload.get('records_only', False)
             if not isinstance(records_only, bool):
                 raise PayloadRejected('bad_records_only')
