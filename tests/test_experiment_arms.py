@@ -95,9 +95,10 @@ class ExperimentArmTests(unittest.TestCase):
         links = {a['arm']: a['link'] for a in registered()['arms']}
         self.assertEqual(links['substack'],
                          'https://home.makeyourmindup.ai/subscribe?utm_source=instagram&utm_medium=social&utm_content=bio')
-        self.assertEqual(links['site'].split('?')[1], links['substack'].split('?')[1], 'both sides carry the same tags')
-        self.assertTrue(links['site'].startswith('https://www.makeyourmindup.ai/?'),
-                        'the site side is the page with the one-step sheet, not the plain form at /go/subscribe')
+        # The site counts a visitor by from and src alone. Without them this side reads as any untagged visitor.
+        self.assertEqual(links['site'], 'https://www.makeyourmindup.ai/?from=ig&src=bio-home&'
+                         + links['substack'].split('?')[1],
+                         'the page with the one-step sheet, counted on its own, with the same utm tags as the other side')
 
 
 if __name__ == '__main__':

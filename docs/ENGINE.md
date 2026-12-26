@@ -361,7 +361,10 @@ profile link, the same way for both sides. Read them there for each whole week
 before deciding. The site cannot count people who arrive at Substack.
 
 The site's side is its home page, where the one-step sheet is. It is not
-`/go/subscribe`, which shows the plain form.
+`/go/subscribe`, which shows the plain form. Its link carries
+`from=ig&src=bio-home`, because the site's own counter reads only those two.
+Without them its sign-ups are counted with everyone else's. Neither page may
+gain or lose a way to sign up during the weeks the test runs.
 Retained-30-day observations require capture at least 30 days after the end
 of the acquisition cohort. An immature cohort cannot pass validation.
 

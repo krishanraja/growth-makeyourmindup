@@ -117,7 +117,7 @@
         {
           "arm": "site",
           "what": "The site's one-step Brain Food sheet",
-          "link": "https://www.makeyourmindup.ai/?utm_source=instagram&utm_medium=social&utm_content=bio"
+          "link": "https://www.makeyourmindup.ai/?from=ig&src=bio-home&utm_source=instagram&utm_medium=social&utm_content=bio"
         },
         {
           "arm": "substack",
