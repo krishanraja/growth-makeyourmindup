@@ -16,6 +16,10 @@ the week's one missing-plan notice (engine/run/maker.py no_plan_run_id), so the 
 The package (`growth-week-package/1`) holds only what the planner and the handoff already take, under their own names:
   schema, week_of (the Monday), ideas (growth.py mix plan --ideas), mocks ({concept_id: {claim, mock_sha256,
   style_card?}}, --mocks), and optionally mock_files, mock_covers and mock_captions (the handoff's own fields).
+GitHub carries at most 65,535 characters in one wake, and a full week with its captions is larger. So the wake may hold
+{schema, week_of, package: {url, sha256}} instead: a direct link to the same package as a JSON file. It is read as the
+piece manifest is (https, no key sent), refused over MAX_PACKAGE_BYTES or if its bytes are not that sha256, and then
+checked exactly as a package that came whole.
 Nothing here writes a caption, makes an asset, chooses a source or fills a gap. content-engine has not sent one yet: the
 only package so far is the synthetic one in tests/test_run_weekplan.py.
 
@@ -23,6 +27,7 @@ This repository is public: the log is one JSON object of counts and codes, never
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -31,8 +36,9 @@ from .. import backlog, intensity
 from .. import mix as mix_rules
 from ..cc_loop import STATE_DIR, revision
 from ..control_center import ProtocolError, build_report
-from ..core import instant, ny_time, write_json
-from . import autorelease, cc_records, handoff
+from ..core import http_url, instant, ny_time, write_json
+from . import autorelease, buffer_api, cc_records, handoff
+from .buffer_api import BufferError
 from .maker import no_plan_run_id
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,6 +47,8 @@ REQUIRED = frozenset({'schema', 'week_of', 'ideas', 'mocks'})
 OPTIONAL = frozenset({'mock_files', 'mock_covers', 'mock_captions'})
 MOCK_KEYS = frozenset({'claim', 'mock_sha256', 'style_card'})
 MAX_IDEAS = 200
+BY_LINK, LINK_KEYS = frozenset({'schema', 'week_of', 'package'}), frozenset({'url', 'sha256'})
+MAX_PACKAGE_BYTES = 2 * 1024 * 1024  # a full week with captions is about 0.1 MB
 # Why a week has no plan, in words for the one hold.
 WHY = {'no_package': 'content-engine has not sent its weekly package',
        'no_finished_assets': "content-engine's weekly package holds no finished asset, so there is nothing to approve"}
@@ -56,6 +64,34 @@ def next_monday(now):
     """The Monday after the New York day that holds now: on Sunday it is tomorrow, on Monday it is a week away."""
     day = ny_time(now).date()
     return day + dt.timedelta(days=7 - day.weekday())
+
+
+def fetched(value, fetch_bytes=None):
+    """The package itself: value as it came, or the file its link names, once its bytes match the sha256 in the wake."""
+    if not isinstance(value, dict) or 'package' not in value:
+        return value
+    ref = value['package']
+    if value.get('schema') != SCHEMA:
+        raise PackageRejected('package_schema')
+    if set(value) != BY_LINK or not isinstance(ref, dict) or set(ref) != LINK_KEYS:
+        raise PackageRejected('package_fields')
+    if not (isinstance(ref['url'], str) and ref['url'].startswith('https://') and http_url(ref['url'])):
+        raise PackageRejected('package_url')
+    if not isinstance(ref['sha256'], str) or not handoff.HEX64.match(ref['sha256']):
+        raise PackageRejected('package_sha256')
+    try:
+        data = (fetch_bytes or buffer_api.download_bytes)(ref['url'], cap=MAX_PACKAGE_BYTES)
+    except BufferError as error:
+        raise PackageRejected('package_too_large' if error.code == 'asset_too_large' else 'package_unreadable') from None
+    if hashlib.sha256(data).hexdigest() != ref['sha256']:
+        raise PackageRejected('package_sha256_mismatch')
+    try:
+        inner = json.loads(data.decode('utf-8'))
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        raise PackageRejected('package_unreadable') from None
+    if not isinstance(inner, dict) or inner.get('week_of') != value['week_of']:
+        raise PackageRejected('package_week_of')
+    return inner
 
 
 def check_package(value):
@@ -106,7 +142,8 @@ def missing_report(monday, code, now, root):
                           + '. When the package arrives this job builds the plan. Krish has nothing to press.'}])
 
 
-def weekplan(package=None, cc=None, now=None, deliver=False, root=None, inventory=None, fetch=None, out_path=None):
+def weekplan(package=None, cc=None, now=None, deliver=False, root=None, inventory=None, fetch=None, out_path=None,
+             fetch_bytes=None):
     """Returns (summary, exit_code). package None is the Sunday check. summary holds counts and codes only."""
     now = instant(now)
     root = Path(root or ROOT)
@@ -115,7 +152,7 @@ def weekplan(package=None, cc=None, now=None, deliver=False, root=None, inventor
     try:
         monday = next_monday(now)
         if package is not None:
-            package = check_package(package)
+            package = check_package(fetched(package, fetch_bytes))
             monday = dt.date.fromisoformat(package['week_of'])
         week_of = monday.isoformat()
         label = summary['week'] = autorelease._week_label(week_of)
