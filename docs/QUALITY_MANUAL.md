@@ -120,7 +120,7 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 - **Bad.** The same day three more drafts were held, because their sources had not been read in full.
 - **Check.** Blocks the merge: `python growth.py --self-test` runs `tests/test_engines_acquisition.py` and `tests/test_placement_notes.py`: evidence from the person's own page, one recipient, his yes on the exact draft. It cannot tell whether the offer is one they would want.
 - **Judge.** The person's answer.
-- **Last result.** 5 November 2026: one decline and no placement. No answer is recorded for the 10 November draft.
+- **Last result.** 5 November 2026: one decline and no placement. No answer is recorded for the 10 November draft. `python growth.py engine lattice` gives the counts, and the Monday report carries them.
 - **Raise it.** Get that one draft answered, yes or no, before writing another. Then write to people whose readers work in the creative industries.
 - **Stop when.** Five sent and none answered. Change the offer then, not the wording.
 

@@ -555,7 +555,8 @@
       "name": "Engine session: Acquisition",
       "source": "engine-session",
       "jobs": [
-        "jobs/acquisition.md"
+        "jobs/acquisition.md",
+        "jobs/lattice.md"
       ],
       "status": "on-request",
       "successor": null

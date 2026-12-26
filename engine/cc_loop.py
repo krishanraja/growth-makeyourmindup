@@ -717,6 +717,15 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
         activity += [{'line': line} for line in play_lines]
         holds += play_holds
     pilot_activity, pilot_holds = pilot_lines(root, now)
+    if ny_time(now).weekday() == 0:
+        # Mondays: the borrowed-audience lane's week, from its committed records (jobs/lattice.md). Counts only.
+        from .engines import acquisition, core as engine_records
+        try:
+            activity.append({'line': acquisition.lattice_line(engine_records.load('acquisition', root),
+                                                              ny_time(now).date().isoformat())})
+        except (OSError, ValueError, KeyError, TypeError):
+            holds.append({'reason': "The outreach records could not be read",
+                          'detail': 'engines/records/acquisition.jsonl; run growth.py engine check'})
     activity += pilot_activity + [{'line': 'Posted, sent, published and spent nothing'}]
     holds += pilot_holds
     objectives = [

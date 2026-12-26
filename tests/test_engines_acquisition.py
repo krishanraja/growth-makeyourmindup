@@ -328,5 +328,68 @@ class Regressions(unittest.TestCase):
         self.assertEqual(self.records()[BATCH], batch)
 
 
+class LatticeTests(unittest.TestCase):
+    """The borrowed-audience lane, week by week (jobs/lattice.md)."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        shutil.copytree(ROOT / 'engines', self.root / 'engines')
+        (self.root / 'engines' / 'records' / 'acquisition.jsonl').write_text('', encoding='utf-8')
+        acq.add(opportunity('opp-a', reader_path=PATH), self.root)
+        acq.add(outreach('ask-a', 'opp-a'), self.root)
+
+    def run_cli(self, *argv):
+        return cli(['engine', *argv, '--root', str(self.root)])[1]
+
+    def approve(self):
+        record = core.load('acquisition', self.root)['ask-a']
+        acq.add(acq.approve(record, acq.approval_digest(**FIELDS), '2026-11-05', 'decisions/1'), self.root)
+
+    def test_a_send_and_an_answer_are_recorded_and_counted(self):
+        self.assertEqual(self.run_cli('lattice', '--now', '2026-11-09')['waiting_on_krish'], 1)
+        with self.assertRaisesRegex(ValueError, 'approval'):
+            self.run_cli('outcome', 'ask-a', 'sent', '--on', '2026-11-06', '--evidence', 'private receipt 1')
+        self.approve()
+        self.run_cli('outcome', 'ask-a', 'sent', '--on', '2026-11-06', '--evidence', 'private receipt 1')
+        week = self.run_cli('lattice', '--now', '2026-11-09')
+        self.assertEqual([week[k] for k in ('sent', 'sent_this_week', 'unanswered', 'unanswered_60_days',
+                                            'waiting_on_krish')], [1, 1, 1, 0, 0])
+        self.assertEqual(self.run_cli('lattice', '--now', '2027-01-05')['unanswered_60_days'], 1)
+        self.run_cli('outcome', 'ask-a', 'replied', '--on', '2026-11-10', '--evidence', 'private receipt 2')
+        week = self.run_cli('lattice', '--now', '2026-11-16')
+        self.assertEqual([week[k] for k in ('sent_this_week', 'replied', 'unanswered')], [0, 1, 0])
+
+    def test_a_decline_closes_the_route_with_the_ask(self):
+        self.approve()
+        self.run_cli('outcome', 'ask-a', 'sent', '--on', '2026-11-06', '--evidence', 'private receipt 1')
+        self.run_cli('outcome', 'ask-a', 'declined', '--on', '2026-11-07', '--evidence', 'private receipt 2')
+        records = core.load('acquisition', self.root)
+        self.assertEqual({records[i]['state'] for i in ('opp-a', 'ask-a')}, {acq.DECLINED})
+        self.assertEqual(acq.lattice(records, '2026-11-09')['open_routes'], 0)
+        self.assertEqual([e for line in records.values() for e in core.validate(line)], [])
+
+    def test_each_partner_has_one_link_that_names_nobody_and_counts_as_organic(self):
+        link = self.run_cli('link', 'opp-a')['link']
+        self.assertEqual(link, acq.partner_link('opp-a'))
+        self.assertNotEqual(link, acq.partner_link('opp-b'))
+        self.assertNotIn('opp-a', link)
+        self.assertIn('/subscribe?utm_source=partner&', link)
+        sources = json.loads((ROOT / 'invariants' / 'sources.json').read_text(encoding='utf-8'))
+        self.assertEqual(sources['categories']['partner'], 'organic')
+        with self.assertRaises(ValueError):
+            self.run_cli('link', 'ask-a')
+
+    def test_the_monday_report_carries_the_counts_and_no_other_day_does(self):
+        from engine.cc_loop import runner_report
+        said = lambda now: [a['line'] for a in runner_report(ROOT, 'fixture', now, [])[0]['activity']
+                            if a['line'].startswith("Other people's audiences")]
+        self.assertEqual(len(said('2026-12-28T12:00:00Z')), 1)
+        self.assertEqual(said('2026-12-29T12:00:00Z'), [])
+        records = core.load('acquisition', self.root)
+        self.assertIn('no new one is written first', acq.lattice_line(records, '2026-11-09'))
+        self.assertIn('find one', acq.lattice_line({}, '2026-11-09'))
+
+
 if __name__ == '__main__':
     unittest.main()
