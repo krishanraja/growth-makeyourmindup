@@ -8,6 +8,20 @@ and by people doing the same job by hand. Nothing in this file describes current
 
 Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
 
+From "Where it is right now":
+
+- Each post's review record can now say what it was checked against, which other versions were made and why this one won (`docs/MIX.md`, `mock_choices`). content-engine writes the reason, and it has not sent one yet, so records say nobody recorded why. It never holds a post. (2026-12-26)
+- The daily report now reads the recorded boosts. `paid_boosts_usd` is a number only when all five ads platforms were read after a week ended; until then it is missing, and its reason says what the seven recorded boosts cost and when anyone last looked. (2026-12-26)
+- A GitHub job can now build the week's plan with no model (`.github/workflows/mix-plan.yml`, `docs/MIX.md`, "Built by a job"). It waits for content-engine's first weekly package. Every Sunday at 14:23 UTC it checks that next week has a plan, and with none it posts one hold naming content-engine and fails. (2026-12-26)
+- content-engine can now send its weekly package as a link with a sha256, because a full week with captions is bigger than one GitHub message allows. The job reads the file, checks it is the one named, and builds the same plan (`docs/MIX.md`, "Built by a job"). No real package has arrived yet. (2026-12-26)
+- The counted subscribe link has a written ten-minute test (`docs/SUBSCRIBE-ROUTE-TEST.md`) and is still off. A test now refuses to switch it on before somebody signed out, on a phone, has followed it, subscribed, had the welcome email and unsubscribed. Nobody has walked it yet, and turning it on is Krish's. (2026-12-26)
+- The protocol copy is Control Center's final 1.62.0 bundle, byte for byte. It adds a weekly forecast on a number and a hold that names an old reading. The morning and Monday runs now read every one of Krish's decisions from the last two weeks. They used to read one page, the oldest 100, so past that count they would have missed the newest. The jobs that make and release posts already read every page. (2026-12-26)
+- Outreach to other people's audiences now has a weekly reading, one tagged subscribe link for each partner, and one command to record a send or an answer (`jobs/lattice.md`). The Monday report carries the counts. No ask has been recorded as sent. This engine drafts and Krish sends, by the ruling of 5 November 2026. (2026-12-26)
+
+## 2026-12-26
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
 From "What changed recently":
 
 - 2026-12-22 The protocol copy was one version behind: Control Center moved to 1.61.0 at 01:32 UTC on 22 December, so the 21 December line that calls it current was true of 1.60.0 only. Each run says when the copy falls behind again (`protocol_copy`); a session then copies the bundle over byte for byte.

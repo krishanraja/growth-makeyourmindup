@@ -1,3 +1,0 @@
-Status: The 26 December plan is built here. Waiting on Krish: start the weekly market watch by pasting the words in `jobs/market-watch.md` into a Claude session on the laptop, set the Instagram profile link on the first Monday of the profile link test (`docs/ENGINE.md`), and have the counted subscribe link tested on a phone after that test. Waiting on content-engine: its first weekly package, and the reasons one version of a post beat the others.
-Next: Growth Publishing checks the 28 December package, news sources, clip rights and current board decisions by Sunday 27 December using jobs/mix.md. If no plan exists, the maker's next run says so and fails.
-North Star check (2026-12-26): holds.
