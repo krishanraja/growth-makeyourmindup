@@ -102,7 +102,7 @@ North Star or sends anything.
 
 - [x] **Y11. Answer pieces on a schedule.** content-engine writes the page, by Krish's ruling of 26 November 2026. *Built 2026-12-26:* every Saturday the daily runner points to the week's question (`jobs/answer.md`). The 20 questions did not need waiting for: Krish approved them on 15 December 2026. *Left:* content-engine writes the first page and Krish publishes it. *In the live report:* on Saturdays, how many answer pages are live and which question is next, by its number.
 
-- [ ] **Y5. The counted subscribe link.** The test plan first. Switching it on waits for Krish, after a signed-out person on a phone has followed it, subscribed, had the welcome email and unsubscribed.
+- [ ] **Y5. The counted subscribe link.** The test plan first. *Built 2026-12-26:* the plan (`docs/SUBSCRIBE-ROUTE-TEST.md`) and a check that refuses to switch the link on before a full pass is written down. *Left:* the walk itself. Switching it on waits for Krish, after a signed-out person on a phone has followed it, subscribed, had the welcome email and unsubscribed.
 
 - [ ] **Y3. A weekly forecast, and who leaves.** A reading older than fourteen days fails one run a week. Measuring: built last.
 
