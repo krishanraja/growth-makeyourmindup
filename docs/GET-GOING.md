@@ -112,7 +112,7 @@ North Star or sends anything.
 
 - [ ] **Y12. Money.** Renewals each week, and readers who become a Mindmake lead. No target band before two readings. Measuring: built last.
 
-- [ ] **Y10. The market watch** (Step 0.25) as a Codex job on the worker, Fridays 09:00 New York. *Krish said yes on 2026-12-26.* `jobs/market-watch.md` and its row in `automations.json` are ready. *Left:* a Codex session on the worker creates the task and reads it back, then two runs decide whether it stays.
+- [ ] **Y10. The market watch** (Step 0.25) as a Codex job on the worker, Fridays 09:00 New York. *Krish said yes on 2026-12-26.* `jobs/market-watch.md` and its row in `automations.json` are ready. *Left:* Krish pastes the words in that file into a Claude session on the laptop, which checks the worker, creates the task and reads it back, then two runs decide whether it stays.
 
 ## The architecture upgrade (2026-10-27)
 

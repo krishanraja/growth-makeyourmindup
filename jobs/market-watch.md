@@ -43,8 +43,23 @@ It has one hour. If nothing clearly beat the usual, it says so and stops.
 
 ## Creating it, and stopping it
 
-A Codex session on the worker creates this one task, as "When Krish says: create the
-automations" in `AGENTS.md` says, and reads back that it exists exactly once. If the
-worker's Codex cannot schedule, it says so and creates nothing.
+A cloud session cannot reach the worker. Krish pastes this into a Claude session on the
+laptop, once this file is on `main`:
+
+> Set up the weekly market watch on the worker, from `jobs/market-watch.md` in
+> `krishanraja/growth-makeyourmindup`. Work over `ssh worker`, as the `agent` user.
+>
+> 1. Look only, and change nothing. Is Codex there signed in? Can it run with nobody
+>    present? How do weekly jobs on that machine start today? In the worker's Chromium,
+>    can it open a public page on Instagram, on YouTube and on Substack?
+> 2. If every answer is good, pull the latest `main` in `~agent/work/growth-makeyourmindup`,
+>    without discarding any change you find there. Create only "Growth: market watch",
+>    with the schedule, New York time zone and prompt in `automations.json`, in the way
+>    that machine already starts weekly jobs. Never make a second one. Read it back, tell
+>    me its name and next run, and stop. Do not run it now.
+> 3. If any answer is not good, or no weekly job runs there yet, create nothing. Tell me
+>    in one plain sentence which part failed.
+>
+> Never print a key, and never post, send, sign in or pay.
 
 After two runs, stop it if no idea from it reached the week's plan.
