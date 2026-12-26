@@ -116,7 +116,7 @@ through the handoff's own code instead of a dispatch:
   before Krish sees it. A post made from an approved idea goes in the
   go-live manifest with its idea and its review; it is never asked again.
 
-The jobs on Krish's PC run only while his PC is on: the ten automations in
+The jobs on Krish's PC run only while his PC is on: ten of the eleven automations in
 `automations.json` (their times are in `README.md`; the channel audit is
 Saturday 12:00 London) and the 09:00 London daily heartbeat. Nine were kept
 until W46, which ended on 15 November 2026; `lanes.json` names the L0 job that takes over each one, where
@@ -124,6 +124,10 @@ there is one. The tenth, the weekly Substack read (`jobs/subscribers.md`,
 Mondays 06:15 New York), is `standing`: Substack has no public API, so only
 his signed-in browser can read it, and no L0 job takes it over (Ruling,
 Krish, 2026-11-12).
+
+The eleventh, the market watch (`jobs/market-watch.md`, Fridays 09:00 New York),
+runs on the worker and never on his PC. It is `standing` too: it reads public
+pages in the worker's browser and drafts nothing (Ruling, Krish, 2026-12-26).
 
 ### The four engine sessions (built 5 November 2026)
 

@@ -1,5 +1,5 @@
 {
- "_about": "The ten scheduled tasks this engine runs as, in one place. A Codex session asked to \"create the automations\" builds them from this file (AGENTS.md, \"When Krish says: create the automations\"); the README table is the same list for reading. Times are New York (America/New_York), except the conversion slot, which runs the weekly live-browser channel audit under the 2026-10-21 ruling at Saturday 12:00 Europe/London; its own timezone overrides the default.",
+ "_about": "The eleven scheduled tasks this engine runs as, in one place. Ten belong to Krish's PC. An entry with `runs_on` `worker` is created only on the worker, never on his PC. A Codex session asked to \"create the automations\" builds them from this file (AGENTS.md, \"When Krish says: create the automations\"); the README table is the same list for reading. Times are New York (America/New_York), except the conversion slot, which runs the weekly live-browser channel audit under the 2026-10-21 ruling at Saturday 12:00 Europe/London; its own timezone overrides the default.",
  "timezone": "America/New_York",
  "run_in": "this local project (not a new worktree), so every run shares the lists and the token file",
  "access": "network on (the public feed, the channels, controlcenter.krishraja.com); the signed-in browser when available",
@@ -65,6 +65,13 @@
    "schedule": "RRULE:FREQ=WEEKLY;BYDAY=SU;BYHOUR=7;BYMINUTE=0",
    "job": "jobs/report.md",
    "prompt": "Run jobs/report.md as AGENTS.md says."
+  },
+  {
+   "name": "Growth: market watch",
+   "schedule": "RRULE:FREQ=WEEKLY;BYDAY=FR;BYHOUR=9;BYMINUTE=0",
+   "job": "jobs/market-watch.md",
+   "prompt": "Run jobs/market-watch.md as AGENTS.md says.",
+   "runs_on": "worker"
   }
  ]
 }
