@@ -17,7 +17,7 @@ ROUTES = {'new': 'spec', 'drafts': 'spec', 'lint': 'spec', 'status': 'spec', 'se
           'verdict': 'measure', 'subscribers': 'subscribers', 'learn': 'learn',
           'cost': 'cost', 'ga4': 'ga4', 'autorelease': 'autorelease', 'keys': 'keys',
           'dispatch-check': 'backup', 'calendar': 'calendar',
-          'handoff': 'handoff', 'maker': 'maker',
+          'handoff': 'handoff', 'maker': 'maker', 'weekplan': 'weekplan',
           'board': 'board_tick', 'paid': 'paid_audit',
           'discoverability': 'discoverability', 'edition': 'edition',
           'capabilities': 'capability_refresh', 'link': None}

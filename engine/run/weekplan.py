@@ -1,0 +1,208 @@
+"""`growth.py run weekplan`: next week's mix plan, built from content-engine's weekly package by code with no model.
+
+Ruling (Krish, 2026-12-26): build "the full plan for everything, all of it" (docs/GET-GOING.md, Y1b). No job had built a
+plan since 29 October 2026, so week after week there was nothing for him to approve. This lane runs in GitHub Actions
+(.github/workflows/mix-plan.yml) in two ways:
+
+- woken by content-engine with its package (repository_dispatch `growth-week-package`), it lays the week out with
+  engine/mix.py, exactly as `growth.py mix plan` does, and hands it to the handoff that already carries every plan
+  (engine/run/handoff.py), which proposes it to Krish. His yes stays his;
+- on Sunday, after the learn job, it looks for next week's plan in Control Center. If there is none it posts one hold
+  naming content-engine and fails, so GitHub emails him before the week starts instead of after.
+
+A package with no finished asset gets the same hold: a plan of nothing ready is nothing for him to approve. The hold is
+the week's one missing-plan notice (engine/run/maker.py no_plan_run_id), so the maker does not say it a second time.
+
+The package (`growth-week-package/1`) holds only what the planner and the handoff already take, under their own names:
+  schema, week_of (the Monday), ideas (growth.py mix plan --ideas), mocks ({concept_id: {claim, mock_sha256,
+  style_card?}}, --mocks), and optionally mock_files, mock_covers and mock_captions (the handoff's own fields).
+Nothing here writes a caption, makes an asset, chooses a source or fills a gap. content-engine has not sent one yet: the
+only package so far is the synthetic one in tests/test_run_weekplan.py.
+
+This repository is public: the log is one JSON object of counts and codes, never a word, a link or an id.
+"""
+import argparse
+import datetime as dt
+import json
+from pathlib import Path
+import sys
+
+from .. import backlog, intensity
+from .. import mix as mix_rules
+from ..cc_loop import STATE_DIR, revision
+from ..control_center import ProtocolError, build_report
+from ..core import instant, ny_time, write_json
+from . import autorelease, cc_records, handoff
+from .maker import no_plan_run_id
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA = 'growth-week-package/1'
+REQUIRED = frozenset({'schema', 'week_of', 'ideas', 'mocks'})
+OPTIONAL = frozenset({'mock_files', 'mock_covers', 'mock_captions'})
+MOCK_KEYS = frozenset({'claim', 'mock_sha256', 'style_card'})
+MAX_IDEAS = 200
+# Why a week has no plan, in words for the one hold.
+WHY = {'no_package': 'content-engine has not sent its weekly package',
+       'no_finished_assets': "content-engine's weekly package holds no finished asset, so there is nothing to approve"}
+
+
+class PackageRejected(ValueError):
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
+
+def next_monday(now):
+    """The Monday after the New York day that holds now: on Sunday it is tomorrow, on Monday it is a week away."""
+    day = ny_time(now).date()
+    return day + dt.timedelta(days=7 - day.weekday())
+
+
+def check_package(value):
+    """The package's closed shape. The planner and the handoff check every idea, hash, file and caption themselves."""
+    if not isinstance(value, dict) or value.get('schema') != SCHEMA:
+        raise PackageRejected('package_schema')
+    if REQUIRED - set(value) or set(value) - REQUIRED - OPTIONAL:
+        raise PackageRejected('package_fields')
+    try:
+        mix_rules.week_days(value['week_of'])
+    except (ValueError, TypeError):
+        raise PackageRejected('package_week_of') from None
+    if not isinstance(value['ideas'], list) or len(value['ideas']) > MAX_IDEAS \
+            or not all(isinstance(i, dict) for i in value['ideas']):
+        raise PackageRejected('package_ideas')
+    if not isinstance(value['mocks'], dict) or not all(
+            isinstance(m, dict) and not set(m) - MOCK_KEYS and isinstance(m.get('mock_sha256'), list)
+            for m in value['mocks'].values()):
+        raise PackageRejected('package_mocks')
+    return value
+
+
+def payload_of(mix, package):
+    """The growth-mix-plan payload: the plan's own fields, with the files, covers and captions of the concepts that made
+    it into the plan. A finished asset the planner placed nowhere is counted, never sent as if it were in the week."""
+    body = {key: mix[key] for key in handoff.MIX_KEYS}
+    body['concepts'] = [{key: c[key] for key in handoff.MIX_CONCEPT_KEYS | {'ready', 'text_only', 'concept_sha256'}}
+                        for c in mix['concepts']]
+    ids = {c['concept_id'] for c in mix['concepts']}
+    hashes = {h for c in mix['concepts'] for h in c['mock_sha256']}
+    files = {h: f for h, f in (package.get('mock_files') or {}).items() if h in hashes}
+    covers = {h: ms for h, ms in (package.get('mock_covers') or {}).items() if h in files}
+    captions = {cid: words for cid, words in (package.get('mock_captions') or {}).items() if cid in ids}
+    for key, value in (('mock_files', files), ('mock_covers', covers), ('mock_captions', captions)):
+        if value:
+            body[key] = value
+    return body
+
+
+def missing_report(monday, code, now, root):
+    """The week's one missing-plan notice, naming content-engine. Never an ask: Krish has nothing to press."""
+    label = autorelease._week_label(monday.isoformat())
+    return build_report(no_plan_run_id(label), 'live', now, revision(root), now, 'held', cc_records.objectives(),
+                        [{'line': 'No mix plan was built for ' + label + ': ' + WHY[code]},
+                         {'line': 'Posted, sent, published and spent nothing'}], [], [],
+                        [{'reason': 'No mix plan was built for this week',
+                          'detail': label + ' (from ' + monday.isoformat() + '): waiting on content-engine. ' + WHY[code]
+                          + '. When the package arrives this job builds the plan. Krish has nothing to press.'}])
+
+
+def weekplan(package=None, cc=None, now=None, deliver=False, root=None, inventory=None, fetch=None, out_path=None):
+    """Returns (summary, exit_code). package None is the Sunday check. summary holds counts and codes only."""
+    now = instant(now)
+    root = Path(root or ROOT)
+    summary = {'lane': 'L0', 'command': 'weekplan', 'deliver': bool(deliver), 'package': package is not None,
+               'week': None, 'plan': None, 'concepts': {}, 'handoff': None, 'error': None}
+    try:
+        monday = next_monday(now)
+        if package is not None:
+            package = check_package(package)
+            monday = dt.date.fromisoformat(package['week_of'])
+        week_of = monday.isoformat()
+        label = summary['week'] = autorelease._week_label(week_of)
+        if package is None:
+            if cc is not None and cc_records.read_report(cc, cc_records.version_run_id(label, 1)) is not None:
+                summary['plan'] = 'already_reported'
+                return _finish(summary)
+            return _missing(summary, 'no_package', monday, cc, now, deliver, root)
+        if inventory is None:
+            inventory, _ = backlog.for_runner(root, now)
+            if inventory is None:
+                raise PackageRejected('backlog_unreadable')
+        learned, _ = mix_rules.learned_for(week_of, root)
+        mix = mix_rules.plan(inventory, week_of, package['ideas'], package['mocks'], learned, root,
+                             intensity.state(root)['urgency'])
+        ready = sum(1 for c in mix['concepts'] if c['ready'])
+        placed = {c['concept_id'] for c in mix['concepts']}
+        summary['concepts'] = {'ready': ready, 'not_ready': len(mix['concepts']) - ready,
+                               'refused': len(mix['refused_ideas']), 'open_slots': len(mix['shortfalls']),
+                               'not_placed': len(set(package['mocks']) - placed)}
+        if not ready:
+            return _missing(summary, 'no_finished_assets', monday, cc, now, deliver, root)
+        body = payload_of(mix, package)
+        path = Path(out_path) if out_path else root / STATE_DIR / 'weekplan.json'
+        write_json(path, body)
+        result, code = handoff.handoff(handoff.MIX_PLAN, body, cc, None, now, deliver, fetch, root)
+        summary['handoff'] = {key: result[key] for key in ('error', 'holds', 'loud', 'proposals', 'reports')}
+        summary['plan'] = 'handed_off' if deliver else 'built'
+        if code or not result['proposals'].get('plan'):
+            # The handoff can finish cleanly with the plan itself held (mix_plan_part_over_cap): that is no plan.
+            summary['plan'], summary['error'] = 'refused', result['error'] or 'handoff_proposed_nothing'
+    except PackageRejected as error:
+        summary['error'] = error.code
+    except ProtocolError as error:
+        summary['error'] = 'control_center_' + error.code
+    except (ValueError, KeyError, TypeError, OSError):
+        # Never the exception's own words: they can carry the package's.
+        summary['error'] = 'plan_not_built'
+    return _finish(summary)
+
+
+def _missing(summary, code, monday, cc, now, deliver, root):
+    summary['plan'], summary['error'] = 'missing', code
+    if cc is not None and cc_records.read_report(cc, no_plan_run_id(summary['week'])) is not None:
+        summary['notice'] = 'already_told'
+    elif deliver:
+        posted = cc.post_report(missing_report(monday, code, now, root))
+        summary['notice'] = 'told' if posted['accepted'] else 'already_told'
+    else:
+        summary['notice'] = 'would_tell'
+    return _finish(summary)
+
+
+def _finish(summary):
+    summary['exit'] = 1 if summary['error'] else 0
+    return summary, summary['exit']
+
+
+def main(argv=None, make_cc=None, out=print, root=None, inventory=None, fetch=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ['weekplan']:
+        argv = argv[1:]
+    parser = argparse.ArgumentParser(prog='growth.py run weekplan', description=__doc__.split('\n')[0])
+    parser.add_argument('--package', help="a file holding content-engine's package; without it, the Sunday check")
+    parser.add_argument('--deliver', action='store_true', help='report to Control Center; without it, a dry run')
+    parser.add_argument('--now', help='a fixed clock, for tests')
+    parser.add_argument('--out', help='where the payload goes; default .scratch/cc/weekplan.json')
+    args = parser.parse_args(argv)
+    package, cc, failed = None, None, None
+    try:
+        if args.package:
+            package = handoff.load_payload(args.package)
+            if package is None:
+                raise handoff.PayloadRejected('payload_unreadable')
+        if args.deliver:
+            cc = (make_cc or autorelease._cc_client)()
+    except handoff.PayloadRejected as error:
+        failed = 'package_' + error.code
+    except ProtocolError as error:
+        failed = 'control_center_' + error.code
+    if failed:
+        summary, code = {'lane': 'L0', 'command': 'weekplan', 'deliver': args.deliver, 'error': failed, 'exit': 1}, 1
+    else:
+        summary, code = weekplan(package, cc, args.now, args.deliver, root, inventory, fetch, args.out)
+    out(json.dumps(summary, sort_keys=True))
+    return code
+
+
+if __name__ == '__main__':
+    sys.exit(main())

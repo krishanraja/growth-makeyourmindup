@@ -273,6 +273,29 @@
       "secrets": []
     },
     {
+      "id": "mix-plan",
+      "lane": "L0_code",
+      "workflow": "mix-plan.yml",
+      "trigger": "repository_dispatch growth-week-package from content-engine with its weekly package; Sundays 14:23 UTC (09:23 New York), after the learn job, to check that next week has a plan; and by hand (a dry run unless deliver is ticked)",
+      "may_write": [
+        "the week's plan proposal to Control Center through the handoff's own code, for Krish's yes, with its readback",
+        "one held report a week naming content-engine when next week has no plan or no finished asset"
+      ],
+      "never": [
+        "schedule, post, send, publish or spend",
+        "write a caption, make an asset, choose a source or fill a gap in the package",
+        "approve a plan, or change what Krish approved",
+        "call a model",
+        "log a word, a link or an id: counts and codes only"
+      ],
+      "actions": [
+        "propose-week"
+      ],
+      "secrets": [
+        "CONTROL_CENTER_ENGINE_TOKEN"
+      ]
+    },
+    {
       "id": "maker",
       "lane": "L0_code",
       "workflow": "maker.yml",

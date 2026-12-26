@@ -839,9 +839,10 @@ that day is the daily credits session in `lanes.json` (`claude_sessions`,
 Separately, Control Center wakes `.github/workflows/control-center.yml`
 every morning; that GitHub runner checks the engine offline and reports
 what a clean runner can see. Its numbers are always "measured only in the
-publication workspace". GitHub Actions runs ten engine workflows, all lane L0
+publication workspace". GitHub Actions runs eleven engine workflows, all lane L0
 (`docs/LANES.md`, `lanes.json`): control-center, release, measure, keys,
-handoff, check, maker, ledger, learn and discoverability. Measure judges each post
+handoff, check, mix-plan, maker, ledger, learn and discoverability. Mix-plan
+builds the week's plan from content-engine's weekly package and never approves it. Measure judges each post
 by the subscribers it brought, and learn turns last judged week's verdicts
 into next week's mix (Ruling, Krish, 2026-11-12: the engine reads
 subscribers every week and judges posts by subscribers, not engagement). The maker (`docs/MAKER.md`) turns each next day's posts from
