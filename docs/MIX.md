@@ -30,14 +30,22 @@ channels right now, the faster we learn."
   `docs/ENGINE.md`), never part of the hash he approves;
 - `--learn FILE`: last week's `mix learn` output.
 
-It lays out every day on each of the four channels. A channel's daily target
-is four; on Monday, Wednesday and Friday the piece's own cut takes one slot, so
-the mix fills three there and four on the other days, never under the floor of
-three (`daily_posts_target` and `daily_posts_floor` in `social/channels`).
+It lays out Monday to Saturday. Sunday is a rest day and gets no slot. On
+Instagram and YouTube the daily target is four. On Monday, Wednesday and Friday
+the piece's own cut takes one, so the mix fills three there and four on the
+other days (`daily_posts_target` and `daily_posts_floor` in `social/channels`).
 Times are New York: 08:30, 12:30, 17:30 and 20:30, the series slot at 12:30.
-These are **planning targets**. Sunday stays a rest day. Check each
-remaining placement against the [channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules).
-The planner can allocate a slot on a channel that Buffer cannot schedule.
+
+Decision 20, which Krish signed on 10 December 2026, came after the ruling above,
+and the plan follows it (`engine/buffer_channels.py`):
+
+- **TikTok gets no slot.** Krish uploads there by hand. The plan says so.
+- **X gets one post a day**, counting the piece's own, so the mix fills Tuesday,
+  Thursday and Saturday. Each is saved in Buffer as a draft and waits for
+  Krish's approval there. A yes to the plan never posts it.
+
+A full week is 45 slots from about 21 ideas. These are **planning targets**.
+Check each placement against the [channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules).
 
 ## Built by a job
 
@@ -107,8 +115,8 @@ The [boundary test](../tests/test_mix.py) covers both ends of the year change.
 
 | Lane | Default weight | Bounds | Source | Placement |
 |---|---|---|---|---|
-| Repurposed carousels | 50 | 30 to 70 | the backlog | IG and TikTok carousel, a Shorts slideshow, an X cover card |
-| Memes | 25 | 10 to 40 | ideas | meme on all four |
+| Repurposed carousels | 50 | 30 to 70 | the backlog | IG carousel, a Shorts slideshow, an X cover card |
+| Memes | 25 | 10 to 40 | ideas | meme on Instagram, Shorts and X |
 | Positive news | 15 | 5 to 30 | ideas, primary source dated within 7 days | as the carousel lane |
 | Level-up advice | 10 | 5 to 25 | ideas | carousel, Shorts, X text |
 
@@ -256,7 +264,7 @@ permanently. Sunday is rest and planning and ideation day." `mix.json`
 the maker holds a Sunday slot as `rest_day`, and release holds any post due on
 a Sunday (New York time) as `rest_day`, loud as `scheduled_on_rest_day` if it
 is already scheduled. A time that cannot be read counts as a rest day. The
-weekly plan still lays out Sunday slots; they are never drafted or released.
+weekly plan has laid out no Sunday slot since 26 December 2026.
 
 ## Interest versus paid, 15 Nov 2026
 

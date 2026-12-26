@@ -60,11 +60,15 @@ IDEAS = ([{'idea_id': 'meme-%d' % n, 'lane': 'meme', 'idea': 'TEST FIXTURE meme 
 
 def small_plan():
     """One past piece and filler ideas; every filler concept ready with its claim and two mock files, so
-    Tuesday's Off days hold two options and the week's mix has a Tuesday."""
-    first = mix.plan(inventory_of(1), WEEK, IDEAS, None, urgency=4)
-    mocks = {c['concept_id']: {'claim': CLAIM, 'mock_sha256': [sha(MOCK), sha(MOCK2)]}
-             for c in first['concepts'] if c['lane'] != 'repurposed_carousel'}
-    return mix.plan(inventory_of(1), WEEK, IDEAS, mocks, urgency=4)
+    Tuesday's Off days hold two options and the week's mix has a Tuesday.
+
+    Laid out over seven days, as the plan was until 26 December 2026: these tests are about releasing a post on that
+    Tuesday, and tests/test_mix.py holds the layout."""
+    with mock.patch.object(mix, 'rest_days', return_value=set()):
+        first = mix.plan(inventory_of(1), WEEK, IDEAS, None, urgency=4)
+        mocks = {c['concept_id']: {'claim': CLAIM, 'mock_sha256': [sha(MOCK), sha(MOCK2)]}
+                 for c in first['concepts'] if c['lane'] != 'repurposed_carousel'}
+        return mix.plan(inventory_of(1), WEEK, IDEAS, mocks, urgency=4)
 
 
 class BoardStandIn:

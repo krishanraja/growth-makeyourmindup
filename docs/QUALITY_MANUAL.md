@@ -16,7 +16,7 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 
 ### The week's plan
 
-- **Bar.** By Sunday the next week has a plan whose every idea has a finished asset, a caption and a source, and Krish has pressed yes on it. Three or four posts a day on each of Instagram, YouTube, TikTok and X (Krish, 29 October 2026), only where [the channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules) allow it.
+- **Bar.** By Sunday the next week has a plan whose every idea has a finished asset, a caption and a source, and Krish has pressed yes on it. Three or four posts a day on each of Instagram, YouTube, TikTok and X (Krish, 29 October 2026), except TikTok, which Krish uploads by hand, and X, one a day as a draft for Krish's approval (decision 20, 10 December 2026), and only where [the channel rules](PUBLISHING-AUTHORITY.md#current-channel-rules) allow it.
 - **Good.** None yet: no post in the six learning files has come from an approved mix.
 - **Bad.** Found 22 December 2026: no job had built a plan since 29 October, and the maker kept asking Krish to approve one that did not exist and passed green (a2439b1).
 - **Check.** Blocks the merge: `python growth.py --self-test` runs `tests/test_mix.py` and `tests/test_board_mix.py`, which hold the lanes, the source dates across the new year and which of his decisions counts. It does not know whether an idea is any good. `tests/test_run_weekplan.py` holds the job that builds the plan. Run by hand: `python growth.py mix plan --week-of 2026-12-28 --ideas FILE --mocks FILE`, which lists the slots it cannot fill.

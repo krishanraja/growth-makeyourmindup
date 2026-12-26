@@ -511,7 +511,8 @@ short-video and meme formats each list all five and those channels take them (`s
 `engine/social.py` (`VERTICAL_CHANNELS`, `VERTICAL_FORMATS`) refuses a record set where one does not, and the run spec
 warns on a vertical post that misses any (`vertical_channels_missing`, `engine/run/spec.py`). It moves no wall: each
 post still needs its approval, and a held route (Buffer's TikTok video, lesson `tiktok-buffer-video-hold`) goes by
-its alternative. The week's mix still plans Instagram, YouTube, TikTok and X, where his concept approval is enough;
+its alternative. The week's mix plans Instagram and YouTube, where his concept approval is enough, and one X draft a day that waits for
+his approval in Buffer; TikTok has no slot, because he uploads it by hand (decision 20, signed 10 December 2026);
 the Threads and Facebook copy of a vertical post goes out on the week's go-live, and Threads and Facebook keep their
 one-a-day cap until he raises it. Where an older line here says the off-day lane is Instagram, TikTok and YouTube
 Shorts only, this wins.
