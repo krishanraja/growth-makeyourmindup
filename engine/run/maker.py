@@ -287,9 +287,11 @@ def week_slots(cc, monday, parts, read, cfg, root):
 
 class MockFiles(dict):
     """{sha256: Drive file id}, with .covers {video sha256: the frame, in ms, of its designed cover} and .captions
-    {concept_id: {channel or "channel:format": {"words", "title"?}}}, content-engine's captions."""
+    {concept_id: {channel or "channel:format": {"words", "title"?}}}, content-engine's captions,
+    and .choices {concept_id: why this version won} (handoff.check_choice)."""
     covers = None
     captions = None
+    choices = None
 
 
 def mock_manifest(cc, monday, parts):
@@ -302,7 +304,9 @@ def mock_manifest(cc, monday, parts):
 
     A chunk may also carry `captions`, {concept_id: {channel or "channel:format": {"words", "title"?}}}: the
     caption and YouTube title content-engine wrote for each concept and channel (Ruling, Krish, 2026-11-26), read
-    exactly as written."""
+    exactly as written.
+
+    A chunk may also carry `choices`, {concept_id: why this version won}, which rides into each post's review record."""
     label, key = autorelease._week_label(monday), cc_records.plan_key(parts)
     try:
         found = cc_records.probe(cc, lambda n: cc_records.mocks_run_id(label, key, n), cc_records.MOCKS,
@@ -314,7 +318,7 @@ def mock_manifest(cc, monday, parts):
         raise Held('mock_manifest_unreadable', loud=True) from None
     if chunks is None:
         return None
-    files, covers, captions = MockFiles(), {}, {}
+    files, covers, captions, choices = MockFiles(), {}, {}, {}
     for chunk in chunks:
         got, cov, cap = chunk.get('files'), chunk.get('covers', {}), chunk.get('captions', {})
         if chunk.get('plan') != parts or not isinstance(got, dict) or not all(
@@ -324,13 +328,14 @@ def mock_manifest(cc, monday, parts):
             raise Held('mock_manifest_unreadable', loud=True)
         try:
             cap = handoff.check_captions(cap)
+            choices.update(handoff.choices_of(chunk.get('choices'))[0])
         except handoff.PayloadRejected:
             raise Held('mock_manifest_unreadable', loud=True) from None
         files.update(got)
         covers.update(cov)
         for cid, by_channel in cap.items():
             captions.setdefault(cid, {}).update(by_channel)
-    files.covers, files.captions = covers, captions
+    files.covers, files.captions, files.choices = covers, captions, choices
     return files
 
 
@@ -643,6 +648,7 @@ class Maker:
         self.handed = {'recorded': 0, 'holds': {}, 'error': None}
         # content-engine's judges passed each carousel and Short when it made them (Ruling, Krish, 2026-11-12 and
         # 2026-11-26): the maker binds each pass to its saved post so it counts once live.
+        self.choices = {}  # why each concept's version won, from the week's manifest
         self.judges = {}
         self.board = None  # the board client whose mix press approves the week (autorelease.mix_binding)
         # With no approved weekly mix (Ruling, Krish, 2026-11-12): the weeks he declined, what each week was drafted from,
@@ -850,6 +856,8 @@ class Maker:
                'review': {'slot_id': slot['slot_id'], 'verdict': 'pass', 'lens': 'send-test',
                           'payload_sha256': payload, 'reader_answer': answer, 'share': share,
                           'asset_names': [a['name'] for a in assets]}}
+        if concept['concept_id'] in self.choices:
+            one['review']['choice'] = self.choices[concept['concept_id']]  # its maker's reason, carried and never judged
         self.hand_off(one, monday)
         if verdict is not None:
             # The judges' pass, tied to the saved post, so it counts on the North Star once it goes live.
@@ -945,6 +953,7 @@ def make_week(work, monday, days, decisions, proposals, folder, cfg, voices):
     slots = [s for s in week_slots(work.cc, monday, parts, read, cfg, work.root)
              if ny_time(s['due_at']).date() in days]
     manifest = mock_manifest(work.cc, monday, parts)
+    work.choices = getattr(manifest, 'choices', None) or {}
     week = autorelease.week_entries(work.cc, monday, tally.holds)
     if week is None:
         raise Held('derived_index_unreadable', loud=True)

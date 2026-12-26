@@ -104,6 +104,7 @@ class WeekPlanTests(unittest.TestCase):
         for given, code in ((package(schema='growth-week-package/2'), 'package_schema'),
                             (package(week_of='2026-11-10'), 'package_week_of'),
                             (package(captions=SECRET), 'package_fields'),
+                            (package(mock_captions=[SECRET]), 'package_maps'),
                             (package(ideas=[SECRET]), 'package_ideas'),
                             (package(mocks={'meme-meme-0': {'files': SECRET}}), 'package_mocks')):
             summary, exit_code = self.run_it(given)

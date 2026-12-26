@@ -758,6 +758,41 @@ class MakerTests(unittest.TestCase):
             payload['mock_captions'][self.concept['concept_id']] = bad
             self.assertEqual(self.handoff(payload)[0]['error'], 'payload_rejected_bad_mock_captions', bad)
 
+    def choice(self, **extra):
+        return dict({'checked_against': 'Synthetic doctrine, version 1',
+                     'alternatives': [{'what': 'A synthetic question', 'why_not': 'It hid the point'},
+                                      {'what': 'A synthetic list', 'why_not': 'It read as filler'}],
+                     'why_this_one': 'A synthetic reader could repeat it.'}, **extra)
+
+    def reviews(self):
+        out = [r for r in self.cc.reports.values() if ':review:' in r['run_id']]
+        return out, [cc_records.record_of(r, cc_records.REVIEW)['review'] for r in out]
+
+    def test_why_this_version_won_reaches_every_review_record(self):
+        payload = dispatch_of(self.plan)
+        payload['mock_choices'] = {self.concept['concept_id']: self.choice()}
+        self.handoff(payload)
+        self.decide([r['proposals'][0] for r in self.cc.reports.values() if r['proposals']])
+        summary, code = self.make()
+        self.assertEqual((code, summary['slots'].get('made')), (0, 4), summary)
+        reports, reviews = self.reviews()
+        self.assertEqual([r['choice'] for r in reviews], [self.choice()] * 4)
+        self.assertTrue(all('won over 2 others' in r['activity'][0]['line'] for r in reports))
+
+    def test_a_missing_or_unreadable_reason_holds_nothing_and_says_so(self):
+        cid = self.concept['concept_id']
+        one = self.choice()['alternatives'][:1]
+        for bad in ({cid: self.choice(alternatives=one)}, {cid: 'Synthetic.'}, {cid: self.choice(extra=1)},
+                    {'no-such-concept': self.choice()}, ['Synthetic.']):
+            summary, code = self.handoff(dict(dispatch_of(self.plan), mock_choices=bad))
+            self.assertEqual((code, summary['holds'].get('choice_unreadable')), (0, 1), summary)
+        self.decide([r['proposals'][0] for r in self.cc.reports.values() if r['proposals']])
+        summary, code = self.make()
+        self.assertEqual((code, summary['slots'].get('made')), (0, 4), summary)
+        reports, reviews = self.reviews()
+        self.assertFalse(any('choice' in r for r in reviews))
+        self.assertTrue(all('Nobody recorded why' in r['activity'][0]['line'] for r in reports))
+
     def test_corrected_captions_are_the_next_mock_manifest_version(self):
         summary, code = self.handoff(dispatch_of(self.plan, words=WORDS + ' A first take.'))
         self.assertEqual(code, 0, summary)

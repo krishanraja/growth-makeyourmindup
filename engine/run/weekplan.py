@@ -15,7 +15,7 @@ the week's one missing-plan notice (engine/run/maker.py no_plan_run_id), so the 
 
 The package (`growth-week-package/1`) holds only what the planner and the handoff already take, under their own names:
   schema, week_of (the Monday), ideas (growth.py mix plan --ideas), mocks ({concept_id: {claim, mock_sha256,
-  style_card?}}, --mocks), and optionally mock_files, mock_covers and mock_captions (the handoff's own fields).
+  style_card?}}, --mocks), and optionally mock_files, mock_covers, mock_captions and mock_choices (the handoff's own fields).
 GitHub carries at most 65,535 characters in one wake, and a full week with its captions is larger. So the wake may hold
 {schema, week_of, package: {url, sha256}} instead: a direct link to the same package as a JSON file. It is read as the
 piece manifest is (https, no key sent), refused over MAX_PACKAGE_BYTES or if its bytes are not that sha256, and then
@@ -44,7 +44,7 @@ from .maker import no_plan_run_id
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = 'growth-week-package/1'
 REQUIRED = frozenset({'schema', 'week_of', 'ideas', 'mocks'})
-OPTIONAL = frozenset({'mock_files', 'mock_covers', 'mock_captions'})
+OPTIONAL = frozenset({'mock_files', 'mock_covers', 'mock_captions', 'mock_choices'})
 MOCK_KEYS = frozenset({'claim', 'mock_sha256', 'style_card'})
 MAX_IDEAS = 200
 BY_LINK, LINK_KEYS = frozenset({'schema', 'week_of', 'package'}), frozenset({'url', 'sha256'})
@@ -111,6 +111,8 @@ def check_package(value):
             isinstance(m, dict) and not set(m) - MOCK_KEYS and isinstance(m.get('mock_sha256'), list)
             for m in value['mocks'].values()):
         raise PackageRejected('package_mocks')
+    if not all(isinstance(value.get(key, {}), dict) for key in OPTIONAL):
+        raise PackageRejected('package_maps')
     return value
 
 
@@ -125,7 +127,9 @@ def payload_of(mix, package):
     files = {h: f for h, f in (package.get('mock_files') or {}).items() if h in hashes}
     covers = {h: ms for h, ms in (package.get('mock_covers') or {}).items() if h in files}
     captions = {cid: words for cid, words in (package.get('mock_captions') or {}).items() if cid in ids}
-    for key, value in (('mock_files', files), ('mock_covers', covers), ('mock_captions', captions)):
+    choices = {cid: why for cid, why in (package.get('mock_choices') or {}).items() if cid in ids}
+    for key, value in (('mock_files', files), ('mock_covers', covers), ('mock_captions', captions),
+                       ('mock_choices', choices)):
         if value:
             body[key] = value
     return body

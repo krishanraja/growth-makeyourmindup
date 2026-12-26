@@ -60,6 +60,13 @@ the handoff already takes, under the same name:
 | `ideas` | the `--ideas` list above |
 | `mocks` | the `--mocks` map above |
 | `mock_files`, `mock_covers`, `mock_captions` (optional) | the [handoff's own fields](../engine/run/handoff.py): each file's Drive id, each cut's cover frame, each caption by channel |
+| `mock_choices` (optional) | for each concept, why its version won: `checked_against` (the doctrine), `alternatives` (at least two others that were made, each with `what` and `why_not`) and `why_this_one` |
+
+The reasons ride into each post's review record in Control Center. They are never
+a gate: a concept with none, or with one that cannot be read, is made and posted
+as before, and its record says nobody recorded why. A wake of type
+`growth-mix-plan` already uses the ten fields GitHub allows, so the reasons travel
+in this package.
 
 GitHub carries at most 65,535 characters in one wake, and a full week with its
 captions is larger. So a wake may carry a link to the package instead:
