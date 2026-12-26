@@ -169,6 +169,22 @@ class CounterTests(unittest.TestCase):
         self.assertNotIn('mym', line.split('by from: ')[1].split(';')[0])
         self.assertNotIn(measure.SITE_DOOR, route.CHANNEL_BY_FROM)
 
+    def test_our_own_test_sign_up_is_left_out_and_said(self):
+        # The site's counter recorded one test of the first-screen box on 26 December 2026 as a reader.
+        def line(rows):
+            block, why = measure.counter_from({'from_day': '2026-12-20', 'to_day': '2026-12-27', 'complete': True,
+                                               'rows': rows})
+            self.assertIsNone(why)
+            return measure.counter_line(block, None)
+        row = {'day': '2026-12-26', 'event': 'signup', 'from': 'mym', 'src': 'site-first', 'n': 3}
+        self.assertIn('signup 2;', line([row]))
+        self.assertIn('credited to no post, 2; 1 of our own test sign-ups left out', line([row]))
+        # A day the test is not in, another place on the page and an empty read all stay as they are, never below zero.
+        for other in ([dict(row, day='2026-12-27')], [dict(row, src='site-sheet')], []):
+            self.assertNotIn('left out', line(other))
+        self.assertIn('credited to no post, 0', line([]))
+        self.assertIn('credited to no post, 0; 1 of', line([dict(row, n=1)]))
+
     def test_the_counter_line_is_counts_only(self):
         block, _ = measure.counter_block(counter(ROWS))
         line = measure.counter_line(block, None)

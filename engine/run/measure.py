@@ -1063,6 +1063,18 @@ def plain_line(text):
 # site-sheet, site-end, site-form, site-first or answers (the publication site's own names, 26 December 2026). No
 # channel has the from value mym (engine/route.py FROM), so these are never credited to a post.
 SITE_DOOR = 'mym'
+# Sign-ups that were our own test, not a reader: (day, from, src, how many). The site's counter cannot tell them apart,
+# so each is named here and taken out of the line below, which says so. Never a name or an address.
+TEST_SIGNUPS = (('2026-12-26', SITE_DOOR, 'site-first', 1),)
+
+
+def our_test_signups(rows):
+    """How many of the site's own sign-ups in these counter rows were our tests; never more than the rows hold."""
+    found = 0
+    for day, door, src, n in TEST_SIGNUPS:
+        found += min(n, sum(r['n'] for r in rows
+                            if (r['event'], r['day'], r['from'], r['src']) == ('signup', day, door, src)))
+    return found
 
 
 def counter_line(counter, counter_why):
@@ -1083,11 +1095,13 @@ def counter_line(counter, counter_why):
     by_from = ', '.join(door + ' ' + str(total('go:subscribe', lambda r, d=door: r['from'] == d)) + '/'
                         + str(total('signup', lambda r, d=door: r['from'] == d)) for door in social) or 'none'
     dm = (lambda r: r['src'].startswith(('dmb-', 'dmf-')))
-    return plain_line(head + ': go:subscribe ' + str(total('go:subscribe')) + ', signup ' + str(total('signup'))
+    ours = our_test_signups(counter['rows'])
+    return plain_line(head + ': go:subscribe ' + str(total('go:subscribe')) + ', signup ' + str(total('signup') - ours)
                       + '; social go:subscribe/signup by from: ' + by_from + '; keyword DMs (src dmb-, dmf-) '
                       + str(total('go:subscribe', dm)) + '/' + str(total('signup', dm))
                       + '; signup on the site itself, credited to no post, '
-                      + str(total('signup', lambda r: r['from'] == SITE_DOOR))
+                      + str(total('signup', lambda r: r['from'] == SITE_DOOR) - ours)
+                      + ('; ' + str(ours) + ' of our own test sign-ups left out' if ours else '')
                       + ('; ' + str(counter['dropped']) + ' malformed rows left out' if counter['dropped'] else ''))
 
 
