@@ -1050,28 +1050,32 @@ class MakerTests(unittest.TestCase):
         directives = [c for c in self.cc.calls if c['method'] == 'GET' and c['path'].endswith('/directive')]
         self.assertEqual(len(directives), 1, 'the directive is read once a run')
 
-    def test_a_week_outside_the_standing_plan_does_not_borrow_its_reminders(self):
-        # The Sunday run looks into Monday. New Year's Day still belongs to the same ISO week.
-        for now in ('2026-12-27T16:00:00Z', '2027-01-01T16:00:00Z'):
-            with self.subTest(now=now):
-                summary, code = self.make(now=now)
-                self.assertIn('2026-W53', summary['weeks'])
-                self.assertEqual((code, summary['holds']), (1, {'mix_plan_not_reported': 1}), summary)
-                self.assertEqual((summary['standing'], summary['mutations']), ({}, 0))
-        self.assertFalse(any(c['method'] == 'POST' for c in self.cc.calls))
-        self.assertEqual((self.creates(), self.words.calls), ([], []))
+    def test_a_week_after_the_standing_plan_with_no_plan_is_still_told_once_and_fails_its_first_run(self):
+        # F141. The Sunday run looks into Monday 28 December, the first week the standing plan never named.
+        summary, code = self.make(now='2026-12-27T16:00:00Z')
+        self.assertEqual(summary['standing']['2026-W53'], {'why': 'mix_plan_not_reported', 'notice': 'told'}, summary)
+        self.assertEqual((code, summary['loud']), (1, ['no_mix_plan_two_weeks_running']), summary)
+        report = self.cc.reports['makeyourmindup:mixplan-missing:2026-W53']
+        self.assertEqual((report['status'], report['proposals']), ('held', []), 'there is nothing for him to press')
+        self.assertIn('growth.py mix plan --week-of 2026-12-28', report['holds'][0]['detail'])
+        # New Year's Day still belongs to the same ISO week: told already, and nothing is said twice.
+        summary, code = self.make(now='2027-01-01T16:00:00Z')
+        self.assertEqual((code, summary['standing']['2026-W53']['notice']), (0, 'already_told'), summary)
+        self.assertEqual((self.creates(), self.words.calls, self.asks()), ([], [], []))
 
-    def test_reported_plan_outside_standing_weeks_still_needs_a_board_decision(self):
+    def test_a_reported_plan_after_the_standing_plan_is_asked_about_once(self):
+        # F141: this week used to hold as mix_not_approved, exit 0, with no line and no ask anywhere.
         ideas = [dict(IDEAS[0], source_date='2026-12-22'), *IDEAS[1:]]
         plan = mix.plan(inventory_of(0), '2026-12-28', ideas,
                         {NEWS: {'claim': CLAIM, 'mock_sha256': [sha(d) for d in DRIVE.values()]}}, urgency=4)
         receipt, code = self.handoff(dispatch_of(plan), now='2026-12-27T13:00:00Z')
         self.assertEqual(code, 0, receipt)
         self.cc.calls = []
-        summary, code = self.make(now='2026-12-28T14:00:00Z')
-        self.assertEqual((code, summary['holds']), (0, {'mix_not_approved': 1}), summary)
-        self.assertEqual((summary['standing'], summary['mutations']), ({}, 0))
-        self.assertFalse(any(c['method'] == 'POST' for c in self.cc.calls))
+        for now, said in (('2026-12-28T14:00:00Z', 'raised'), ('2026-12-29T14:00:00Z', 'already_raised')):
+            summary, code = self.make(now=now)
+            self.assertEqual((code, summary['holds'], summary['mutations']), (0, {}, 0), summary)
+            self.assertEqual(summary['standing']['2026-W53'], {'why': 'mix_not_approved', 'ask': said}, summary)
+        self.assertEqual([k for k, _ in self.asks()], ['makeyourmindup:mixask:2026-W53'])
         self.assertEqual((self.creates(), self.words.calls), ([], []))
 
     def test_his_no_on_the_standing_plan_means_no_ask(self):
@@ -1081,6 +1085,9 @@ class MakerTests(unittest.TestCase):
         self.assertEqual((code, summary['holds'], summary['drafted_from']), (1, {'mix_plan_not_reported': 1}, {}),
                          'with no plan at all the week holds loudly, as before')
         self.assertEqual((self.asks(), self.words.calls), ([], []))
+        # His no was about the weeks that plan named, never the weeks after them.
+        summary, _ = self.make(now='2026-12-28T14:00:00Z')
+        self.assertEqual(summary['standing']['2026-W53']['notice'], 'told', summary)
 
     # Which day, which channels
 

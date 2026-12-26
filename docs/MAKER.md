@@ -117,24 +117,22 @@ stopped supplying X drafts when Content Engine took over every caption
 (Ruling, Krish, 2026-11-26).
 
 Inspect `holds`, `standing`, `skipped_weeks` and `drafted_from` together.
-The [standing plan](../specs/standing-plan.json) covers the Mondays of
-2 November through 21 December 2026. The reminder path applies only to
-a listed week while the plan is available and has not been declined.
+The reminders below apply to **every week**. Until 26 December 2026 they
+stopped with the [standing plan](../specs/standing-plan.json)'s last week, 21
+December, so a later week could wait on his yes while each run passed (F141).
+The plan is frozen: never extend it by editing its dates. If he declined it,
+the weeks it names hold with no notice or ask, and no other week does.
 
-| What the maker reads | Inside the standing plan | Outside the standing plan |
-|---|---|---|
-| No reported plan | One missing-plan notice. A second consecutive week can fail the first run. | `mix_plan_not_reported` fails the run. No reminder or request for approval. |
-| No proposed days or no matching approval | One weekly request, subject to the checks below. Verify there is a real proposal before asking Krish. | `mix_not_proposed` or `mix_not_approved` can hold quietly with exit code 0. No reminder. |
-| Valid plan and matching approval | Apply all placement checks. | Apply the same checks. Reminder coverage grants no authority. |
+| What the maker reads | What it does |
+|---|---|
+| No reported plan | One missing-plan notice. A second week running fails that week's first run. |
+| No proposed days or no matching approval | One weekly request, subject to the checks below. Verify there is a real proposal before asking Krish. |
+| Valid plan and matching approval | Apply all placement checks. |
 
 **Year change.** A run covering Sunday 27 and Monday 28 December can skip
-the Sunday in `2026-W52` and hold Monday in `2026-W53`. Friday 1 January
-2027 is still in `2026-W53`. Check the target Monday in [the handoff](../jobs/mix.md)
-instead of relying on a reminder. Never extend the frozen plan by editing its dates.
-[Maker tests](../tests/test_run_maker.py) cover the missing plan and the reported
-plan without a decision.
-
-The following notices apply only inside the covered weeks.
+the Sunday in `2026-W52` and tell about Monday in `2026-W53`. Friday 1 January
+2027 is still in `2026-W53`. [Maker tests](../tests/test_run_maker.py) cover
+the missing plan and the reported plan without a decision.
 
 **The ask.** The first run that finds such a week puts one ask on his list
 through the same report route every proposal of this engine takes: a live

@@ -82,6 +82,38 @@ task. The original technical backlog below remains open, not silently done.
 - [x] **Step 6 (added 2026-10-29).** Protocol 1.16.0, prepaid credits (docs/CONTROL-CENTER-BRIEF.md, "Prepaid credits"): read the directive's `credits` block, spend this engine's share of each pool (ElevenLabs, Apify) on work that moves its objectives, never past `remaining_for_you`, and report each spend in `credits_spent[]` with the report at `schema_version: "1.16.0"`. Nothing made is published without its own approval. *Built 2026-10-29:* `engine/credits.py` reads `credits` (absent means unknown, and nothing is spent), names each pool's share in the runner report, and guards any spend in this process. `build_report(credits_spent=...)` raises a report to 1.16.0 only when it carries a spend, and confirms `features.credits` before sending (`tests/test_credits.py`). The runner holds no generator keys, so the spending itself is `docs/CREDITS.md`, run once a day by the one Claude scheduled session this repository allows (Krish, 2026-10-29: "make an exception for makeyourmindup"; `lanes.json` `claude_sessions`, guarded by `check_lanes`). Apify is a ceiling, not a target (Ruling, Krish, 2026-10-29), chosen by `get_apify_learnings`.
 - [x] **Step 7 (added 2026-11-11).** Protocol 1.20.0, Krish's instruction and the engine's state (docs/ENGINE.md, "Krish's instruction and the engine's state"; Ruling, Krish, 2026-11-11: "make sure I can instruct each one with my next best action and have it get going"). *Built 2026-11-11:* `engine/engine_state.py` reads `krish_instruction`; the runner acks `received` by id; a workspace job prints it first, acts on it inside the walls and acks `started`, `done` or `blocked` with `cc finish --ack`; a second wake the same day reports under `--wake`; and every report that pulls the directive carries `priorities`, `obsessions` (Krish's quotes, checked against their source) and `next_steps`, only once the directive serves `features.engine_state` (`tests/test_engine_state.py`). Left: the first live proof, his instruction from Control Center's Engine drawer acked `received` by the next runner report.
 
+## The whole plan (2026-12-26)
+
+Krish asked on 26 December 2026 for "the full plan for everything, all of it" and chose "All at once" for the order. These are this
+engine's rows, one pull request each. A row is ticked in the pull request that builds it. Nothing here releases a hold, changes the
+North Star or sends anything.
+
+- [x] **Y1a. Every week speaks.** The maker's request for a yes, and its line saying no plan exists, now cover every week. They stopped after the week of 21 December, so the week of 28 December could wait on Krish while every run passed (F141). *In the live report:* a week with no plan leaves one held report naming the command that builds it, and a second such week fails its first run.
+
+- [ ] **Y9a. What boosts cost, in the daily report** (Step 4). The readings are already recorded. A week nobody read stays missing, never zero.
+
+- [ ] **Y1b. The week's plan built by a job.** It runs on GitHub with no model, from content-engine's weekly package. With no finished assets it says so once and fails.
+
+- [ ] **Y7. The first experiment** (Step 3), `site-vs-substack-signup`: its dates and channel, and each side reported against new subscribers. It starts when Krish sets the profile link.
+
+- [ ] **Y2. The last piece of the loop** (Step 1): what each go-live was checked against, two alternatives and why this one wins, in its review record. Then one approved idea followed to its sent post.
+
+- [ ] **Y4. Other people's audiences, every week.** Swaps and partner pieces, each partner with one tagged link, each send and reply recorded. Krish approves and sends every pitch.
+
+- [ ] **Y11. Answer pieces on a schedule,** once it is settled who writes the draft. Waits for Krish's 20 questions.
+
+- [ ] **Y5. The counted subscribe link.** The test plan first. Switching it on waits for Krish, after a signed-out person on a phone has followed it, subscribed, had the welcome email and unsubscribed.
+
+- [ ] **Y3. A weekly forecast, and who leaves.** A reading older than fourteen days fails one run a week. Measuring: built last.
+
+- [ ] **Y9b. Seven checks on Meta advertising** in the paid audit, each unknown until read. Measuring: built last.
+
+- [ ] **Y8. Posts that can be judged** (Step 0.4): the counted link, and on Instagram a keyword reply or one weekly verdict on the profile. Measuring: built last.
+
+- [ ] **Y12. Money.** Renewals each week, and readers who become a Mindmake lead. No target band before two readings. Measuring: built last.
+
+- [ ] **Y10. The market watch** (Step 0.25) prepared as a Codex job and left off until Krish says yes.
+
 ## The architecture upgrade (2026-10-27)
 
 Krish adopted the bulletproof-engine reference for this repository. The plan,
