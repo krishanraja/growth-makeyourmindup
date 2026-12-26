@@ -49,7 +49,7 @@ one, or at U3 to U5 to draft `recover.daily_outreach` (docs/ENGINE.md, "The subs
 - Fit: demonstrated audience interest in this specific story, kept as `fit_evidence`. A senior
   title alone counts for little. A fit score with no evidence is refused.
 - Access: evidence that the route accepts contributions (`access_evidence`).
-- Then speed, less work, likelihood of credit, and delivered reach.
+- Then speed, less work, likelihood of credit, and delivered reach. The weekly rhythm is `jobs/lattice.md`.
 - `publisher_audience` is the publisher's whole audience. `delivered_reach` is what the
   placement delivers. Only the second enters the ranking.
 

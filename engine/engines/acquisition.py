@@ -9,10 +9,12 @@ An approval binds sender, recipient, channel, subject, body and links by digest;
 decision. The outcome ladder records each rung separately: a later rung never implies an earlier one. A decline
 closes the opportunity and suppresses further asks. This module prepares and records. Krish acts.
 """
+import datetime as dt
 import json
 import re
 
 from engine import intensity
+from engine.core import calendar_date, tracked
 from engine.engines import core
 
 KINDS = ('opportunity', 'outreach', 'experiment', 'rule')
@@ -314,6 +316,64 @@ def record_outcome(record, rung, at, evidence_ref):
         if top != 'declined' and (current not in LADDER or LADDER.index(top) > LADDER.index(current)):
             line['state'] = top
     return line
+
+
+def partner_link(opportunity_id, root=core.ROOT):
+    """The one subscribe link for one partner, the same every time it is asked for. Its utm_content is a digest of the
+    opportunity id, so it names nobody, and Substack counts it under `partner` (invariants/sources.json)."""
+    return tracked(intensity.bounds(root)['conversion']['legacy_subscribe_url'], 'partner', 'partners',
+                   asset=opportunity_id, placement='their-audience')
+
+
+def outcome_lines(records, record_id, rung, at, evidence_ref):
+    """The lines that record one rung on one ask. A decline goes through decline(), so the route closes with it."""
+    record = records.get(record_id)
+    if not record or record['kind'] != 'outreach':
+        raise ValueError('no acquisition ask ' + str(record_id))
+    if not (isinstance(evidence_ref, str) and evidence_ref.strip()):
+        raise ValueError('an outcome needs its evidence')
+    opportunity = records.get(record.get('opportunity_id'))
+    if rung == 'declined' and opportunity and not _closed(opportunity):
+        return decline(records, opportunity['id'], at, evidence_ref)
+    return [record_outcome(record, rung, at, evidence_ref)]
+
+
+FOLLOW_UP_DAYS = 60  # one ask, then this long before another (jobs/swaps.md step 1)
+WAITING_ON_KRISH = ('drafted', 'awaiting_approval', 'needs_fresh_decision', 'approved')
+
+
+def lattice(records, now):
+    """The week's reading of the borrowed-audience lane: counts only, never a name."""
+    today = calendar_date(str(now)[:10])
+    since = (today - dt.timedelta(days=7)).isoformat()
+    asks = [r for r in records.values() if r['kind'] == 'outreach']
+    dates = lambda rung: [r['detail']['outcomes'][rung]['at'] for r in asks if rung in r['detail'].get('outcomes', {})]
+    answered = lambda r: set(r['detail'].get('outcomes', {})) & {'replied', 'declined', 'booked', 'live'}
+    unanswered = [r for r in asks if 'sent' in r['detail'].get('outcomes', {}) and not answered(r)]
+    old = [r for r in unanswered
+           if calendar_date(r['detail']['outcomes']['sent']['at']) + dt.timedelta(days=FOLLOW_UP_DAYS) <= today]
+    routes = [r for r in records.values() if r['kind'] == 'opportunity' and not _closed(r)]
+    return {'as_of': today.isoformat(), 'open_routes': len(routes),
+            'routes_with_a_reader_path': sum(has_path(r) for r in routes),
+            'waiting_on_krish': sum(r['state'] in WAITING_ON_KRISH for r in asks),
+            'sent': len(dates('sent')), 'sent_this_week': sum(since < d <= today.isoformat() for d in dates('sent')),
+            'replied': len(dates('replied')), 'declined': sum(r['state'] == DECLINED for r in asks),
+            'live': len(dates('live')), 'unanswered': len(unanswered), 'unanswered_60_days': len(old)}
+
+
+def lattice_line(records, now):
+    """The Monday report's line: what this lane did, and the one thing that would move it."""
+    n = lattice(records, now)
+    if n['waiting_on_krish']:
+        todo = str(n['waiting_on_krish']) + ' draft record' + ('' if n['waiting_on_krish'] == 1 else 's') \
+               + ' waiting for Krish, so no new one is written first'
+    elif n['open_routes']:
+        todo = 'the next step is one draft for the strongest open route'
+    else:
+        todo = 'no route is open, so the next step is to find one'
+    return ("Other people's audiences this week: " + str(n['sent_this_week']) + ' asks recorded as sent. In all: '
+            + str(n['sent']) + ' sent, ' + str(n['replied']) + ' answered, ' + str(n['declined']) + ' declined, '
+            + str(n['live']) + ' live; ' + todo)
 
 
 def decline(records, opportunity_id, at, evidence_ref):
