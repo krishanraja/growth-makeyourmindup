@@ -99,6 +99,12 @@ class ExperimentArmTests(unittest.TestCase):
         self.assertEqual(links['site'], 'https://www.makeyourmindup.ai/?from=ig&src=bio-home&'
                          + links['substack'].split('?')[1],
                          'the page with the one-step sheet, counted on its own, with the same utm tags as the other side')
+        from urllib.parse import parse_qs, urlsplit
+        from engine import route
+        from engine.run import measure
+        tags = {k: v[0] for k, v in parse_qs(urlsplit(links['site']).query).items()}
+        self.assertEqual(route.CHANNEL_BY_FROM[tags['from']], registered()['channel'], 'a source the counter knows')
+        self.assertRegex(tags['src'], measure.COUNTER_SRC, 'a door the counter accepts')
 
 
 if __name__ == '__main__':
