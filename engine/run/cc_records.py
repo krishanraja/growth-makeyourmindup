@@ -56,7 +56,7 @@ SLOTS, MOCKS = 'growth-mix-slots/1', 'growth-mock-manifest/1'
 WEEK_CLAIM = 'growth-week-line-claim/1'
 MAX_CHUNKS = 24  # numbered chunks of one record read before a reader holds loudly
 MAX_MOCK_RECORDS = 48  # numbered mock manifest records (every version's chunks) read before a lane holds loudly
-NO_SPEND = 'this engine has no spend authority, bought no boosts and does not read platform ad spend'
+NO_SPEND = 'this engine has no spend authority and bought no boosts'
 
 
 def record_lines(schema, record):

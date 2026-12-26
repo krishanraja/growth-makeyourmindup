@@ -38,7 +38,7 @@ UNREAD_GOLIVES = 'Could not read its own go-lives, so none with a LinkedIn post 
 SECRET_ENV = ('CONTROL_CENTER_ENGINE_TOKEN', 'GROWTH_ENGINE_TOKEN', 'BUFFER_API_KEY', 'GITHUB_TOKEN')
 STATE_DIR = Path('.scratch') / 'cc'
 WORKSPACE_ONLY = 'Measured only in the publication workspace'
-NO_SPEND = 'this engine has no spend authority, bought no boosts and does not read platform ad spend'
+NO_SPEND = 'this engine has no spend authority and bought no boosts'
 # Which wall each pack kind sits behind, and the event that closes it.
 WALLS = {'daily': ('post', 'published'), 'radar': ('post', 'published'), 'conversion': ('post', 'applied'),
          'pitches': ('send', 'sent'), 'swaps': ('send', 'sent'), 'partners': ('send', 'sent'),
@@ -99,6 +99,22 @@ def week_start(now):
     # Clock changes happen on Sundays, so Monday noon has Monday midnight's offset.
     offset = ny_time(dt.datetime(monday.year, monday.month, monday.day, 17, tzinfo=UTC)).utcoffset()
     return dt.datetime(monday.year, monday.month, monday.day, tzinfo=dt.timezone(offset)).astimezone(UTC)
+
+
+def boosts_objective(root, now):
+    """paid_boosts_usd for the last whole New York week, from the boosts Codex read in Krish's ads accounts
+    (engines/records/measurement.jsonl). Missing with its reason unless the whole week is known, never zero for unread
+    (engine/run/paid_audit.py boost_spend)."""
+    from .run.paid_audit import RECORDS, boost_spend, read_records
+    end = week_start(now)
+    start = week_start(end - dt.timedelta(days=1))
+    try:
+        found = boost_spend(read_records(Path(root) / RECORDS), ny_time(start).date())
+    except (OSError, ValueError, KeyError, TypeError):
+        return objective('paid_boosts_usd', reason='The boost readings could not be read; ' + NO_SPEND)
+    if found['value'] is None:
+        return objective('paid_boosts_usd', reason=found['reason'] + '. ' + NO_SPEND[0].upper() + NO_SPEND[1:])
+    return objective('paid_boosts_usd', found['value'], 'measured', window_start=start, window_end=end)
 
 
 # The loop
@@ -702,7 +718,7 @@ def runner_report(root, run_id, now, checks, mode='live', directive_pulled=False
     holds += pilot_holds
     objectives = [
         objective('new_subscribers', reason=WORKSPACE_ONLY + '; a GitHub runner cannot read the Substack dashboard'),
-        objective('paid_boosts_usd', reason=WORKSPACE_ONLY + '; ' + NO_SPEND)]
+        boosts_objective(root, now)]
     report = build_report(run_id, mode, now, rev or revision(root), now, 'degraded' if failed else 'held',
                           objectives, activity, proposals, list(events), holds,
                           state=engine_state.fields(root, gap, directive, acks), withdrawn=withdrawn)
@@ -979,7 +995,7 @@ def workspace_report(job, run_id, now, envelopes=(), queue=None, observations=No
         extra = len(holds) - 39
         holds = holds[:39] + [{'reason': str(extra) + ' more holds', 'detail': 'Full list in the local queue'}]
     goal = new_subscribers(observations, now)
-    objectives = [goal, objective('paid_boosts_usd', reason=NO_SPEND[0].upper() + NO_SPEND[1:])]
+    objectives = [goal, boosts_objective(root, now)]
     events = completion_events(completions, now)
     told, acks = engine_state.report_part(directive, now, job, seen, acted, started_at)
     activity = [{'line': intensity.gap_line(gap)}] + [{'line': line} for line in told]
