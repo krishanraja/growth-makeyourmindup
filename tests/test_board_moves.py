@@ -13,6 +13,7 @@ GET /api/board/<Monday>/pieces. This engine follows it three ways:
 Every word, id and date here is synthetic; nothing reaches content.krishraja.com or api.buffer.com.
 """
 import datetime as dt
+import hashlib
 import unittest
 import unittest.mock
 
@@ -50,9 +51,10 @@ class BindingFollowsTheBoard(unittest.TestCase):
                              'placements': [{'channel': 'x', 'format': 'meme'}, {'channel': 'instagram', 'format': 'meme'}]}}
 
     def test_an_option_content_engine_wrote_binds_by_the_name_the_board_gives_it_with_the_files_he_approved(self):
-        yes = approved('sat', 'lamp', concept_id='meme-lamp', files=['a' * 64, 'b' * 64])
+        yes = approved('sat', 'lamp', concept_id='meme-lamp', files=['a' * 64, 'b' * 64], words={})
         self.assertEqual(autorelease.bound_options({}, [yes], self.PLANNED), {'sat': {'meme-lamp': 'instagram:meme, x:meme'}})
         for why, row in (('no name', approved('sat', 'lamp')), ('no yes on the files', dict(yes, files=None)),
+                         ('no words with the yes', dict(yes, words=None)),
                          ('one file changed', dict(yes, files=['a' * 64, 'c' * 64])),
                          ('one file more', dict(yes, files=['a' * 64, 'b' * 64, 'c' * 64])),
                          ('not a list of names', dict(yes, files=[1, None])),
@@ -60,6 +62,21 @@ class BindingFollowsTheBoard(unittest.TestCase):
             self.assertEqual(autorelease.bound_options({}, [row], self.PLANNED), {}, why)
         unfinished = {'meme-lamp': dict(self.PLANNED['meme-lamp'], ready=False, mock_sha256=[])}
         self.assertEqual(autorelease.bound_options({}, [dict(yes, files=[])], unfinished), {})
+
+    def test_a_post_says_only_the_words_he_approved_with_the_subscribe_line_at_most(self):
+        sha = lambda text: hashlib.sha256(text.encode('utf-8')).hexdigest()
+        said = {'x': {'words_sha256': sha('Channel words.')}, 'x:meme': {'words_sha256': sha('Caf\u00e9 words.')},
+                'youtube': {'words_sha256': sha('Video words.'), 'title_sha256': sha('A title')}}
+        ok = lambda *post: autorelease.words_approved({'mix': {'words': {'meme-lamp': said}}}, *post)
+        self.assertTrue(ok('meme-lamp', 'x', 'meme', 'Caf\u00e9 words.'), 'the caption for its format comes first')
+        self.assertTrue(ok('meme-lamp', 'x', 'meme', 'Caf\u00e9 words.\nSubscribe: https://example.org/subscribe?utm_source=x'))
+        self.assertTrue(ok('meme-lamp', 'x', 'single-image', 'Channel words.'))
+        self.assertTrue(ok('meme-lamp', 'youtube', 'short', 'Video words.', 'A title'))
+        self.assertTrue(ok('meme-other', 'x', 'meme', 'Anything.'), 'an option Growth offered has no words on the board')
+        for post in (('meme-lamp', 'x', 'meme', 'Channel words.'), ('meme-lamp', 'x', 'meme', 'Caf\u00e9 words.\nMore.'),
+                     ('meme-lamp', 'threads', 'meme', 'Channel words.'), ('meme-lamp', 'x', 'meme', None),
+                     ('meme-lamp', 'youtube', 'short', 'Video words.', 'Other'), ('meme-lamp', 'youtube', 'short', 'Video words.')):
+            self.assertFalse(ok(*post), post)
 
     def test_an_option_growth_offered_keeps_binding_by_its_own_id_beside_the_new_name(self):
         row = approved('tue', 'meme-a', concept_id='meme-meme-a', files=None)

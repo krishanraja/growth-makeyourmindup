@@ -991,6 +991,9 @@ def make_week(work, monday, days, decisions, proposals, folder, cfg, voices):
                 continue
             if work.out_of_time():
                 raise Stop('maker_out_of_time')
+            if manifest is not None and cid in (state['mix'].get('words') or {}) and not autorelease.words_approved(
+                    state, cid, channel, slot['format'], *caption_of(manifest, cid, channel, slot['format'])):
+                raise Held('words_not_approved')  # the board has other words approved since this plan was read
             found = work.carrying(channel, concept['claim'])
             done.add((cid, channel))  # taken before any draft is saved: one run never makes two
             if found:

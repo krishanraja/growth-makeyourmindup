@@ -820,6 +820,10 @@ class Run:
         if outside_mix(state, fields['concept_id'], fields['channel'], fields['format'], due):
             # Nothing outside the mix he approved on the board goes out (Ruling, Krish, 2026-10-30).
             return self.hold('scheduled_outside_mix' if live else 'outside_approved_mix', loud=live)
+        if status != 'sent' and not words_approved(state, fields['concept_id'], fields['channel'], fields['format'],
+                                                   post.get('text'), (post.get('metadata') or {}).get('title')):
+            # His final yes covers these words: words he approved since, or a draft made before them, never go out.
+            return self.hold('scheduled_words_not_approved' if live else 'words_not_approved', loud=live)
         line_fields = {key: fields[key] for key in ('slot_id', 'format', 'due_at', 'link_placement', 'publish_mode',
                                                     'buffer_draft_id')}
         try:
@@ -1267,9 +1271,11 @@ def mix_binding(cc, board, monday, parts, read, cfg, root):
         notes = {key: {cid: offday.note_parts(next((r.get('note') for r in approved
                                                      if r['day'] == key and option_concept(r, kept, planned) == cid), None))
                        for cid in row} for key, row in options.items()}
+        words = {row['concept_id']: row['words'] for row in approved
+                 if row.get('concept_id') in planned and option_concept(row, kept, planned) == row['concept_id']}
         return {'mix_sha256': offday.mix_sha256(chosen), 'days': chosen, 'at': max(str(r.get('approved_at') or '') for r in approved) or None,
                 'options': options, 'concepts': sorted({cid for row in options.values() for cid in row}),
-                'notes': notes, 'by': 'option'}, None
+                'notes': notes, 'words': words, 'by': 'option'}, None
     if pressed is None or pressed['approved'] is not True:
         return None, _held('mix_not_approved', 'mix_not_approved', loud=False)
     if pressed['mix_sha256'] != sha or pressed['days'] != days or offday.mix_sha256(pressed['days']) != sha:
@@ -1293,14 +1299,14 @@ def option_concept(row, kept, planned=None):
     """The concept of this week's plan that one approved board option is, or None. Pure; fails closed.
 
     An option content-engine wrote has its own id on the board and another name in the plan its weekly package built, so
-    the board's row carries that name (`concept_id`) and the sha256 of every file his final yes covers (`files`). It
-    counts only when the plan holds that concept with exactly those files: with no yes on the files, or files changed
-    since, it is not approved. Any other option is one Growth proposed, under the id Growth gave it."""
+    the board's row carries that name (`concept_id`), the sha256 of every file his final yes covers (`files`) and of
+    its words on each channel (`words`, held to each post by words_approved). It counts only when the plan holds that
+    concept with exactly those files: with no yes on the files, or files changed since, it is not approved. Any other option is one Growth proposed, under the id Growth gave it."""
     concept = (planned or {}).get(row.get('concept_id'))
     if concept is not None:
         files = row.get('files')
         good = concept.get('ready') and isinstance(files, list) and all(isinstance(f, str) for f in files) \
-            and sorted(files) == sorted(concept['mock_sha256'])
+            and sorted(files) == sorted(concept['mock_sha256']) and isinstance(row.get('words'), dict)
         return concept['concept_id'] if good else None
     return row['option_id'] if row['option_id'] in _proposed(kept) else None
 
@@ -1319,6 +1325,26 @@ def bound_options(kept, approved, planned=None):
             {p['channel'] + ':' + p['format'] for p in planned[cid]['placements']})}
         options.setdefault(row['day'], {})[cid] = offday.option_format(o)
     return {key: line for key, line in sorted(options.items()) if line}
+
+
+def words_approved(state, concept_id, channel, fmt, words, title=None):
+    """Whether a post says exactly what his final yes on the board covers, for an option content-engine wrote. Any other
+    option has no words on the board and passes. Pure; fails closed.
+
+    The board gives the sha256 of the caption, and of its title where it has one, under the caption's own key
+    ("channel:format", then the channel). A post may add only the subscribe route line the maker adds."""
+    from engine.run.maker import without_route
+    binding = state.get('mix') if isinstance(state, dict) else None
+    known = (binding.get('words') if isinstance(binding, dict) else None) or {}
+    if concept_id not in known:
+        return True
+    signed = known[concept_id].get(str(channel) + ':' + str(fmt)) or known[concept_id].get(channel)
+    if not isinstance(signed, dict) or not isinstance(words, str):
+        return False
+    sha = lambda text: hashlib.sha256(text.encode('utf-8')).hexdigest()
+    if signed.get('words_sha256') not in (sha(words), sha(without_route(words))):
+        return False
+    return channel != 'youtube' or (isinstance(title, str) and signed.get('title_sha256') == sha(title))
 
 
 def note_for(state, concept_id, due):

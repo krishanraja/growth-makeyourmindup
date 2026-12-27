@@ -1216,6 +1216,19 @@ class MakerTests(unittest.TestCase):
         self.assertEqual(self.creates(), [])
         self.assertEqual((summary['holds'], summary['loud'], code), ({'note_needs_krish': 4}, ['note_needs_krish'], 1), summary)
 
+    def test_a_draft_is_made_only_in_the_words_his_yes_on_the_board_covers(self):
+        files = {c['concept_id']: list(c['mock_sha256']) for c in self.plan['concepts']}
+        for said, made in (('New words he approved since.', False), (WORDS, True)):
+            sha, title = (hashlib.sha256(s.encode('utf-8')).hexdigest() for s in (said, TITLE))
+            self.noted(None)
+            for row in self.board.approved:
+                row.update(concept_id=row['option_id'], files=files[row['option_id']],
+                           words={c: {'words_sha256': sha, 'title_sha256': title}
+                                  for c in ('x', 'threads', 'instagram', 'facebook', 'tiktok', 'youtube')})
+            summary, code = self.make()
+            self.assertEqual(bool(self.creates()), made, summary)
+            self.assertEqual('words_not_approved' in summary['holds'], not made, summary)
+
     def test_without_his_words_the_brief_is_unchanged(self):
         self.noted(None)
         summary, code = self.make()

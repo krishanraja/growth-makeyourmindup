@@ -7,6 +7,7 @@ itself proposes from its own kept plan, and only inside it. Every word, id, dige
 nothing reaches content.krishraja.com, controlcenter.krishraja.com or api.buffer.com.
 """
 import copy
+import hashlib
 import unittest
 from unittest import mock
 
@@ -18,7 +19,7 @@ except ImportError:  # run as tests.test_board_mix
     from tests.test_run_autorelease import Fixture
 
 from engine import offday
-from engine.run import autorelease, board_tick
+from engine.run import autorelease, board_tick, maker
 from tests.decision20 import setUpModule, tearDownModule  # noqa: F401  (release mechanics, decision 20 unsigned)
 
 WEEK = '2026-11-09'
@@ -188,20 +189,31 @@ class EachOptionApproved(T.ReleaseBase):
         self.assertEqual(summary['holds'], {'mix_not_approved': 1} if not others else {'outside_approved_mix': 1}, summary)
         self.assertEqual(self.buf.mutations(), [])
 
-    def test_an_option_under_the_boards_own_id_releases_only_with_the_files_he_approved(self):
+    def test_an_option_under_the_boards_own_id_releases_only_with_the_files_and_words_he_approved(self):
         self.stage.propose()
         concept = self.stage.concept
         row = next(r for r in self.stage.board.approve(self.stage.plan) if r['option_id'] == concept['concept_id'])
         named = dict(row, id='off-' + row['day'] + '-lamp', option_id='lamp', concept_id=concept['concept_id'])
+        caption = maker.without_route(T.WORDS)
+        signed = lambda text: {'x': {'words_sha256': hashlib.sha256(text.encode('utf-8')).hexdigest()}}
+        named['words'] = signed(caption)
         self.stage.hand_derived()
         for files in (None, ['f' * 64]):
             self.stage.board.approved = [dict(named, files=files)]
             summary, code = self.release()
             self.assertEqual((code, summary['holds']), (0, {'mix_not_approved': 1}), summary)
         self.assertEqual(self.buf.mutations(), [])
-        self.stage.board.approved = [dict(named, files=list(concept['mock_sha256']))]
+        named['files'] = list(concept['mock_sha256'])
+        self.stage.board.approved = [dict(named, words=signed('New words he approved since.'))]
+        summary, code = self.release()
+        self.assertEqual((code, summary['holds']), (0, {'words_not_approved': 1}), summary)
+        self.assertEqual(self.buf.mutations(), [])
+        self.stage.board.approved = [named]
         summary, code = self.release()
         self.assertEqual((code, summary['slots']), (0, {'scheduled': 1}), summary)
+        self.stage.board.approved = [dict(named, words=signed('New words he approved since.'))]
+        summary, code = self.release()
+        self.assertEqual((code, summary['holds']), (1, {'scheduled_words_not_approved': 1}), 'already scheduled: loud')
 
     def test_an_unrelated_approved_option_cannot_fall_back_to_the_weekly_press(self):
         self.stage.propose()

@@ -261,10 +261,12 @@ def board_offdays(listed):
                     # meme text to put above the meme video"): used word for word, never paraphrased.
                     'note': row.get('note') if isinstance(row.get('note'), str) else None,
                     # The name content-engine's weekly package gives this option in Growth's plan, and the sha256 of
-                    # each file his final yes covers. Both are absent while that package is off, and no yes on the
+                    # each file his final yes covers. All three are absent while that package is off, and no yes on the
                     # files is None (autorelease.option_concept).
                     'concept_id': row.get('concept_id') if isinstance(row.get('concept_id'), str) else None,
                     'files': row.get('files') if isinstance(row.get('files'), list) else None,
+                    # {channel: {words_sha256, title_sha256?}}: the words that yes covers (autorelease.words_approved).
+                    'words': row.get('words') if isinstance(row.get('words'), dict) else None,
                     'approved_at': row.get('approved_at'),
                     # Where its day lives (content-engine offday_items, 2026-11-12): the date the board says it is on,
                     # the item and its version, and the day he moved it from, if he did.

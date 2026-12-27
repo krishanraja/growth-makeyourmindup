@@ -165,6 +165,11 @@ and a stop require different responses. See the [weekly handoff](../jobs/mix.md)
   those files. No yes on the files, or a changed file, means not approved. The
   limits of two to six options a day do not apply to them. If the board says
   `concepts_read` is false, the names could not be read and the week holds.
+  The row’s `words` carry the sha256 of the caption his yes covers on each
+  channel, and of the YouTube title. The maker makes no draft from other words,
+  and release holds a draft that says anything else (`words_not_approved`); only
+  the subscribe line may be added. If he approves new words, read the package
+  again (`again`). A draft already made with the old words stays held.
   No match gives `mix_not_approved` even if a weekly approval also exists.
   Never use the old day to justify a post.
 - **Earlier weekly approvals.** Only when there are no individual approvals
