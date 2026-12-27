@@ -158,6 +158,13 @@ def is_rest_day(when, root=ROOT):
         return True
 
 
+def lane_formats(lane, channel):
+    """The formats a lane may take on a channel: its placement in mix.json, then a short video in place of a carousel for
+    an idea content-engine finished as one video (a voiceover), which no carousel can carry."""
+    fmt = lane['placements'][channel]
+    return (fmt, 'short-video') if fmt == 'carousel' and lane['source'] == 'ideas' else (fmt,)
+
+
 def week_days(week_of):
     day = calendar_date(week_of)
     if day.weekday() != 0:
@@ -318,8 +325,12 @@ def ready(concept):
 
 # The plan
 
-def plan(inventory, week_of, ideas=(), mocks=None, learned=None, root=ROOT, urgency=None):
-    """The week's mix, its concepts and the one plan proposal for Krish."""
+def plan(inventory, week_of, ideas=(), mocks=None, learned=None, root=ROOT, urgency=None, fits=None):
+    """The week's mix, its concepts and the one plan proposal for Krish.
+
+    fits: {concept_id: {channel: format}} for each concept whose finished files are known (run/weekplan.py
+    placements_that_fit): it is placed on those channels only, in that format, so no slot goes to a post that would be
+    held. A concept not named there is placed as mix.json says."""
     cfg = load(root)
     week = week_days(week_of)
     caps = targets(root, urgency)
@@ -336,6 +347,9 @@ def plan(inventory, week_of, ideas=(), mocks=None, learned=None, root=ROOT, urge
         # A past piece is in no list of ideas, so the day of its carousel comes with its finished files.
         given_day = ((mocks or {}).get(concept['concept_id']) or {}).get('day')
         concept['on'] = given_day if given_day in ON_DAYS else None
+    fits = fits or {}
+    for concept in (c for pool in pools.values() for c in pool if c['concept_id'] in fits):
+        concept['open'] = set(concept['open']) & set(fits[concept['concept_id']])
     slots, shortfalls, used = [], [], {}
     for channel in cfg['channels']:
         target, floor = caps[channel]
@@ -349,6 +363,8 @@ def plan(inventory, week_of, ideas=(), mocks=None, learned=None, root=ROOT, urge
             fmt = cfg['lanes'][lane_name]['placements'][channel]
             pick = pick or next((c for c in pools[lane_name] if channel in c['open'] and c['concept_id'] not in seen
                                  and not c.get('on')), None)
+            if pick:
+                fmt = fits.get(pick['concept_id'], {}).get(channel, fmt)
             slot = {'slot_id': (channel + '-' + day.isoformat() + '-' + t.replace(':', '')),
                     'channel': channel, 'format': fmt, 'lane': lane_name, 'day': DAYS[day.weekday()],
                     'due_at': due_at(day, t), 'concept_id': pick['concept_id'] if pick else None}
@@ -473,6 +489,11 @@ def _sections(mix, cfg):
         formats.setdefault(', '.join(CHANNEL_NAMES[c] + ' ' + lane['placements'][c] for c in channels), []).append(
             LANE_NAMES.get(n, n))
     lines.append('Formats: ' + '; '.join(' and '.join(names) + ' as ' + where for where, names in formats.items()) + '.')
+    # The words he reads name each post placed in a lane's other format; a plan with none reads as it always has.
+    other = [s for s in mix['slots'] if s['format'] != cfg['lanes'][s['lane']]['placements'][s['channel']]]
+    if other:
+        lines.append('Made as a video, so posted as one: ' + '; '.join(sorted(
+            {CHANNEL_NAMES[s['channel']] + ' ' + s['format'] + ' ' + str(s['concept_id']) for s in other})) + '.')
     if mix['moved']:
         lines.append('Learned from last week: ' + '; '.join(
             LANE_NAMES.get(n, n) + ' ' + str(m['from']) + ' to ' + str(m['to']) + ' on ' + str(m['judged']) + ' judged posts'

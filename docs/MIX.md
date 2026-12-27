@@ -92,6 +92,13 @@ order the ideas are listed, and the slot takes the idea's lane. If the day is
 full on a channel, the idea is left off that channel. Ideas with no day fill the
 other slots as before.
 
+A finished idea is planned only on channels its files and captions allow, by the
+maker's own rule. YouTube takes a video, so an idea made only of pictures gets no
+YouTube slot. Instagram takes a carousel of two or more pictures for good news and
+practical advice; an idea made as one video goes there as a short video, and the
+plan Krish reads names it. A video is a file with a time in `mock_covers`.
+A channel with no caption is left out. The slot stays for another idea.
+
 The reasons ride into each post's review record in Control Center. They are never
 a gate: a concept with none, or with one that cannot be read, is made and posted
 as before, and its record says nobody recorded why. A wake of type

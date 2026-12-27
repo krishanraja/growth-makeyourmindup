@@ -49,16 +49,17 @@ class FakeBoard:
 
 
 def package(finished=6, **extra):
-    """content-engine's weekly package, synthetic: the first `finished` concepts of the week have their files."""
+    """content-engine's weekly package, synthetic: the first `finished` concepts of the week have their files,
+    each one video with its cover time."""
     first = mix.plan(inventory_of(0), WEEK, ideas(), urgency=4)
-    mocks, files, captions = {}, {}, {}
+    mocks, files, captions, covers = {}, {}, {}, {}
     for n, concept in enumerate(first['concepts'][:finished]):
         digest = '%064x' % (5000 + n)
         mocks[concept['concept_id']] = {'claim': concept['claim'], 'mock_sha256': [digest]}
-        files[digest] = 'SyntheticDriveFile%04d' % n
+        files[digest], covers[digest] = 'SyntheticDriveFile%04d' % n, 1000
         captions[concept['concept_id']] = {p['channel']: {'words': SECRET} for p in concept['placements']}
     return dict({'schema': weekplan.SCHEMA, 'week_of': WEEK, 'ideas': ideas(), 'mocks': mocks, 'mock_files': files,
-                 'mock_captions': captions}, **extra)
+                 'mock_captions': captions, 'mock_covers': covers}, **extra)
 
 
 class WeekPlanTests(unittest.TestCase):
@@ -303,6 +304,39 @@ class WeekPlanTests(unittest.TestCase):
         for day in ('sun', None, 3):
             bad = package(mocks={'meme-meme-0': {'claim': 'x', 'mock_sha256': [], 'day': day}})
             self.assertEqual(self.run_it(bad)[0]['error'], 'package_mocks')
+
+    def test_a_finished_idea_is_placed_only_where_its_files_can_go_and_a_video_goes_to_instagram_as_one(self):
+        sha = lambda n: '%064x' % (7000 + n)
+        said = lambda *channels: {c: {'words': SECRET} for c in channels}
+        every = ('instagram', 'youtube', 'x')
+        listed = [dict(i, day='tue') for i in ideas() if i['idea_id'] in ('meme-0', 'news-0', 'move-0', 'move-1')]
+        mocks = {'level-up-move-0': [sha(1), sha(2)],  # a voiceover: one video and its cover picture
+                 'level-up-move-1': [sha(n) for n in range(10, 15)],  # an explainer: five pictures
+                 'positive-news-news-0': [sha(3)],  # a video whose caption for YouTube is missing
+                 'meme-meme-0': [sha(4)]}  # a still
+        given = package(ideas=listed, mocks={c: {'claim': 'Synthetic claim.', 'mock_sha256': m, 'day': 'tue'} for c, m in mocks.items()},
+                        mock_files={s: 'SyntheticDriveFile' + s[-4:] for m in mocks.values() for s in m},
+                        mock_covers={sha(1): 1000, sha(3): 1000},
+                        mock_captions=dict({c: said(*every) for c in mocks}, **{'positive-news-news-0': said('instagram', 'x')}))
+        self.assertEqual(weekplan.placements_that_fit(given), {
+            'level-up-move-0': {'instagram': 'short-video', 'youtube': 'short-video', 'x': 'text'},
+            'level-up-move-1': {'instagram': 'carousel', 'x': 'text'},
+            'positive-news-news-0': {'instagram': 'short-video'},
+            'meme-meme-0': {'instagram': 'meme', 'x': 'meme'}})
+        summary, code = self.run_it(given)
+        self.assertEqual((code, summary['plan'], summary['concepts']['ready']), (0, 'handed_off', 4), summary)
+        body = json.loads((self.tmp / 'payload.json').read_text())
+        placed = {c['concept_id']: {p['channel']: p['format'] for p in c['placements']} for c in body['concepts'] if c['mock_sha256']}
+        self.assertEqual(placed['level-up-move-0'], {'instagram': 'short-video', 'youtube': 'short-video'}, 'X has one slot that day')
+        self.assertEqual((placed['level-up-move-1'], placed['positive-news-news-0']), ({'instagram': 'carousel'}, {'instagram': 'short-video'}))
+        line = 'Made as a video, so posted as one: Instagram short-video level-up-move-0; Instagram short-video positive-news-news-0.'
+        self.assertIn(line, json.dumps(self.cc.reports), 'the plan he reads says so')
+        self.assertNotIn('Made as a video', json.dumps(mix.plan(inventory_of(0), WEEK, ideas())), 'any other plan reads as before')
+        # The same swap is refused where it is not one: a past piece's carousel, or a format that is no lane's.
+        lanes = mix.load()['lanes']
+        self.assertEqual(mix.lane_formats(lanes['repurposed_carousel'], 'instagram'), ('carousel',))
+        self.assertEqual(mix.lane_formats(lanes['meme'], 'instagram'), ('meme',))
+        self.assertEqual(mix.lane_formats(lanes['level_up'], 'x'), ('text',))
 
     def test_a_week_that_is_over_is_refused_by_the_handoff(self):
         summary, code = self.run_it(package(), now='2026-11-17T12:00:00Z')

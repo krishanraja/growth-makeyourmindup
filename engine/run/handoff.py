@@ -375,7 +375,7 @@ def validate_mix_plan(value, root=None):
     for slot in slots:
         _closed(slot, MIX_SLOT_KEYS, where='mix_slot')
         if slot['channel'] not in channels or slot['lane'] not in lanes or slot['day'] not in days \
-                or slot['format'] != lanes[slot['lane']]['placements'][slot['channel']] \
+                or slot['format'] not in mix_rules.lane_formats(lanes[slot['lane']], slot['channel']) \
                 or not isinstance(slot['slot_id'], str) or not SLOT_ID.match(slot['slot_id']) \
                 or not (slot['concept_id'] is None or (isinstance(slot['concept_id'], str)
                                                        and CONCEPT_ID.match(slot['concept_id']))) \
@@ -407,7 +407,7 @@ def validate_mix_plan(value, root=None):
               and all(isinstance(h, str) and HEX64.match(h) for h in concept['mock_sha256'])
               and isinstance(concept['placements'], list) and concept['placements']
               and all(isinstance(p, dict) and set(p) == {'channel', 'format'} and p['channel'] in channels
-                      and p['format'] == lanes[concept['lane']]['placements'][p['channel']]
+                      and p['format'] in mix_rules.lane_formats(lanes[concept['lane']], p['channel'])
                       for p in concept['placements']))
         if not ok:
             raise PayloadRejected('bad_concept')
