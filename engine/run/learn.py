@@ -225,7 +225,7 @@ def main(argv=None, buffer=None, make_client=None, out=print, root=ROOT, environ
         tally[row['verdict']] += 1
     out('learn: week of ' + doc['judged_week_of'] + ' for the plan of ' + doc['for_week_of'] + '; '
         + str(doc['counts']['posts_in_week']) + ' posts, ' + str(doc['counts']['from_the_mix'])
-        + ' from the mix; by subscribers ' + ' '.join(k + '=' + str(v) for k, v in tally.items())
+        + ' from the mix; by sign-up signals ' + ' '.join(k + '=' + str(v) for k, v in tally.items())
         + ('; index holds ' + ','.join(sorted(holds)) if holds else '')
         + '; subscribers by source ' + doc['subscribers_by_source']['read']
         + '; board ' + doc['counts']['board'] + ' ' + ' '.join(k + '=' + str(v) for k, v in doc['counts']['kinds'].items()))

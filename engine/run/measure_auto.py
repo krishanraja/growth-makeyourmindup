@@ -366,14 +366,14 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
         if quiet:
             activity.append({'line': 'No sent posts seen on: ' + ', '.join(quiet)})
     for cid, info in sorted(channels.items()):
-        activity.append({'line': cid + ': ' + count(info['posts'], 'post') + '; by subscribers '
+        activity.append({'line': cid + ': ' + count(info['posts'], 'post') + '; by sign-up signals '
                          + ', '.join(k + ' ' + str(v) for k, v in info['verdicts'].items())
                          + '; engagement, supporting only, on ' + str(info['indicator'] or 'no metric')
                          + ' at ' + str(info['window_hours']) + ' hours, channel median '
                          + ('not available' if info['median'] is None else str(info['median'])) + ' over '
                          + count(info['mature'], 'settled post') + ('; baseline, new channel' if info['new'] else '')
                          + '; ' + ', '.join(k + ' ' + str(v) for k, v in info['engagement_verdicts'].items())})
-    activity.append({'line': 'Verdicts by subscribers (GA4 sign-ups on each post\'s own utm_content over its first 7 '
+    activity.append({'line': 'Verdicts by sign-up signals, not confirmed subscribers (GA4 sign-ups on each post\'s own utm_content over its first 7 '
                      'days; Ruling, Krish, 2026-11-12): ' + ', '.join(k + ' ' + str(v) for k, v in counts.items())
                      + '. Association only. Confirmed organic subscriptions per eligible referred reader and '
                      'consented return are unknown. These sources lack a verified reader and confirmation join.'})
@@ -384,7 +384,7 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
         if item['code']:
             why[item['code']] = why.get(item['code'], 0) + 1
     if why:
-        activity.append({'line': 'Insufficient by subscribers because: '
+        activity.append({'line': 'Insufficient by sign-up signals because: '
                          + ', '.join(INSUFFICIENT[k] + ' ' + str(why[k]) for k in INSUFFICIENT if k in why)})
     engaged = dict.fromkeys(VERDICTS, 0)
     for item in results:

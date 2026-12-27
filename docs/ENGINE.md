@@ -319,6 +319,9 @@ establishes a confirmed subscription for an individual placement. Keep
 that rate unknown unless the publication can supply the permitted cohort
 evidence.
 
+The site's own `signup` count is not a subscriber either. It means Substack
+accepted the request. No verdict, weight or forecast reads it.
+
 ## Relationships and experiments
 
 Maintain a UTF-8 JSON event array in ignored scratch state, with event_id,
@@ -345,7 +348,9 @@ and enough distinct qualified observations; it never automatically kills
 or scales a channel. Krish reviews the predeclared rule.
 
 An experiment with `arms` takes turns by the week (`engine/experiment_arms.py`).
-`site-vs-substack-signup` is the first, and it has Krish's yes. He starts it by
+`site-vs-substack-signup` is the first, and it has Krish's yes. Do not start it
+until a sign-up made on the site has been seen on Substack's own subscriber list.
+On 27 December 2026 one was accepted and did not show there. He starts it by
 setting the Instagram profile link on a Monday. Then record the dates:
 
 ```powershell

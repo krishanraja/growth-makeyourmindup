@@ -112,6 +112,7 @@
       "minimum_observations": 6,
       "sampling_note": "Read daily: at least six comparable days in each weekly arm. A directional read, not statistical power; extend to four weeks if the gap is under a fifth.",
       "ruling": "Ruling (Krish, 2026-12-01): \"Yes to all\" to the site vs Substack sign-up test.",
+      "before_start": "Do not start it until a sign-up made on the site has been seen on Substack's own subscriber list: one on 27 December 2026 was accepted and did not show there",
       "channel": "instagram",
       "arms": [
         {

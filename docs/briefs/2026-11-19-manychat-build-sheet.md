@@ -91,9 +91,9 @@ tick Step 0.4 only then. The two-week clock starts the Monday after.
 
 Kept by the measure job (`engine/run/measure.py keyword_ledger`, in the ignored `.scratch/measure/keyword-ledger.json`),
 one row per row of `specs/keywords.json` `armed_posts`: views and comments from Buffer, `go:subscribe` (opened Brain
-Food), `signup` (joined) and article visits from the cover counter at `from` and `src`, read through Control Center,
+Food), `signup` (a request Substack accepted, not yet a subscriber) and article visits from the cover counter at `from` and `src`, read through Control Center,
 GA4 sessions and sign-ups on the DM's `utm_content`, and ManyChat's runs, sent and clicks, read by a person in
 ManyChat's own automation stats each Friday. Every cell is a dated reading or unknown with why, never zero for a reading
 nobody took. The report carries one counts-only line a post: "BRIEF on <piece>: <views> views, <comments> asked,
-<arrivals> opened Brain Food, <signups> joined. Unknown: <field> (<why>)." The cover counter reaches this engine only
+<arrivals> opened Brain Food, <signups> sign-up requests accepted. Unknown: <field> (<why>)." The cover counter reaches this engine only
 once Control Center serves it in the directive (`features.site_counts`); until then those cells say so.
