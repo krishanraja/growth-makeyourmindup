@@ -799,6 +799,10 @@ CELL_WORDS = {'views': 'views', 'comments': 'comments', 'arrivals': 'opened Brai
 # accepts the site's request (its lib/free-signup.ts), which is not yet a subscriber: on 27 December 2026 one was counted
 # and never reached Substack's list. Only Substack's own count says who subscribed, and no verdict or forecast reads this.
 COUNTER_CELLS = {'arrivals': 'go:subscribe', 'signups': 'signup', 'article_visits': 'visit'}
+# When the site counted no sign-ups: (the day it stopped, the first whole day it counted again, or None), in the counter's
+# own UTC days. Every Subscribe button opens Substack's page since 27 December 2026, 13:16 UTC (makeyourmindup #150, on
+# Krish's yes), so nothing there writes `signup`. Those days are not measured, never zero.
+SIGNUPS_NOT_COUNTED = (('2026-12-27', None),)
 COUNTER_OFF = ('Control Center does not serve the cover counter yet (its directive has no features.site_counts), '
                'so no counter reading was taken')
 NO_DIRECTIVE = 'no directive was pulled (a dry run), and no kept counter reading was found'
@@ -855,6 +859,15 @@ def counter_from(raw):
     reason = raw.get('reason') if isinstance(raw.get('reason'), str) else None
     return {'from_day': start, 'to_day': end, 'read_on': read_on, 'complete': raw.get('complete') is True,
             'reason': ' '.join(reason.split())[:200] if reason else None, 'rows': rows, 'dropped': dropped}, None
+
+
+def signups_stopped(start, end):
+    """(the day the site stopped counting sign-ups, whether none of these days was counted) for a read from start to end,
+    or None when it counted on every day of it."""
+    for stopped, again in SIGNUPS_NOT_COUNTED:
+        if stopped <= end and (again is None or start < again):
+            return stopped, start > stopped and (again is None or end < again)
+    return None
 
 
 def armed_posts(root=ROOT):
@@ -955,6 +968,9 @@ def _counter_cells(row, counter, counter_why, from_value):
         out[cell] = _cell(sum(r['n'] for r in counter['rows'] if r['event'] == event and r['from'] == from_value
                               and r['src'] == row['src'] and start <= r['day'] <= counter['to_day']),
                           read_on=counter['read_on'], window=window)
+    stopped = signups_stopped(start, counter['to_day'])
+    if stopped:
+        out['signups'] = _cell(reason='not measured: the site stopped counting sign-ups on ' + stopped[0])
     return out
 
 
@@ -1092,18 +1108,24 @@ def counter_line(counter, counter_why):
 
     def total(event, test=lambda r: True):
         return sum(r['n'] for r in counter['rows'] if r['event'] == event and test(r))
+    stopped = signups_stopped(counter['from_day'], counter['to_day'])
+
+    def signups(test=lambda r: True, less=0):
+        return 'not measured' if stopped and stopped[1] else str(total('signup', test) - less)
     social = [door for door in ('ig', 'fb', 'yt', 'sn', 'tt', 'li')
               if any(r['from'] == door for r in counter['rows'])]
     by_from = ', '.join(door + ' ' + str(total('go:subscribe', lambda r, d=door: r['from'] == d)) + '/'
-                        + str(total('signup', lambda r, d=door: r['from'] == d)) for door in social) or 'none'
+                        + signups(lambda r, d=door: r['from'] == d) for door in social) or 'none'
     dm = (lambda r: r['src'].startswith(('dmb-', 'dmf-')))
     ours = our_test_signups(counter['rows'])
-    return plain_line(head + ': go:subscribe ' + str(total('go:subscribe')) + ', signup ' + str(total('signup') - ours)
-                      + ' (requests Substack accepted, not subscribers)'
+    return plain_line(head + ': go:subscribe ' + str(total('go:subscribe')) + ', signup ' + signups(less=ours)
+                      + ' (requests Substack accepted, not subscribers'
+                      + ('; the site stopped counting them on ' + stopped[0] + ', so later days are not measured, not zero'
+                         if stopped else '') + ')'
                       + '; social go:subscribe/signup by from: ' + by_from + '; keyword DMs (src dmb-, dmf-) '
-                      + str(total('go:subscribe', dm)) + '/' + str(total('signup', dm))
+                      + str(total('go:subscribe', dm)) + '/' + signups(dm)
                       + '; signup on the site itself, credited to no post, '
-                      + str(total('signup', lambda r: r['from'] == SITE_DOOR) - ours)
+                      + signups(lambda r: r['from'] == SITE_DOOR, ours)
                       + ('; ' + str(ours) + ' of our own test sign-ups left out' if ours else '')
                       + ('; ' + str(counter['dropped']) + ' malformed rows left out' if counter['dropped'] else ''))
 
