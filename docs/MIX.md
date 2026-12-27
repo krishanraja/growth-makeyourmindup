@@ -13,7 +13,10 @@ channels right now, the faster we learn."
 - the backlog inventory (`growth.py backlog`, `.scratch/backlog/inventory.json`):
   every published piece, oldest unamplified first, then partly amplified, with
   the channel formats still open;
-- the lanes in `mix.json`, which only an interactive session changes;
+- the lanes in `mix.json`, which only an interactive session changes. An explainer
+  goes in the practical advice lane (`level_up`) when it gives the reader one
+  thing to do (Ruling, Krish, 2026-12-27). How-to and quiz posts have no lane
+  until Krish gives them one;
 - `--ideas FILE`: this week's filler ideas, each with `idea_id`, `lane`,
   `idea`, `claim`, `source_url` and `source_date`, and optionally `note`, the
   Substack Note hook planned with it. Given ideas, the plan also asks
