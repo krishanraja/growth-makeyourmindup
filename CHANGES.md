@@ -1,5 +1,10 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-27: Ruling (Krish, 2026-12-27): "Count explainers", answering "Should explainer posts count as practical advice
+  when each one gives the reader one thing to do?". An explainer that gives the reader one thing to do goes in the
+  week's practical advice lane (`level_up`). One that does not has no lane, so it stays out of the plan. How-to and quiz
+  posts were not part of the question and still have no lane. The lane's share of the week, its formats and his
+  approval of each post are unchanged. Nothing was sent, posted, scheduled or spent.
 - 2026-12-27: No new ruling. The daily credits session now keeps his ruling of 2026-11-26, that content-engine makes
   every asset. Its brief (`docs/CREDITS.md`) still told it to record narration drafts, so it kept recording them after
   that day. It now generates nothing. It runs the small Apify research a decision needs, and it puts one idea for a
