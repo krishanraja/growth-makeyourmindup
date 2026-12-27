@@ -320,7 +320,10 @@ that rate unknown unless the publication can supply the permitted cohort
 evidence.
 
 The site's own `signup` count is not a subscriber either. It means Substack
-accepted the request. No verdict, weight or forecast reads it.
+accepted the request. No verdict, weight or forecast reads it. The site stopped
+counting sign-ups on 27 December 2026, when its buttons began to open Substack's
+own page. The reports call later days not measured, never zero
+(`SIGNUPS_NOT_COUNTED` in `engine/run/measure.py`; name the day it starts again).
 
 ## Relationships and experiments
 

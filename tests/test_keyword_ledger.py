@@ -12,6 +12,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -175,7 +176,8 @@ class CounterTests(unittest.TestCase):
             block, why = measure.counter_from({'from_day': '2026-12-20', 'to_day': '2026-12-27', 'complete': True,
                                                'rows': rows})
             self.assertIsNone(why)
-            return measure.counter_line(block, None)
+            with mock.patch.object(measure, 'SIGNUPS_NOT_COUNTED', ()):
+                return measure.counter_line(block, None)
         row = {'day': '2026-12-26', 'event': 'signup', 'from': 'mym', 'src': 'site-first', 'n': 3}
         self.assertIn('signup 2 (requests Substack accepted, not subscribers);', line([row]))
         self.assertIn('credited to no post, 2; 1 of our own test sign-ups left out', line([row]))
@@ -185,6 +187,32 @@ class CounterTests(unittest.TestCase):
             self.assertNotIn('left out', line(other))
         self.assertIn('credited to no post, 0', line([]))
         self.assertIn('credited to no post, 0; 1 of', line([dict(row, n=1)]))
+
+    def test_days_the_site_counted_no_sign_ups_are_not_measured_and_never_zero(self):
+        # Every Subscribe button has opened Substack's own page since 27 December 2026 at 13:16 UTC.
+        def read(start, end, rows=()):
+            return measure.counter_from({'from_day': start, 'to_day': end, 'complete': True, 'rows': list(rows)})[0]
+        self.assertEqual([measure.signups_stopped(*days) for days in (
+            ('2026-12-20', '2026-12-26'), ('2026-12-21', '2026-12-28'), ('2026-12-27', '2026-12-30'),
+            ('2026-12-28', '2027-01-03'))],
+            [None, ('2026-12-27', False), ('2026-12-27', False), ('2026-12-27', True)])
+        clicks = {'day': '2026-12-29', 'event': 'go:subscribe', 'from': 'ig', 'src': SRC, 'n': 2}
+        before = {'day': '2026-12-25', 'event': 'signup', 'from': 'ig', 'src': SRC, 'n': 1}
+        after = measure.counter_line(read('2026-12-28', '2027-01-03', [clicks]), None)
+        self.assertIn('go:subscribe 2, signup not measured (', after)
+        self.assertIn('ig 2/not measured;', after)
+        self.assertIn('credited to no post, not measured', after)
+        across = measure.counter_line(read('2026-12-24', '2026-12-30', [clicks, before]), None)
+        self.assertIn('signup 1 (requests Substack accepted, not subscribers; the site stopped counting them on '
+                      '2026-12-27, so later days are not measured, not zero)', across)
+        self.assertLess(max(len(after), len(across)), 500, 'the line is cut at 500')
+        cells = measure._counter_cells({'src': SRC, 'armed_on': '2026-12-24'}, read('2026-12-24', '2026-12-30', [clicks, before]),
+                                       None, 'ig')
+        self.assertEqual((cells['arrivals']['value'], cells['signups']['value']), (2, None))
+        self.assertIn('not measured', cells['signups']['reason'])
+        with mock.patch.object(measure, 'SIGNUPS_NOT_COUNTED', (('2026-12-27', '2027-01-06'),)):
+            self.assertIsNone(measure.signups_stopped('2027-01-06', '2027-01-12'))
+            self.assertEqual(measure.signups_stopped('2027-01-01', '2027-01-07'), ('2026-12-27', False))
 
     def test_the_counter_line_is_counts_only(self):
         block, _ = measure.counter_block(counter(ROWS))
