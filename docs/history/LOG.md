@@ -8,6 +8,17 @@ and by people doing the same job by hand. Nothing in this file describes current
 
 Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
 
+From "Where it is right now":
+
+- The 26 December plan is built here. Waiting on Krish: start the weekly market watch by pasting the words in `jobs/market-watch.md` into a Claude session on the laptop, set the Instagram profile link on the first Monday of the profile link test (`docs/ENGINE.md`), and have the counted subscribe link tested on a phone after that test. Waiting on content-engine: its first weekly package, and the reasons one version of a post beat the others. (2026-12-26)
+- Monday's report now has two money lines: paid subscribers who renewed or cancelled, and readers who became a Mindmake lead. Both are unknown today. Renewals need two weekly reads on Krish's PC before a normal range can be proposed, and Control Center does not serve leads by where they came from. (2026-12-26)
+- The paid audit asks seven questions about the publication's Meta ad pages, such as whether anything is running and whether the right business is open. All seven are unknown until somebody signed in answers them (`jobs/measurement.md`), and an answer over a fortnight old is unknown again. Monday's report says where they stand. (2026-12-26)
+- Instagram now gets one verdict a week, by the sign-ups that came through its profile link, because an Instagram post carries no link of its own to count. It credits no single post. With no posts in a week it says so and gives no verdict. (2026-12-26)
+
+## 2026-12-27
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
 From "What changed recently":
 
 - 2026-12-22 Both counted only the runs named check. That is the only workflow on pull requests here today, so nothing slipped through, but a second one could have been red and ignored. The same gap was live in makeyourmindup's guard. A test now fails until a new workflow on pull requests is added to the guard's list.
