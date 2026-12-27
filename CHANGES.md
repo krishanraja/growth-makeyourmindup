@@ -1,5 +1,12 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-27: Ruling (Krish, 2026-12-27): "complete everything else yourself, I approve". This was a general answer, typed
+  in the coordinating session, to a page of open questions with a recommendation beside each. Krish did not name this one.
+  The page asked who Make Your Mind Up is for, the creative industries or business leaders broadly, and recommended:
+  "Creative industries for the public promise, because everything a visitor reads already says so. The engine can still
+  choose pieces that any leader would read." So the promise stays "AI news for the creative industries, every morning."
+  (`docs/V5-REBRAND.md`), and a piece is not ruled out because leaders in other fields would read it too. No rule, page,
+  target or date changed, and nothing was sent, posted, scheduled or spent.
 - 2026-12-27: Ruling (Krish, 2026-12-27): "Count explainers", answering "Should explainer posts count as practical advice
   when each one gives the reader one thing to do?". An explainer that gives the reader one thing to do goes in the
   week's practical advice lane (`level_up`). One that does not has no lane, so it stays out of the plan. How-to and quiz
