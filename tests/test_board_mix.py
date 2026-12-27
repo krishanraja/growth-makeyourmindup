@@ -188,6 +188,21 @@ class EachOptionApproved(T.ReleaseBase):
         self.assertEqual(summary['holds'], {'mix_not_approved': 1} if not others else {'outside_approved_mix': 1}, summary)
         self.assertEqual(self.buf.mutations(), [])
 
+    def test_an_option_under_the_boards_own_id_releases_only_with_the_files_he_approved(self):
+        self.stage.propose()
+        concept = self.stage.concept
+        row = next(r for r in self.stage.board.approve(self.stage.plan) if r['option_id'] == concept['concept_id'])
+        named = dict(row, id='off-' + row['day'] + '-lamp', option_id='lamp', concept_id=concept['concept_id'])
+        self.stage.hand_derived()
+        for files in (None, ['f' * 64]):
+            self.stage.board.approved = [dict(named, files=files)]
+            summary, code = self.release()
+            self.assertEqual((code, summary['holds']), (0, {'mix_not_approved': 1}), summary)
+        self.assertEqual(self.buf.mutations(), [])
+        self.stage.board.approved = [dict(named, files=list(concept['mock_sha256']))]
+        summary, code = self.release()
+        self.assertEqual((code, summary['slots']), (0, {'scheduled': 1}), summary)
+
     def test_an_unrelated_approved_option_cannot_fall_back_to_the_weekly_press(self):
         self.stage.propose()
         self.stage.board.press(self.stage.plan)

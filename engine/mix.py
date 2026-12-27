@@ -60,6 +60,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = 'mix.json'
 SLUG = 'makeyourmindup'
 DAYS = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')
+# The days an idea can be set for, as content-engine's board names them. Sunday is a rest day.
+ON_DAYS = ('mon', 'tue', 'wed', 'thu', 'fri', 'sat')
 VERDICTS = ('works', 'neutral', 'fails', 'insufficient')
 CHANNEL_NAMES = {'instagram': 'Instagram', 'youtube': 'YouTube Shorts', 'tiktok': 'TikTok', 'x': 'X'}
 # A figure someone produced: money, a share, a multiple, a large count. Its claim must name that source
@@ -283,13 +285,30 @@ def idea_pool(ideas, lane_name, lane, week):
                         why = 'the source is not dated within ' + str(lane['fresh_days']) + ' days of the week'
                 except ValueError:
                     why = 'source_date must be YYYY-MM-DD'
+        if not why and item.get('day') is not None and item['day'] not in ON_DAYS:
+            why = 'day is one of ' + ', '.join(ON_DAYS)
         if why:
             refused.append({'idea_id': item.get('idea_id'), 'lane': lane_name, 'why': why})
             continue
         pool.append({'concept_id': _slug(lane_name.replace('_', '-') + '-' + iid), 'lane': lane_name,
                      'idea': item['idea'].strip(), 'claim': item.get('claim'), 'source_url': item.get('source_url'),
-                     'piece_id': None, 'open': set(lane['placements'])})
+                     'piece_id': None, 'open': set(lane['placements']), 'on': item.get('day')})
     return pool, refused
+
+
+def dated_slots(times, order, pools, channel):
+    """{slot index: concept} for the ideas whose day is already set, on one channel: his yes on an off-day option is for
+    its board day, so it is planned on that day or not at all. In the order given, each takes the first free slot of its
+    day that its lane already has, else the first free slot of that day, which then goes to its lane. Pure."""
+    taken = {}
+    for lane_name, concept in ((n, c) for n, pool in pools.items() for c in pool if c.get('on')):
+        if channel not in concept['open']:
+            continue
+        free = [i for i, (day, _) in enumerate(times)
+                if i not in taken and ON_DAYS[day.weekday()] == concept['on']]
+        if free:
+            taken[next((i for i in free if order[i] == lane_name), free[0])] = concept
+    return taken
 
 
 def ready(concept):
@@ -313,16 +332,23 @@ def plan(inventory, week_of, ideas=(), mocks=None, learned=None, root=ROOT, urge
         else:
             pools[name], bad = idea_pool(list(ideas or ()), name, lane, week)
             refused += bad
+    for concept in (c for pool in pools.values() for c in pool if c['piece_id']):
+        # A past piece is in no list of ideas, so the day of its carousel comes with its finished files.
+        given_day = ((mocks or {}).get(concept['concept_id']) or {}).get('day')
+        concept['on'] = given_day if given_day in ON_DAYS else None
     slots, shortfalls, used = [], [], {}
     for channel in cfg['channels']:
         target, floor = caps[channel]
         times = [(day, t) for day in week if DAYS[day.weekday()] not in rest_days(cfg)
                  for t in day_times(day, cfg, target, floor)]
         order = interleave(quotas(len(times), lane_weights))
-        seen = set()
-        for (day, t), lane_name in zip(times, order):
+        seen, dated = set(), dated_slots(times, order, pools, channel)
+        for index, ((day, t), lane_name) in enumerate(zip(times, order)):
+            pick = dated.get(index)
+            lane_name = pick['lane'] if pick else lane_name
             fmt = cfg['lanes'][lane_name]['placements'][channel]
-            pick = next((c for c in pools[lane_name] if channel in c['open'] and c['concept_id'] not in seen), None)
+            pick = pick or next((c for c in pools[lane_name] if channel in c['open'] and c['concept_id'] not in seen
+                                 and not c.get('on')), None)
             slot = {'slot_id': (channel + '-' + day.isoformat() + '-' + t.replace(':', '')),
                     'channel': channel, 'format': fmt, 'lane': lane_name, 'day': DAYS[day.weekday()],
                     'due_at': due_at(day, t), 'concept_id': pick['concept_id'] if pick else None}

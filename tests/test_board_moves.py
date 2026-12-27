@@ -46,6 +46,39 @@ class BindingFollowsTheBoard(unittest.TestCase):
         recorded = {'tue': [dict(KEPT['tue'][0], kind='recorded')]}
         self.assertEqual(autorelease.bound_options(recorded, [approved('tue', 'meme-a')]), {})
 
+    PLANNED = {'meme-lamp': {'concept_id': 'meme-lamp', 'lane': 'meme', 'ready': True, 'mock_sha256': ['b' * 64, 'a' * 64],
+                             'placements': [{'channel': 'x', 'format': 'meme'}, {'channel': 'instagram', 'format': 'meme'}]}}
+
+    def test_an_option_content_engine_wrote_binds_by_the_name_the_board_gives_it_with_the_files_he_approved(self):
+        yes = approved('sat', 'lamp', concept_id='meme-lamp', files=['a' * 64, 'b' * 64])
+        self.assertEqual(autorelease.bound_options({}, [yes], self.PLANNED), {'sat': {'meme-lamp': 'instagram:meme, x:meme'}})
+        for why, row in (('no name', approved('sat', 'lamp')), ('no yes on the files', dict(yes, files=None)),
+                         ('one file changed', dict(yes, files=['a' * 64, 'c' * 64])),
+                         ('one file more', dict(yes, files=['a' * 64, 'b' * 64, 'c' * 64])),
+                         ('not a list of names', dict(yes, files=[1, None])),
+                         ('a name the plan does not hold', dict(yes, concept_id='meme-other'))):
+            self.assertEqual(autorelease.bound_options({}, [row], self.PLANNED), {}, why)
+        unfinished = {'meme-lamp': dict(self.PLANNED['meme-lamp'], ready=False, mock_sha256=[])}
+        self.assertEqual(autorelease.bound_options({}, [dict(yes, files=[])], unfinished), {})
+
+    def test_an_option_growth_offered_keeps_binding_by_its_own_id_beside_the_new_name(self):
+        row = approved('tue', 'meme-a', concept_id='meme-meme-a', files=None)
+        self.assertEqual(autorelease.bound_options(KEPT, [row], self.PLANNED), {'tue': {'meme-a': 'instagram:meme'}})
+
+    def test_names_the_board_could_not_read_are_unreadable_and_never_not_approved(self):
+        board = board_tick.Board('synthetic')
+        board.pieces = lambda monday: {'offdays': [approved('tue', 'lamp')], 'concepts_read': False}
+        with self.assertRaises(board_tick.BoardError) as caught:
+            board.approvals(WEEK)
+        self.assertEqual(caught.exception.code, 'board_concepts_unreadable')
+        board.pieces = lambda monday: {'offdays': [approved('tue', 'lamp', concept_id='meme-lamp', files=['a' * 64])],
+                                       'concepts_read': True}
+        row = board.approvals(WEEK)[1][0]
+        self.assertEqual((row['concept_id'], row['files']), ('meme-lamp', ['a' * 64]))
+        self.assertEqual(board_tick.placed_options({WEEK: board.pieces(WEEK)}),
+                         {name: (WEEK, 'tue', 'off-tue-lamp') for name in ('lamp', 'meme-lamp')},
+                         'a post goes back to the board under the board\'s own id')
+
     def test_the_board_read_carries_where_the_day_lives(self):
         row = approved('fri', 'meme-a', date='2026-11-20', item='growth:2026-11-16:meme-a', version=3,
                        moved_from={'week': WEEK, 'day': 'tue'})

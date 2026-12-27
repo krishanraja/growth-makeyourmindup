@@ -188,6 +188,38 @@ class WeekPlanTests(unittest.TestCase):
             self.assertNotIn('files.example', json.dumps(summary))
         self.assertEqual(self.cc.reports, {})
 
+    def test_each_idea_is_planned_only_on_the_day_he_approved_it_for(self):
+        days = {'meme-0': 'tue', 'meme-1': 'tue', 'meme-2': 'thu', 'news-0': 'sat', 'move-0': 'tue'}
+        listed = [dict(i, day=days[i['idea_id']]) for i in ideas() if i['idea_id'] in days]
+        past = inventory_of(3)
+        carousel = mix.plan(past, WEEK, [])['concepts'][0]['concept_id']
+        mocks = {carousel: {'claim': 'Synthetic claim.', 'mock_sha256': ['a' * 64], 'day': 'thu'}}
+        planned = mix.plan(past, WEEK, listed, mocks)
+        where = {}
+        for slot in planned['slots']:
+            if slot['concept_id']:
+                where.setdefault(slot['concept_id'], []).append((slot['day'], slot['channel']))
+        full = dict(zip(mix.ON_DAYS, mix.DAYS))
+        for idea in listed:
+            cid = mix.idea_pool([idea], idea['lane'], mix.load()['lanes'][idea['lane']], mix.week_days(WEEK))[0][0]['concept_id']
+            self.assertEqual({day for day, _ in where[cid]}, {full[idea['day']]}, cid)
+            self.assertEqual(len(where[cid]), len(set(where[cid])), 'once a channel')
+        self.assertEqual({day for day, _ in where[carousel]}, {'Thursday'})
+        # One slot a day on X: the first idea he approved for Tuesday has it, and the others are left off X.
+        self.assertEqual([s['concept_id'] for s in planned['slots'] if s['channel'] == 'x' and s['day'] == 'Tuesday'],
+                         ['meme-meme-0'])
+        given = package(ideas=listed, mocks={'meme-meme-0': {'claim': 'Synthetic meme line 0.', 'mock_sha256': ['b' * 64],
+                                                             'day': 'tue'}}, mock_files={}, mock_captions={})
+        summary, code = self.run_it(given)
+        self.assertEqual((code, summary['concepts']['ready']), (0, 1), 'the handoff takes the plan it makes: ' + str(summary))
+
+    def test_a_day_that_is_not_a_posting_day_is_refused(self):
+        planned = mix.plan(inventory_of(0), WEEK, [dict(ideas()[0], day='sun'), dict(ideas()[1], day=['tue'])])
+        self.assertEqual([r['why'][:10] for r in planned['refused_ideas']], ['day is one'] * 2)
+        for day in ('sun', None, 3):
+            bad = package(mocks={'meme-meme-0': {'claim': 'x', 'mock_sha256': [], 'day': day}})
+            self.assertEqual(self.run_it(bad)[0]['error'], 'package_mocks')
+
     def test_a_week_that_is_over_is_refused_by_the_handoff(self):
         summary, code = self.run_it(package(), now='2026-11-17T12:00:00Z')
         self.assertEqual((code, summary['error']), (1, 'payload_rejected_week_over'), summary)

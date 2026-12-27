@@ -15,7 +15,7 @@ the week's one missing-plan notice (engine/run/maker.py no_plan_run_id), so the 
 
 The package (`growth-week-package/1`) holds only what the planner and the handoff already take, under their own names:
   schema, week_of (the Monday), ideas (growth.py mix plan --ideas), mocks ({concept_id: {claim, mock_sha256,
-  style_card?}}, --mocks), and optionally mock_files, mock_covers, mock_captions and mock_choices (the handoff's own fields).
+  style_card?, day?}}, --mocks), and optionally mock_files, mock_covers, mock_captions and mock_choices (the handoff's own fields).
 GitHub carries at most 65,535 characters in one wake, and a full week with its captions is larger. So the wake may hold
 {schema, week_of, package: {url, sha256}} instead: a direct link to the same package as a JSON file. It is read as the
 piece manifest is (https, no key sent), refused over MAX_PACKAGE_BYTES or if its bytes are not that sha256, and then
@@ -45,7 +45,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = 'growth-week-package/1'
 REQUIRED = frozenset({'schema', 'week_of', 'ideas', 'mocks'})
 OPTIONAL = frozenset({'mock_files', 'mock_covers', 'mock_captions', 'mock_choices'})
-MOCK_KEYS = frozenset({'claim', 'mock_sha256', 'style_card'})
+MOCK_KEYS = frozenset({'claim', 'mock_sha256', 'style_card', 'day'})
 MAX_IDEAS = 200
 BY_LINK, LINK_KEYS = frozenset({'schema', 'week_of', 'package'}), frozenset({'url', 'sha256'})
 MAX_PACKAGE_BYTES = 2 * 1024 * 1024  # a full week with captions is about 0.1 MB
@@ -111,6 +111,7 @@ def check_package(value):
         raise PackageRejected('package_ideas')
     if not isinstance(value['mocks'], dict) or not all(
             isinstance(m, dict) and not set(m) - MOCK_KEYS and isinstance(m.get('mock_sha256'), list)
+            and m.get('day', 'mon') in mix_rules.ON_DAYS
             for m in value['mocks'].values()):
         raise PackageRejected('package_mocks')
     if not all(isinstance(value.get(key, {}), dict) for key in OPTIONAL):

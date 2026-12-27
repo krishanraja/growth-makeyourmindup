@@ -143,6 +143,9 @@ class Board:
     def approvals(self, monday):
         """(mix, offdays) from one read: his old one press, and each off-day option he approved. Raises BoardError."""
         listed = self.pieces(monday)
+        if listed.get('concepts_read') is False:
+            # content-engine could not work out the names on this read: unreadable, never read as not approved.
+            raise BoardError('board_concepts_unreadable')
         return board_mix(listed), board_offdays(listed)
 
     def offer(self, monday, doc):
@@ -257,6 +260,11 @@ def board_offdays(listed):
                     # His open words on the option, exactly as typed (Krish, 2026-11-02: "it would contain the exact
                     # meme text to put above the meme video"): used word for word, never paraphrased.
                     'note': row.get('note') if isinstance(row.get('note'), str) else None,
+                    # The name content-engine's weekly package gives this option in Growth's plan, and the sha256 of
+                    # each file his final yes covers. Both are absent while that package is off, and no yes on the
+                    # files is None (autorelease.option_concept).
+                    'concept_id': row.get('concept_id') if isinstance(row.get('concept_id'), str) else None,
+                    'files': row.get('files') if isinstance(row.get('files'), list) else None,
                     'approved_at': row.get('approved_at'),
                     # Where its day lives (content-engine offday_items, 2026-11-12): the date the board says it is on,
                     # the item and its version, and the day he moved it from, if he did.
@@ -293,11 +301,14 @@ def offer(board, doc, deliver=False):
 
 def placed_options(listed_by_week):
     """{concept_id: (board week, day, option doc id)} for every off-day option he approved, on the day the board says
-    it is on now. listed_by_week: {Monday ISO: the pieces read}. Pure."""
+    it is on now, under the board's own id for it and the name it has in Growth's plan. listed_by_week: {Monday ISO: the pieces read}. Pure."""
     out = {}
     for monday, listed in sorted(listed_by_week.items()):
         for row in board_offdays(listed):
-            out[row['option_id']] = (monday, row['day'], 'off-' + row['day'] + '-' + row['option_id'])
+            where = (monday, row['day'], 'off-' + row['day'] + '-' + row['option_id'])
+            out[row['option_id']] = where
+            if row['concept_id']:
+                out.setdefault(row['concept_id'], where)
     return out
 
 

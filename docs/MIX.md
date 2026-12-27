@@ -66,10 +66,16 @@ the handoff already takes, under the same name:
 | Field | What it holds |
 |---|---|
 | `schema`, `week_of` | `growth-week-package/1` and the Monday |
-| `ideas` | the `--ideas` list above |
-| `mocks` | the `--mocks` map above |
+| `ideas` | the `--ideas` list above, each with an optional `day` |
+| `mocks` | the `--mocks` map above, each with an optional `day` (for a past piece's carousel, which is in no list of ideas) |
 | `mock_files`, `mock_covers`, `mock_captions` (optional) | the [handoff's own fields](../engine/run/handoff.py): each file's Drive id, each cut's cover frame, each caption by channel |
 | `mock_choices` (optional) | for each concept, why its version won: `checked_against` (the doctrine), `alternatives` (at least two others that were made, each with `what` and `why_not`) and `why_this_one` |
+
+`day` is `mon` to `sat`: the board day Krish approved the idea for. The planner
+puts that idea on that day only, once per channel where a slot is free, in the
+order the ideas are listed, and the slot takes the idea's lane. If the day is
+full on a channel, the idea is left off that channel. Ideas with no day fill the
+other slots as before.
 
 The reasons ride into each post's review record in Control Center. They are never
 a gate: a concept with none, or with one that cannot be read, is made and posted

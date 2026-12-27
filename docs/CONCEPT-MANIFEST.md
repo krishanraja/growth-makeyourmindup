@@ -158,6 +158,13 @@ and a stop require different responses. See the [weekly handoff](../jobs/mix.md)
   reads `offdays` and `mix` from one `GET /api/board/<Monday>/pieces`.
   If approved off-day options exist, use those alone. Match each `option_id`
   to a proposed concept and use the board’s **current day**, including moves.
+- **Options content-engine wrote.** These have their own id on the board and
+  another name in the plan built from its weekly package. The board’s row carries
+  that name as `concept_id`, and `files`, the sha256 of each file his final yes
+  covers. The option counts only when the plan holds that concept with exactly
+  those files. No yes on the files, or a changed file, means not approved. The
+  limits of two to six options a day do not apply to them. If the board says
+  `concepts_read` is false, the names could not be read and the week holds.
   No match gives `mix_not_approved` even if a weekly approval also exists.
   Never use the old day to justify a post.
 - **Earlier weekly approvals.** Only when there are no individual approvals
