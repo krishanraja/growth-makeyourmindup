@@ -4,6 +4,14 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-27
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
+- No session is told to create this engine's jobs on Krish's PC any more; the weekly Substack read belongs on the worker, beside the market watch. The old daily heartbeat still ran in the Codex app on 26 December (`docs/LANES.md`, "The automations"). Waiting on Krish: whether to stop it and the nine older jobs kept until 15 November. (2026-12-26)
+
 ## 2026-12-26
 
 Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
