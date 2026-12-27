@@ -81,9 +81,12 @@ is below, under "The automations".
 
 **The one exception** (Krish, 2026-10-29): "make an exception for
 makeyourmindup". Exactly one Claude scheduled session is allowed, "Spend Make
-Your Mind Up's prepaid credit share". Once a day it spends inside this
-engine's prepaid credit share, reserving and settling each spend through
-Control Center's connector, and it publishes, posts and sends nothing. Its
+Your Mind Up's prepaid credit share". Once a day it runs the Apify research a
+decision needs inside this engine's prepaid credit share, reserving and
+settling each run through Control Center's connector, and it may put one costed
+idea for a paid shot on a piece before content-engine makes that piece's
+production plan. It makes nothing for the channel (Ruling, Krish, 2026-11-26),
+and it publishes, posts and sends nothing. Its
 brief is `docs/CREDITS.md`. It is named in `lanes.json` (`claude_sessions`),
 and `check_lanes` fails any other Claude session or routine.
 
