@@ -143,7 +143,10 @@ class WeekPlanTests(unittest.TestCase):
             board = FakeBoard(BoardError(name, 404))
             summary, code = self.run_it(now=SUNDAY, board=board)
             self.assertEqual((code, summary['error'], summary['notice'], len(board.asked)), (1, name, 'told', 1), summary)
-            self.assertIn(weekplan.WHY[name], self.cc.reports[MISSING]['holds'][0]['detail'])
+            detail = self.cc.reports[MISSING]['holds'][0]['detail']
+            self.assertIn(weekplan.WHY[name], detail)
+            self.assertIn(weekplan.NEXT[name], detail)
+            self.assertNotIn('nothing to press', detail, 'approving ideas, or turning it on, is his step')
             summary, code = self.run_it(now=MONDAY, board=board, again=True)
             self.assertEqual((code, summary['plan'], len(self.cc.reports)), (0, 'missing', 1), summary)
 

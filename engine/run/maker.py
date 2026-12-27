@@ -632,8 +632,9 @@ def no_plan_report(monday, now, root, state=None):
                          {'line': 'Posted, sent, published and spent nothing'}], [], [],
                         [{'reason': 'No mix plan was built for this week',
                           'detail': label + ' (from ' + monday + '): a publication session builds it with growth.py mix plan'
-                          ' --week-of ' + monday + ' and sends it through the handoff (jobs/mix.md). Krish has nothing to'
-                          ' press until it is on the publish board.'}], state=state)
+                          ' --week-of ' + monday + ' and sends it through the handoff (jobs/mix.md). It is built from the'
+                          ' ideas Krish has approved for that week on the content board: if he has approved none, that is the'
+                          ' step that is missing.'}], state=state)
 
 
 class Maker:
