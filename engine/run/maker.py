@@ -672,8 +672,9 @@ class Maker:
             from engine.run.board_tick import BoardError  # noqa: PLC0415
             try:
                 offdays = self.board.approvals(week)[1]
-                self.board_items[week] = {row['option_id']: row['item'] for row in offdays
-                                          if isinstance(row, dict) and isinstance(row.get('item'), str) and row['item']}
+                self.board_items[week] = {name: row['item'] for row in offdays
+                                          if isinstance(row, dict) and isinstance(row.get('item'), str) and row['item']
+                                          for name in (row['option_id'], row.get('concept_id')) if name}
             except (BoardError, AttributeError, KeyError, TypeError, IndexError):
                 self.board_items[week] = {}  # no item is ever guessed: the slot id stands
         item = self.board_items[week].get(concept.get('concept_id'))
@@ -990,6 +991,9 @@ def make_week(work, monday, days, decisions, proposals, folder, cfg, voices):
                 continue
             if work.out_of_time():
                 raise Stop('maker_out_of_time')
+            if manifest is not None and cid in (state['mix'].get('words') or {}) and not autorelease.words_approved(
+                    state, cid, channel, slot['format'], *caption_of(manifest, cid, channel, slot['format'])):
+                raise Held('words_not_approved')  # the board has other words approved since this plan was read
             found = work.carrying(channel, concept['claim'])
             done.add((cid, channel))  # taken before any draft is saved: one run never makes two
             if found:
