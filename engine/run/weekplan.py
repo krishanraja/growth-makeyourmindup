@@ -61,6 +61,11 @@ WHY = {'no_package': 'content-engine has not sent its weekly package',
        'week_package_off': "content-engine's weekly package is switched off",
        'week_package_not_found': "content-engine's weekly package holds no approved idea it can list",
        'no_finished_assets': "content-engine's weekly package holds no finished asset, so there is nothing to approve"}
+# What happens next, by code. week_package_not_found is given both when Krish has approved no idea of the week and when
+# none he approved can be listed, so the notice names both (content-engine docs/GROWTH-HANDOFF.md).
+NEXT = {'week_package_off': "It turns on with Krish's own words to a content-engine session.",
+        'week_package_not_found': 'If Krish has approved no idea for this week on the content board, approving some is the'
+                                  ' step that is missing. If he has, content-engine finds out why none can be listed.'}
 # The board's own 404 codes for "there is no package"; any other answer is a failed read (content-engine
 # docs/GROWTH-HANDOFF.md, "The weekly package").
 NO_PACKAGE_CODES = ('week_package_off', 'week_package_not_found')
@@ -198,7 +203,7 @@ def payload_of(mix, package):
 
 
 def missing_report(monday, code, now, root):
-    """The week's one missing-plan notice, naming content-engine. Never an ask: Krish has nothing to press."""
+    """The week's one missing-plan notice, naming content-engine and the step that is missing (NEXT). Never an ask."""
     label = autorelease._week_label(monday.isoformat())
     return build_report(no_plan_run_id(label), 'live', now, revision(root), now, 'held', cc_records.objectives(),
                         [{'line': 'No mix plan was built for ' + label + ': ' + WHY[code]},
@@ -206,8 +211,7 @@ def missing_report(monday, code, now, root):
                         [{'reason': 'No mix plan was built for this week',
                           'detail': label + ' (from ' + monday.isoformat() + '): waiting on content-engine. ' + WHY[code]
                           + '. When the package arrives this job builds the plan. '
-                          + ("It turns on with Krish's own words to a content-engine session."
-                             if code == 'week_package_off' else 'Krish has nothing to press.')}])
+                          + NEXT.get(code, 'Krish has nothing to press.')}])
 
 
 def weekplan(package=None, cc=None, now=None, deliver=False, root=None, inventory=None, fetch=None, out_path=None,

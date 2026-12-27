@@ -149,10 +149,11 @@ week ends (`engine/stale_asks.py`). It carries the engine's state
 writes nothing.
 
 **With no plan at all.** When no plan was ever built and sent for the week
-(`mix_plan_not_reported`) there is nothing on the board to press, so he is
+(`mix_plan_not_reported`) there is no plan on the board to approve, so he is
 asked nothing. The first run that finds it reports one hold, at
 `makeyourmindup:mixplan-missing:<ISO week>`, naming the step a session runs
-(`jobs/mix.md`); later runs that week say `already_told`. When the week before
+(`jobs/mix.md`) and saying that approved ideas come first: with none approved
+for the week, no plan can be built. Later runs that week say `already_told`. When the week before
 had no plan either, that first run also fails (`no_mix_plan_two_weeks_running`).
 Later runs can pass without a draft. Check the hold and plan records directly.
 Before 21 December 2026 the maker asked for approval even when the plan

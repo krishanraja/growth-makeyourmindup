@@ -1,0 +1,3 @@
+Status: The first scheduled weekly plan run (27 December) found no package for the week of 28 December, so that week has no plan. The missing-plan notice wrongly said Krish had nothing to press. It now says that approving ideas on the content board is the missing step when none is approved for the week. The notice already filed for that week keeps its old words.
+Next: Growth Publishing checks the 28 December package, news sources, clip rights and current board decisions by Sunday 27 December using jobs/mix.md. If no plan exists, the maker's next run says so and fails.
+North Star check (2026-12-26): holds.

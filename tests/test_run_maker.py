@@ -971,7 +971,8 @@ class MakerTests(unittest.TestCase):
         report = self.cc.reports[self.NOTICE]
         self.assertEqual((report['status'], report['proposals']), ('held', []), 'there is nothing for him to press')
         self.assertIn('growth.py mix plan --week-of 2026-11-09', report['holds'][0]['detail'])
-        self.assertIn('Krish has nothing to press', report['holds'][0]['detail'])
+        self.assertIn('if he has approved none, that is the step that is missing', report['holds'][0]['detail'])
+        self.assertNotIn('nothing to press', report['holds'][0]['detail'], 'approving ideas can be his step')
         self.assertIn('- 2026-W46: nothing drafted, no mix plan was built or sent (mix_plan_not_reported). The notice: told.',
                       maker.step_summary(summary))
         summary, code = self.make(now='2026-11-11T12:00:00Z')
