@@ -10,6 +10,14 @@ Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md unde
 
 From "Where it is right now":
 
+- Krish said on 26 December that a post from the week's mix may use the one X slot a day. It is still saved in Buffer as a draft and posts only when Krish approves it there. (2026-12-26)
+
+## 2026-12-26
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
 - Each post's review record can now say what it was checked against, which other versions were made and why this one won (`docs/MIX.md`, `mock_choices`). content-engine writes the reason, and it has not sent one yet, so records say nobody recorded why. It never holds a post. (2026-12-26)
 - The daily report now reads the recorded boosts. `paid_boosts_usd` is a number only when all five ads platforms were read after a week ended; until then it is missing, and its reason says what the seven recorded boosts cost and when anyone last looked. (2026-12-26)
 - A GitHub job can now build the week's plan with no model (`.github/workflows/mix-plan.yml`, `docs/MIX.md`, "Built by a job"). It waits for content-engine's first weekly package. Every Sunday at 14:23 UTC it checks that next week has a plan, and with none it posts one hold naming content-engine and fails. (2026-12-26)

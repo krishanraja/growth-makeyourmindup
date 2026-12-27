@@ -2,7 +2,7 @@
 repo: krishanraja/growth-makeyourmindup
 product: makeyourmindup growth engine
 as_of: 2026-12-26
-head: 872d7c1
+head: 9aa175e
 lifecycle: live
 production_url: none
 state_doc: README.md
@@ -31,6 +31,7 @@ People who make the calls or make the work in the creative, arts, music, enterta
 
 Lifecycle: live. The detail is in `README.md`.
 
+- Release can now match an idea Krish approved on content-engine's board to its post in the weekly plan, and only with the exact files and words Krish approved. The planner keeps an idea on the day Krish approved it for. Neither changes anything until content-engine sends those fields. (2026-12-26)
 - One test sign-up through the front page's email box on 26 December was counted by the site as a reader. The report now leaves it out of the site's own sign-ups and says so. (2026-12-26)
 - The 26 December plan is built here. Waiting on Krish: start the weekly market watch by pasting the words in `jobs/market-watch.md` into a Claude session on the laptop, set the Instagram profile link on the first Monday of the profile link test (`docs/ENGINE.md`), and have the counted subscribe link tested on a phone after that test. Waiting on content-engine: its first weekly package, and the reasons one version of a post beat the others. (2026-12-26)
 - Monday's report now has two money lines: paid subscribers who renewed or cancelled, and readers who became a Mindmake lead. Both are unknown today. Renewals need two weekly reads on Krish's PC before a normal range can be proposed, and Control Center does not serve leads by where they came from. (2026-12-26)
@@ -38,7 +39,6 @@ Lifecycle: live. The detail is in `README.md`.
 - Instagram now gets one verdict a week, by the sign-ups that came through its profile link, because an Instagram post carries no link of its own to count. It credits no single post. With no posts in a week it says so and gives no verdict. (2026-12-26)
 - The goal's own sentence in `docs/NORTH_STAR.md` now says 29 March 2027, the same date as its number, on Krish's yes. The number and its weekly ladder have not changed. (2026-12-26)
 - No session is told to create this engine's jobs on Krish's PC any more; the weekly Substack read belongs on the worker, beside the market watch. The old daily heartbeat still ran in the Codex app on 26 December (`docs/LANES.md`, "The automations"). Waiting on Krish: whether to stop it and the nine older jobs kept until 15 November. (2026-12-26)
-- Krish said on 26 December that a post from the week's mix may use the one X slot a day. It is still saved in Buffer as a draft and posts only when Krish approves it there. (2026-12-26)
 
 ## What changed recently
 
