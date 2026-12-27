@@ -1,5 +1,11 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-27: Ruling (Krish, 2026-12-27): "Yes", typed in the content-engine session, answering "Should I have the Make
+  Your Mind Up growth plan's age limit for good-news stories raised from 7 days to 21 days?". content-engine gathers its
+  stories eight days before a week starts, so no good news could pass a limit of 7 days before that week's Monday. The
+  `positive_news` lane in `mix.json` now takes a source dated up to 21 days before the Monday. The other checks stand: an
+  https primary source, one recorded date, and none after the week's Sunday. The lane's share of the week and his
+  approval of each post are unchanged. Nothing was sent, posted, scheduled or spent.
 - 2026-12-27: Ruling (Krish, 2026-12-27): "complete everything else yourself, I approve". This was a general answer, typed
   in the coordinating session, to a page of open questions with a recommendation beside each. Krish did not name this one.
   The page asked who Make Your Mind Up is for, the creative industries or business leaders broadly, and recommended:

@@ -211,13 +211,13 @@ class Layout(unittest.TestCase):
     def test_positive_news_uses_the_source_day_across_the_new_year(self):
         # A new board revision does not refresh a primary source. Both endpoints are inclusive.
         monday = '2026-12-28'
-        dates = ['2026-12-20', '2026-12-21', '2027-01-03', '2027-01-04']
+        dates = ['2026-12-06', '2026-12-07', '2027-01-03', '2027-01-04']
         rows = [{'idea_id': 'day-' + day, 'lane': 'positive_news', 'idea': 'TEST FIXTURE ' + day,
                  'source_url': 'https://example.org/news/' + day, 'source_date': day} for day in dates]
         result = mix.plan(inventory_of(0), monday, rows, urgency=4)
-        self.assertEqual({r['idea_id'] for r in result['refused_ideas']}, {'day-2026-12-20', 'day-2027-01-04'})
+        self.assertEqual({r['idea_id'] for r in result['refused_ideas']}, {'day-2026-12-06', 'day-2027-01-04'})
         self.assertEqual({c['idea'] for c in result['concepts'] if c['lane'] == 'positive_news'},
-                         {'TEST FIXTURE 2026-12-21', 'TEST FIXTURE 2027-01-03'})
+                         {'TEST FIXTURE 2026-12-07', 'TEST FIXTURE 2027-01-03'})
         self.assertFalse(any(c['ready'] for c in result['concepts']), 'a date alone supplies no approved mock')
 
     def test_the_plan_is_deterministic(self):

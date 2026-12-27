@@ -58,8 +58,8 @@
       "max": 30,
       "source": "ideas",
       "needs_source": true,
-      "fresh_days": 7,
-      "what": "good news of people in the creative, arts, music, entertainment, media and sports industries doing, earning or making more with AI, every claim naming its primary source, dated within 7 days; content-engine makes it from its Library set (good-news) and Growth posts it",
+      "fresh_days": 21,
+      "what": "good news of people in the creative, arts, music, entertainment, media and sports industries doing, earning or making more with AI, every claim naming its primary source, dated within 21 days; content-engine makes it from its Library set (good-news) and Growth posts it",
       "doc": "docs/ENGINE-BOUNDARY.md, 28 October 2026: the off-day lane",
       "placements": {
         "instagram": "carousel",

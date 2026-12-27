@@ -126,10 +126,11 @@ For `positive_news`, [`idea_pool`](../engine/mix.py) requires the primary
 source’s HTTPS URL and original `source_date` in `YYYY-MM-DD` form. The
 range runs from Monday minus [`fresh_days`](../mix.json) through the Sunday
 ending that week, inclusive. Use only published sources that can be checked.
+Krish set the limit at 21 days on 27 December 2026; it was 7 before.
 A new edit, retrieval date or board review never resets a source’s age.
 
-For Monday 28 December 2026 the range is 21 December through 3 January.
-A story dated 20 December fails. One dated 21 December clears the date
+For Monday 28 December 2026 the range is 7 December through 3 January.
+A story dated 6 December fails. One dated 7 December clears the date
 check alone. Check each claim separately before treating a round-up as a
 news input. The planner reads the single date supplied for an idea and
 cannot establish the dates of the other stories for you. Keep the original
@@ -145,7 +146,7 @@ The [boundary test](../tests/test_mix.py) covers both ends of the year change.
 |---|---|---|---|---|
 | Repurposed carousels | 50 | 30 to 70 | the backlog | IG carousel, a Shorts slideshow, an X cover card |
 | Memes | 25 | 10 to 40 | ideas | meme on Instagram, Shorts and X |
-| Positive news | 15 | 5 to 30 | ideas, primary source dated within 7 days | as the carousel lane |
+| Positive news | 15 | 5 to 30 | ideas, primary source dated within 21 days | as the carousel lane |
 | Level-up advice | 10 | 5 to 25 | ideas | carousel, Shorts, X text |
 
 The lanes are the 28 October off-day lanes (`docs/ENGINE-BOUNDARY.md`) plus
