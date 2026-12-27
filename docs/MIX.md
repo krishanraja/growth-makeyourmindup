@@ -51,14 +51,26 @@ Check each placement against the [channel rules](PUBLISHING-AUTHORITY.md#current
 ## Built by a job
 
 `.github/workflows/mix-plan.yml` runs `python growth.py run weekplan`
-([`engine/run/weekplan.py`](../engine/run/weekplan.py)) with no model. It has two jobs.
+([`engine/run/weekplan.py`](../engine/run/weekplan.py)) with no model.
 
-- **When content-engine sends its weekly package** (`repository_dispatch` of
-  type `growth-week-package`), it builds the same plan as `mix plan` above and
-  sends it through the same handoff as any other. Krish still approves it.
-- **On Sundays at 14:23 UTC,** after the learn job, it checks that next week has
-  a plan. With none it posts one hold naming content-engine and fails. A package
-  with no finished asset gets the same hold.
+- **On Sundays at 14:23 UTC,** after the learn job, it reads next week's package
+  from content-engine's board (`GET /api/board/<Monday>/week-package`, with the
+  key the board tick already uses). It builds the same plan as `mix plan` above
+  and sends it through the same handoff as any other. Krish still approves it.
+  With no package and no plan it posts one hold naming content-engine and fails.
+  A package with no finished asset gets the same hold.
+- **On Mondays at 19:23 UTC,** after Krish's press on the board, it reads the
+  same week once more. A fuller package becomes the plan's next version, and the
+  same package changes nothing. By then Monday's own posts have missed the
+  maker's run, so the second read serves Tuesday onwards. Run it by hand with
+  `again` ticked after a later press.
+- **When a package is sent to it** (`repository_dispatch` of type
+  `growth-week-package`), it builds that one.
+
+The board answers 404 while content-engine's switch is off or when no approved
+idea can be listed. Both mean there is no package. Any other refusal means the
+board could not be read: the job tries three times, then fails under that code,
+and never says there was no package.
 
 The package is `growth-week-package/1`. Every field in it is one the planner or
 the handoff already takes, under the same name:
@@ -95,8 +107,7 @@ its sha256 and its week, and refuses a file over 2 MB. Small weeks can still
 come whole. This job never prints the link, but anyone who has it can open the
 file.
 
-No real package has been
-sent yet. The one in [`tests/test_run_weekplan.py`](../tests/test_run_weekplan.py) is synthetic.
+content-engine's switch is off until Krish turns it on, so no real package has come yet. The one in [`tests/test_run_weekplan.py`](../tests/test_run_weekplan.py) is synthetic.
 Try one with `python growth.py run weekplan --package FILE`, which reports nothing.
 
 ## Which source dates qualify

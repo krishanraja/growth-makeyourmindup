@@ -1,24 +1,32 @@
 name: mix-plan
-# Lane L0, no model (docs/GET-GOING.md, Y1b; Ruling, Krish, 2026-12-26). Two
-# ways in. content-engine wakes it with its weekly package
-# (repository_dispatch growth-week-package), and it builds the week's plan and
-# hands it to the same code handoff.yml runs, which puts it on Krish's list.
-# Every Sunday at 14:23 UTC (09:23 New York), after learn.yml, it checks that
-# next week has a plan: with none it posts one hold naming content-engine and
-# fails, so GitHub emails Krish. It never schedules, publishes, sends or
-# spends, and Krish's yes stays Krish's. This repository is public, so the log
+# Lane L0, no model (docs/GET-GOING.md, Y1b; Ruling, Krish, 2026-12-26).
+# Every Sunday at 14:23 UTC (09:23 New York), after learn.yml, it reads next
+# week's package from content-engine's board, builds the week's plan and hands
+# it to the same code handoff.yml runs, which puts it on Krish's list. With no
+# package and no plan it posts one hold naming content-engine and fails, so
+# GitHub emails Krish. Every Monday at 19:23 UTC (14:23 New York), after
+# Krish's press on the board, it reads the same week once more, and a fuller
+# package becomes the plan's next version. A repository_dispatch
+# growth-week-package can still carry a package. It only reads the board, and
+# never schedules, publishes, sends or spends; Krish's yes stays Krish's. This repository is public, so the log
 # carries only counts and reason codes and nothing is uploaded. The package is
 # read in Python from the event file and written to $RUNNER_TEMP, never placed
 # in a step's env or a shell line.
 on:
   schedule:
     - cron: '23 14 * * 0'
+    - cron: '23 19 * * 1'
   repository_dispatch:
     types: [growth-week-package]
   workflow_dispatch:
     inputs:
       deliver:
         description: 'Report to Control Center (off: a dry run that reports nothing)'
+        required: false
+        type: boolean
+        default: false
+      again:
+        description: "Read this week's package once more (off: next week's)"
         required: false
         type: boolean
         default: false
@@ -36,6 +44,7 @@ jobs:
     timeout-minutes: 10
     env:
       PLAN_DELIVER: ${{ github.event_name != 'workflow_dispatch' || inputs.deliver }}
+      PLAN_AGAIN: ${{ github.event.schedule == '23 19 * * 1' || inputs.again }}
       PLAN_PACKAGE: ${{ github.event_name == 'repository_dispatch' }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -59,9 +68,11 @@ jobs:
       - name: Build the plan, or say why there is none
         env:
           CONTROL_CENTER_ENGINE_TOKEN: ${{ secrets.CONTROL_CENTER_ENGINE_TOKEN }}
+          GROWTH_WRITEBACK_TOKEN: ${{ secrets.GROWTH_WRITEBACK_TOKEN }}
           CONTROL_CENTER_URL: ${{ vars.CONTROL_CENTER_URL }}
         run: |
           set --
           if [ "$PLAN_PACKAGE" = "true" ]; then set -- "$@" --package "$RUNNER_TEMP/week-package.json"; fi
+          if [ "$PLAN_AGAIN" = "true" ]; then set -- "$@" --again; fi
           if [ "$PLAN_DELIVER" = "true" ]; then set -- "$@" --deliver; fi
           python growth.py run weekplan "$@"

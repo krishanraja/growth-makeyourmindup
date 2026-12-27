@@ -2,7 +2,7 @@
 
 Growth Publishing checks the week starting on the next New York Monday by
 Sunday. [`mix-plan.yml`](../docs/MIX.md#built-by-a-job) builds the plan by
-itself when content-engine sends its weekly package. Until the first one
+itself from the weekly package on content-engine's board. Until the first one
 arrives, the steps below build it by hand. An authorised publication session
 owns the mix. Content Engine owns the research, production and final copy.
 Check [the v5 rules](../docs/V5-REBRAND.md), [planner inputs](../docs/MIX.md),

@@ -133,6 +133,11 @@ class Board:
         approved_sha256. A read only; growth.py run edition readiness and part B of jobs/edition.md use it."""
         return self._request('GET', '/api/board/' + monday + '/edition')
 
+    def week_package(self, monday):
+        """The week's growth-week-package/1 as content-engine works it out from the board at each read (its
+        docs/GROWTH-HANDOFF.md, "The weekly package"). A read only; growth.py run weekplan uses it."""
+        return self._request('GET', '/api/board/' + monday + '/week-package')
+
     def posted(self, monday, row):
         return self._request('POST', '/api/board/' + monday + '/posted', row)
 
