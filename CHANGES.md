@@ -1,5 +1,12 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-27: No new ruling. The daily credits session now keeps his ruling of 2026-11-26, that content-engine makes
+  every asset. Its brief (`docs/CREDITS.md`) still told it to record narration drafts, so it kept recording them after
+  that day. It now generates nothing. It runs the small Apify research a decision needs, and it puts one idea for a
+  paid shot, with its price, on a piece before content-engine makes that piece's production plan. That plan may offer
+  the idea to him as a choice, and content-engine makes what he picks and books it against this same share.
+  `lanes.json`, `docs/LANES.md` and `docs/CONTROL-CENTER-BRIEF.md` say the same. No limit, price or permission changed,
+  and nothing was sent, posted, scheduled or spent.
 - 2026-12-26: Ruling (Krish, 2026-12-26): "Set up market watch", answering "Shall I set up the weekly market watch, run
   by Codex every Friday at 9am New York time?". Once a week, for up to an hour, Codex on the worker reads public pages of
   up to ten other publications and leaves up to five ideas for the week's plan (`jobs/market-watch.md`). It never posts,
