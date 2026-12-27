@@ -10,6 +10,15 @@ Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md unde
 
 From "Where it is right now":
 
+- Release can now match an idea Krish approved on content-engine's board to its post in the weekly plan, and only with the exact files and words Krish approved. The planner keeps an idea on the day Krish approved it for. Neither changes anything until content-engine sends those fields. (2026-12-26)
+- One test sign-up through the front page's email box on 26 December was counted by the site as a reader. The report now leaves it out of the site's own sign-ups and says so. (2026-12-26)
+
+## 2026-12-27
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
 - The 26 December plan is built here. Waiting on Krish: start the weekly market watch by pasting the words in `jobs/market-watch.md` into a Claude session on the laptop, set the Instagram profile link on the first Monday of the profile link test (`docs/ENGINE.md`), and have the counted subscribe link tested on a phone after that test. Waiting on content-engine: its first weekly package, and the reasons one version of a post beat the others. (2026-12-26)
 - Monday's report now has two money lines: paid subscribers who renewed or cancelled, and readers who became a Mindmake lead. Both are unknown today. Renewals need two weekly reads on Krish's PC before a normal range can be proposed, and Control Center does not serve leads by where they came from. (2026-12-26)
 - The paid audit asks seven questions about the publication's Meta ad pages, such as whether anything is running and whether the right business is open. All seven are unknown until somebody signed in answers them (`jobs/measurement.md`), and an answer over a fortnight old is unknown again. Monday's report says where they stand. (2026-12-26)
