@@ -18,7 +18,7 @@
     },
     {
       "path": "mix.json",
-      "sha256": "76287c6e5c340e529b27ce71a0694ed00e1cb05ddda16f47332a04c840e05fa3",
+      "sha256": "951a90c7fe0e99a6b4eefbd64c5849693465ddfa6a8c233b5db2989881ed4e76",
       "copies": [
         {
           "repo": "krishanraja/content-engine",

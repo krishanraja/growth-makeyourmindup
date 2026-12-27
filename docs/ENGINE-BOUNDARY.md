@@ -312,7 +312,7 @@ I one click green light it puts it in the next available slot".
 - Formats: memes made fresh in the brand kit (a borrowed format is
   credited; someone else's image or clip is never reposted); uplifting AI
   news carousels, where every claim names its primary source, is dated
-  within 7 days and passes content-engine's fact check before he sees it;
+  within 21 days (Ruling, Krish, 2026-12-27) and passes content-engine's fact check before he sees it;
   level-up advice, one practical move per post, explainers that give the
   reader one thing to do included (Ruling, Krish, 2026-12-27); and snackable cuts of past
   pieces, named here by word range and cut by content-engine from the
