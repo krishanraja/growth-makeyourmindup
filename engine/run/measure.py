@@ -792,10 +792,12 @@ ARMED_KEYS = frozenset({'keyword', 'channel', 'piece_id', 'src', 'utm_content', 
 # One ledger row's cells, in the order the weekly line names them.
 LEDGER_CELLS = ('views', 'comments', 'arrivals', 'signups', 'article_visits', 'ga4_sessions', 'ga4_sign_ups',
                 'manychat_runs', 'manychat_sent', 'manychat_clicks')
-CELL_WORDS = {'views': 'views', 'comments': 'comments', 'arrivals': 'opened Brain Food', 'signups': 'joined',
+CELL_WORDS = {'views': 'views', 'comments': 'comments', 'arrivals': 'opened Brain Food', 'signups': 'sign-up requests accepted',
               'article_visits': 'article visits', 'ga4_sessions': 'GA4 sessions', 'ga4_sign_ups': 'GA4 sign-ups',
               'manychat_runs': 'ManyChat runs', 'manychat_sent': 'ManyChat sent', 'manychat_clicks': 'ManyChat clicks'}
-# The counter's events each cell reads (makeyourmindup apps/cover/lib/tally.ts EVENTS).
+# The counter's events each cell reads (makeyourmindup apps/cover/lib/tally.ts EVENTS). `signup` is written when Substack
+# accepts the site's request (its lib/free-signup.ts), which is not yet a subscriber: on 27 December 2026 one was counted
+# and never reached Substack's list. Only Substack's own count says who subscribed, and no verdict or forecast reads this.
 COUNTER_CELLS = {'arrivals': 'go:subscribe', 'signups': 'signup', 'article_visits': 'visit'}
 COUNTER_OFF = ('Control Center does not serve the cover counter yet (its directive has no features.site_counts), '
                'so no counter reading was taken')
@@ -1037,14 +1039,14 @@ def keyword_ledger(rows, counter, counter_why, posts, buffer_why, ga4_block, now
 
 def ledger_line(entry):
     """The weekly line for one armed post, counts only: "<KEYWORD> on <piece>: <views> views, <comments> asked,
-    <arrivals> opened Brain Food, <signups> joined. Unknown: <field> (<why>)." Unknown cells are named once each."""
+    <arrivals> opened Brain Food, <signups> sign-up requests accepted. Unknown: <field> (<why>)." Unknown cells are named once each."""
     cells = entry['cells']
 
     def show(name):
         value = cells[name]['value']
         return 'unknown' if value is None else str(value)
     line = (entry['keyword'] + ' on ' + entry['piece_id'] + ': ' + show('views') + ' views, ' + show('comments')
-            + ' asked, ' + show('arrivals') + ' opened Brain Food, ' + show('signups') + ' joined.')
+            + ' asked, ' + show('arrivals') + ' opened Brain Food, ' + show('signups') + ' sign-up requests accepted.')
     unknown = {}
     for name in ('views', 'comments', 'arrivals', 'signups'):
         if cells[name]['value'] is None:
@@ -1097,6 +1099,7 @@ def counter_line(counter, counter_why):
     dm = (lambda r: r['src'].startswith(('dmb-', 'dmf-')))
     ours = our_test_signups(counter['rows'])
     return plain_line(head + ': go:subscribe ' + str(total('go:subscribe')) + ', signup ' + str(total('signup') - ours)
+                      + ' (requests Substack accepted, not subscribers)'
                       + '; social go:subscribe/signup by from: ' + by_from + '; keyword DMs (src dmb-, dmf-) '
                       + str(total('go:subscribe', dm)) + '/' + str(total('signup', dm))
                       + '; signup on the site itself, credited to no post, '

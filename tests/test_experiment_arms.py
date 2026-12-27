@@ -52,6 +52,12 @@ class ExperimentArmTests(unittest.TestCase):
                        {'first_arm': 'nobody'}, {'arms': []}, {'arms': registered()['arms'][:1]}):
             self.assertTrue(experiment_errors([dict(started(), **change)], NOW), change)
 
+    def test_the_waiting_line_says_what_must_be_seen_first(self):
+        planned = dict(registered(), status='planned', start=None, end=None)
+        self.assertIn("until a sign-up made on the site has been seen on Substack's own subscriber list",
+                      arms.lines([planned], {}, NOW)[0])
+        self.assertTrue(arms.lines([dict(planned, before_start=None)], {}, NOW)[0].endswith('profile link'))
+
     def test_each_side_is_reported_and_an_unread_week_is_never_zero(self):
         said = arms.lines([started()], {'2027-01-04': 3}, '2027-01-19T15:00:00Z')
         self.assertEqual(said, ['Experiment ' + NAME + ': site, week of 4 January 3 new subscribers; substack, week of '

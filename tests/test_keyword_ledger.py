@@ -177,7 +177,7 @@ class CounterTests(unittest.TestCase):
             self.assertIsNone(why)
             return measure.counter_line(block, None)
         row = {'day': '2026-12-26', 'event': 'signup', 'from': 'mym', 'src': 'site-first', 'n': 3}
-        self.assertIn('signup 2;', line([row]))
+        self.assertIn('signup 2 (requests Substack accepted, not subscribers);', line([row]))
         self.assertIn('credited to no post, 2; 1 of our own test sign-ups left out', line([row]))
         # A day the test is not in, another place on the page and an empty read all stay as they are, never below zero.
         for other in ([dict(row, day='2026-12-27')], [dict(row, src='site-sheet')], []):
@@ -238,7 +238,7 @@ class LedgerTests(unittest.TestCase):
             self.assertIsNone(values[name])
             self.assertEqual(cells[name]['reason'], measure.MANYCHAT_UNREAD)
         self.assertEqual(measure.ledger_line(entry),
-                         'BRIEF on ' + PIECE + ': 80 views, 4 asked, 3 opened Brain Food, 1 joined.')
+                         'BRIEF on ' + PIECE + ': 80 views, 4 asked, 3 opened Brain Food, 1 sign-up requests accepted.')
 
     def test_a_count_the_counter_never_added_to_is_zero_only_on_a_complete_read(self):
         block, _ = measure.counter_block(counter([]))
@@ -257,8 +257,8 @@ class LedgerTests(unittest.TestCase):
             self.assertTrue(cell['reason'], name)
         line = measure.ledger_line(entry)
         self.assertTrue(line.startswith('BRIEF on ' + PIECE + ': unknown views, unknown asked, unknown opened Brain '
-                                        'Food, unknown joined. Unknown: views, comments (the row names no Buffer post'))
-        self.assertIn('opened Brain Food, joined (' + measure.COUNTER_OFF[:40], line)
+                                        'Food, unknown sign-up requests accepted. Unknown: views, comments (the row names no Buffer post'))
+        self.assertIn('opened Brain Food, sign-up requests accepted (' + measure.COUNTER_OFF[:40], line)
         [entry] = measure.keyword_ledger([armed()], None, measure.COUNTER_OFF, [], 'Buffer was not read this run (x)',
                                          None, NOW)['rows']
         self.assertEqual(entry['cells']['views']['reason'], 'Buffer was not read this run (x)')
@@ -292,7 +292,7 @@ class MeasureJobTests(unittest.TestCase):
         validate_report(report)
         lines = [a['line'] for a in report['activity']]
         self.assertTrue(any(line.startswith('Cover counter (Control Center, 2026-12-12 to 2026-12-18') for line in lines))
-        self.assertIn('BRIEF on ' + PIECE + ': unknown views, unknown asked, 3 opened Brain Food, 1 joined.'
+        self.assertIn('BRIEF on ' + PIECE + ': unknown views, unknown asked, 3 opened Brain Food, 1 sign-up requests accepted.'
                       ' Unknown: views, comments (its Buffer post was not among the sent posts read this run)', lines)
         self.assertEqual(len(keep['ledger']['rows']), 1)
         self.assertLessEqual(len(report['activity']), measure_auto.MAX_ACTIVITY)

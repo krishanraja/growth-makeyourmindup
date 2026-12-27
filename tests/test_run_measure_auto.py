@@ -314,9 +314,9 @@ class MeasureJobTests(unittest.TestCase):
             self.assertIn('GA4 joined on utm_content: 2 of 9 posts carry a tracked own link; 12 sessions on them; '
                           'sign-ups 3; paid subscriptions 1; coverage incomplete', lines)
             self.assertIn('Cost before this report:', lines)
-            self.assertIn('threads: 8 posts; by subscribers works 0, neutral 0, fails 0, insufficient 8; engagement, '
+            self.assertIn('threads: 8 posts; by sign-up signals works 0, neutral 0, fails 0, insufficient 8; engagement, '
                           'supporting only, on impressions at 48 hours, channel median 100 over 8 settled posts', lines)
-            self.assertIn('Insufficient by subscribers because: no tracked own link 7, seven days not passed 2', lines)
+            self.assertIn('Insufficient by sign-up signals because: no tracked own link 7, seven days not passed 2', lines)
             self.assertIn("Engagement against each post's own channel median, supporting evidence only: works 1, "
                           'neutral 7, fails 0, insufficient 1', lines)
             self.assertEqual(report['status'], 'ready')

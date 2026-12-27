@@ -102,7 +102,8 @@ def lines(experiments, read, now):
         if exp.get('status') == 'planned':
             if exp.get('ruling'):
                 out.append('Experiment ' + name + ' has its yes and has not started: it starts on the Monday Krish sets '
-                           'the ' + str(exp.get('channel')).capitalize() + ' profile link')
+                           'the ' + str(exp.get('channel')).capitalize() + ' profile link'
+                           + ('. ' + exp['before_start'] if exp.get('before_start') else ''))
             continue
         said, missing = {}, False
         for monday, arm in weeks(exp):

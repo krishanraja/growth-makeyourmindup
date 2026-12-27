@@ -210,7 +210,7 @@ class LearnTests(unittest.TestCase):
                 code = learn.main(['learn', '--now', SUNDAY], buffer=(buffer, None), make_client=FakeCC, root=root,
                                   board=False)
             self.assertEqual(code, 0, text.getvalue())
-            self.assertIn('learn: week of 2026-11-09 for the plan of 2026-11-23; 7 posts, 6 from the mix; by subscribers '
+            self.assertIn('learn: week of 2026-11-09 for the plan of 2026-11-23; 7 posts, 6 from the mix; by sign-up signals '
                           'works=3 neutral=0 fails=2 insufficient=1', text.getvalue())
             self.assertIn('board absent mix_post=6 piece_post=0 offday_post=0 unjoined=1', text.getvalue())
             for private in ('post0', 'meme-', 'placement_'):

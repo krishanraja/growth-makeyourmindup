@@ -180,7 +180,7 @@ class Reading(unittest.TestCase):
         lines = ' | '.join(a['line'] for a in report['activity'])
         self.assertIn('Read 2 sent posts from Buffer on 1 of 7 pinned channels', lines)
         self.assertIn('1 of them from before a channel was handed to another engine, judged as history', lines)
-        self.assertIn('linkedin: 1 post; by subscribers', lines)
+        self.assertIn('linkedin: 1 post; by sign-up signals', lines)
 
     def test_the_ledger_keeps_linkedin_history_and_leaves_out_the_new_owners_posts(self):
         from engine import ledger
