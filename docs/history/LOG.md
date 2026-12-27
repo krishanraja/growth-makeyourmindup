@@ -8,6 +8,18 @@ and by people doing the same job by hand. Nothing in this file describes current
 
 Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
 
+From "What changed recently":
+
+- 2026-12-22 Both counted only the runs named check. That is the only workflow on pull requests here today, so nothing slipped through, but a second one could have been red and ignored. The same gap was live in makeyourmindup's guard. A test now fails until a new workflow on pull requests is added to the guard's list.
+
+From "Where it is right now":
+
+- The goal's own sentence in `docs/NORTH_STAR.md` now says 29 March 2027, the same date as its number, on Krish's yes. The number and its weekly ladder have not changed. (2026-12-26)
+
+## 2026-12-27
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
 From "Where it is right now":
 
 - No session is told to create this engine's jobs on Krish's PC any more; the weekly Substack read belongs on the worker, beside the market watch. The old daily heartbeat still ran in the Codex app on 26 December (`docs/LANES.md`, "The automations"). Waiting on Krish: whether to stop it and the nine older jobs kept until 15 November. (2026-12-26)
