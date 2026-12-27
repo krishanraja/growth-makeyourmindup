@@ -1067,7 +1067,7 @@ def plain_line(text):
 SITE_DOOR = 'mym'
 # Sign-ups that were our own test, not a reader: (day, from, src, how many). The site's counter cannot tell them apart,
 # so each is named here and taken out of the line below, which says so. Never a name or an address.
-TEST_SIGNUPS = (('2026-12-26', SITE_DOOR, 'site-first', 1),)
+TEST_SIGNUPS = (('2026-12-26', SITE_DOOR, 'site-first', 1), ('2026-12-27', SITE_DOOR, 'site-first', 1))
 
 
 def our_test_signups(rows):

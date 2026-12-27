@@ -179,8 +179,9 @@ class CounterTests(unittest.TestCase):
         row = {'day': '2026-12-26', 'event': 'signup', 'from': 'mym', 'src': 'site-first', 'n': 3}
         self.assertIn('signup 2 (requests Substack accepted, not subscribers);', line([row]))
         self.assertIn('credited to no post, 2; 1 of our own test sign-ups left out', line([row]))
+        self.assertIn('credited to no post, 4; 2 of our own test sign-ups left out', line([row, dict(row, day='2026-12-27')]))
         # A day the test is not in, another place on the page and an empty read all stay as they are, never below zero.
-        for other in ([dict(row, day='2026-12-27')], [dict(row, src='site-sheet')], []):
+        for other in ([dict(row, day='2026-12-25')], [dict(row, src='site-sheet')], []):
             self.assertNotIn('left out', line(other))
         self.assertIn('credited to no post, 0', line([]))
         self.assertIn('credited to no post, 0; 1 of', line([dict(row, n=1)]))
