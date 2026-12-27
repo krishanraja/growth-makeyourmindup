@@ -46,7 +46,7 @@ from ..control_center import ProtocolError, build_report
 from ..core import http_url, instant, ny_time, write_json
 from . import autorelease, board_tick, buffer_api, cc_records, handoff
 from .buffer_api import BufferError
-from .maker import no_plan_run_id
+from .maker import Held, no_plan_run_id, placement_files
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = 'growth-week-package/1'
@@ -127,6 +127,32 @@ def fetched(value, fetch_bytes=None):
     if not isinstance(inner, dict) or inner.get('week_of') != value['week_of']:
         raise PackageRejected('package_week_of')
     return inner
+
+
+def placements_that_fit(package, root=ROOT):
+    """{concept_id: {channel: format}}: where each finished concept can go, by the maker's own rule for the files a format
+    carries (maker.placement_files), and only where content-engine wrote its caption. A video is a file with a cover time
+    in mock_covers, which every video has (F133); every other file is a picture. Pure."""
+    covers, captions, lanes = package.get('mock_covers') or {}, package.get('mock_captions') or {}, mix_rules.load(root)['lanes']
+    out = {}
+    for name, lane in lanes.items():
+        head = 'carousel-' if lane['source'] == 'backlog' else mix_rules._slug(name.replace('_', '-')) + '-'
+        for cid, mock in package['mocks'].items():
+            if not cid.startswith(head) or not mock['mock_sha256']:
+                continue
+            files, said, row = [(sha, 'mp4' if sha in covers else 'png') for sha in mock['mock_sha256']], captions.get(cid), {}
+            for channel in lane['placements']:
+                for fmt in mix_rules.lane_formats(lane, channel):
+                    if isinstance(said, dict) and not {channel, channel + ':' + fmt} & set(said):
+                        continue
+                    try:
+                        placement_files(files, fmt, channel)
+                    except Held:
+                        continue
+                    row[channel] = fmt
+                    break
+            out[cid] = row
+    return out
 
 
 def check_package(value):
@@ -214,7 +240,7 @@ def weekplan(package=None, cc=None, now=None, deliver=False, root=None, inventor
                 raise PackageRejected('backlog_unreadable')
         learned, _ = mix_rules.learned_for(week_of, root)
         mix = mix_rules.plan(inventory, week_of, package['ideas'], package['mocks'], learned, root,
-                             intensity.state(root)['urgency'])
+                             intensity.state(root)['urgency'], placements_that_fit(package, root))
         ready = sum(1 for c in mix['concepts'] if c['ready'])
         placed = {c['concept_id'] for c in mix['concepts']}
         summary['concepts'] = {'ready': ready, 'not_ready': len(mix['concepts']) - ready,
