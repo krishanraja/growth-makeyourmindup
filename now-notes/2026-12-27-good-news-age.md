@@ -1,3 +1,0 @@
-Status: A good-news story may now be up to 21 days old when its week starts, instead of 7 (Ruling, Krish, 2026-12-27). Under 7 days none of content-engine's good news could enter a weekly plan. Every other check on good news is unchanged. content-engine keeps a copy of mix.json and applies the same limit from it: its own session updates that copy, which cannot be done from here.
-Next: Growth Publishing checks the 28 December package, news sources, clip rights and current board decisions by Sunday 27 December using jobs/mix.md. If no plan exists, the maker's next run says so and fails.
-North Star check (2026-12-26): holds.

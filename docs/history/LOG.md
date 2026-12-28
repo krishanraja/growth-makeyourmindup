@@ -10,6 +10,14 @@ Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md unde
 
 From "Where it is right now":
 
+- The weekly plan job reads content-engine's weekly package from its board on Sundays and once more on Mondays, with a key this repository already holds. content-engine's switch is off, so it finds no package yet. (2026-12-26)
+
+## 2026-12-27
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
 - Release can now match an idea Krish approved on content-engine's board to its post in the weekly plan, and only with the exact files and words Krish approved. The planner keeps an idea on the day Krish approved it for. Neither changes anything until content-engine sends those fields. (2026-12-26)
 - One test sign-up through the front page's email box on 26 December was counted by the site as a reader. The report now leaves it out of the site's own sign-ups and says so. (2026-12-26)
 

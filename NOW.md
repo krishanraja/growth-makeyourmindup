@@ -2,7 +2,7 @@
 repo: krishanraja/growth-makeyourmindup
 product: makeyourmindup growth engine
 as_of: 2026-12-27
-head: b427da7
+head: d59246e
 lifecycle: live
 production_url: none
 state_doc: README.md
@@ -31,6 +31,7 @@ People who make the calls or make the work in the creative, arts, music, enterta
 
 Lifecycle: live. The detail is in `README.md`.
 
+- A good-news story may now be up to 21 days old when its week starts, instead of 7 (Ruling, Krish, 2026-12-27). Under 7 days none of content-engine's good news could enter a weekly plan. Every other check on good news is unchanged. content-engine keeps a copy of mix.json and applies the same limit from it: its own session updates that copy, which cannot be done from here. (2026-12-27)
 - The question of who Make Your Mind Up is for is settled: the public promise stays the creative industries, and the engine may still choose pieces any leader would read (Ruling, Krish, 2026-12-27). No rule, page, target or date changed. (2026-12-27)
 - The first scheduled weekly plan run (27 December) found no package for the week of 28 December, so that week has no plan. The missing-plan notice wrongly said Krish had nothing to press. It now says that approving ideas on the content board is the missing step when none is approved for the week. The notice already filed for that week keeps its old words. (2026-12-27)
 - The site stopped counting sign-ups on 27 December at 13:16 UTC, when its Subscribe buttons began to open Substack's own page. The reports now say later days are not measured, never zero. (2026-12-27)
@@ -38,7 +39,6 @@ Lifecycle: live. The detail is in `README.md`.
 - The weekly plan places a finished idea only where its files fit. An idea made as one video goes to Instagram as a video, and one made of pictures takes no YouTube slot. (2026-12-27)
 - Krish ruled that an explainer counts as practical advice in the week's mix when it gives the reader one thing to do. How-to and quiz posts still have no lane. (2026-12-27)
 - The brief of the one Claude scheduled session (docs/CREDITS.md) no longer tells it to record narration, because content-engine makes every asset (Ruling, Krish, 2026-11-26). The session now runs the Apify research a decision needs, and puts one costed idea for a paid shot on a piece before that piece's production plan is made. It spends nothing on making. (2026-12-27)
-- The weekly plan job reads content-engine's weekly package from its board on Sundays and once more on Mondays, with a key this repository already holds. content-engine's switch is off, so it finds no package yet. (2026-12-26)
 
 ## What changed recently
 
