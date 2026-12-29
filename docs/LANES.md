@@ -39,7 +39,7 @@ Nobody has to be awake or online for these.
 | The test suite (`check.yml`), which on main also folds each closeout note (`now-notes/`) into `NOW.md` and removes it (`engine/closeout.py`), moving NOW.md's oldest lines to `docs/history/LOG.md` to keep it under its byte cap | on every push and pull request; the fold on every push to main and every hour at :23 | the same |
 
 No job or session here makes a carousel, a meme, a Notes image or any other asset: content-engine makes every one
-(Ruling, Krish, 2026-11-26: content-engine makes every asset; content-engine's v5 Library (`python scripts/covers/make_covers.py <piece> --out <folder>` for covers and thumbnails, `python scripts/library/make_piece.py <piece> --set <set>` for carousels)). The Saturday art-direction workflow, which ran Codex on an API key,
+(Ruling, Krish, 2026-11-26). See [the production handoff](ENGINE-BOUNDARY.md). The Saturday art-direction workflow, which ran Codex on an API key,
 is retired.
 
 Of the lanes, only this one holds the Control Center engine key, as a

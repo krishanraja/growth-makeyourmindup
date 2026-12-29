@@ -23,6 +23,8 @@ class CoverRulesTests(unittest.TestCase):
         for channel in cover_gate.COVER_CHANNELS:
             errors = release.cover_errors(channel, self.call(channel, None))
             self.assertTrue(errors and errors[0].startswith('video_without_designed_cover'), channel)
+            self.assertIn('scripts/covers/cover_in_cut.py', errors[0])
+            self.assertIn('milliseconds', errors[0])
             self.assertTrue(release.cover_errors(channel, self.call(channel, {'thumbnailOffset': None})))
             self.assertEqual(release.cover_errors(channel, self.call(channel, {'thumbnailOffset': 61500})), [])
 

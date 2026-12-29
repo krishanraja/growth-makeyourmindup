@@ -6,7 +6,7 @@ thumbnailOffset null, so Instagram showed frame 0.
 
 Buffer takes a video as {url, metadata {title, thumbnailOffset}} (engine/run/buffer_api.py): there is no field for a cover
 image, so Buffer can only ever show a frame of the cut. Content-engine makes the cover and the cut with the cover baked in
-(Ruling, Krish, 2026-11-26: content-engine makes every asset; covers and thumbnails come only from the v5 Library's
+(Ruling, Krish, 2026-11-26: content-engine makes every asset; covers and thumbnails come from
 `python scripts/covers/make_covers.py <piece> --out <folder>`), and names the frame the cover sits at. Growth only checks
 that frame is named before anything is saved or scheduled: release refuses any video call on a cover channel with no
 thumbnailOffset (engine/run/release.py), the L0 carry refuses a stored draft with none (buffer_api.carried), and the maker
@@ -20,15 +20,10 @@ COVER_CHANNELS = ('instagram', 'tiktok', 'youtube', 'facebook', 'threads', 'x')
 COVER_SERVICES = ('instagram', 'tiktok', 'youtube', 'facebook', 'threads', 'twitter')
 
 
-# The known stop (docs/ENGINE-BOUNDARY.md, "Known stop: the cover in the cut"). Growth's video_cover.py, which appended
-# the designed cover to a cut and set thumbnailOffset, was deleted with the renderer; content-engine has no route that
-# does it yet (its config/asset-routes.json lists kind video-cover-in-cut as a gap: make_covers.py writes the cover
-# image only). Until it has one, no cut arrives with its cover frame named, so every video on a cover channel holds,
-# and the hold says why instead of pointing at a producer that does not exist.
+# Keep the original hold code for existing records. The missing input is the frame binding for this cut.
 GAP_HOLD = 'video_cover_in_cut_gap'
-CUT_ROUTE_GAP = ('content-engine has no cover-in-cut route yet: config/asset-routes.json video-cover-in-cut (make_covers.py '
-                 'writes the cover image; no command yet appends it to the cut and names its frame), so the video holds '
-                 'until that route lands')
+CUT_ROUTE_GAP = ('return this video to content-engine for scripts/covers/cover_in_cut.py, inspect the embedded cover '
+                 'and hand back the finished cut with its verified thumbnailOffset in milliseconds')
 
 
 def needs_cover(channel, kinds):
