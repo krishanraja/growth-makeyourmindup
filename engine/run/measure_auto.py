@@ -349,7 +349,13 @@ def build(posts_read, block, now, root, mode, config, directive_pulled, state=No
         holds.append({'reason': 'Buffer could not be read', 'detail': posts_read['error']})
         work_error = 'buffer_read_failed'
     for item in posts_read.get('held', []):
-        holds.append({'reason': 'Buffer channel not pinned', 'detail': item['channel'] + ': ' + item['reason']})
+        status = item.get('status')
+        if status in ('disconnected', 'locked'):
+            action = ('Reconnect the channel' if status == 'disconnected' else 'Check the channel lock')
+            holds.append({'reason': 'Buffer channel ' + status, 'detail': item['channel'] + ': ' + action
+                          + ' in Buffer, then rerun measurement. Posts on this channel were left out.'})
+        else:
+            holds.append({'reason': 'Buffer channel not pinned', 'detail': item['channel'] + ': ' + item['reason']})
     reserved = reserved_keys(posts_read.get('native') or [])
     results, channels = verdicts(posts, now, block, config, reserved)
     counts = tally(results)
