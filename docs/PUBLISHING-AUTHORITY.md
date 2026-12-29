@@ -292,7 +292,10 @@ week's mix once, let Growth fill it". It adds to the rulings above.
   connectors. An approval binds sender, recipient, channel, subject, body
   and links, and a redirected recipient needs a fresh decision. Scheduled
   jobs and sessions he is not driving still only draft. Pitches, partners
-  and swaps packs never go to Control Center.
+  and swaps packs never went to Control Center. Ruling, Krish, 2026-12-29
+  supersedes that routing: weekly outreach candidates are sent to Control
+  Center for tracking and management; outreach messages stay drafts that
+  Krish sends himself (`AGENTS.md`, "Outreach for Make Your Mind Up").
 - **Buffer's TikTok short video is held** (`social/tools/buffer.json`,
   capability status `held`; `docs/reviews/2026-11-05-growth-engine-review.md`,
   section 7). Three Buffer video attempts failed and the provider rejection

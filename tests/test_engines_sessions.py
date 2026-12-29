@@ -411,13 +411,13 @@ class CommittedSessionRulesTests(unittest.TestCase):
                 self.assertIn(needle, permitted, name + ': ' + needle)
             self.assertLess(len((ROOT / 'jobs' / (name + '.md')).read_text(encoding='utf-8').splitlines()), 125)
 
-    def test_outreach_belongs_to_acquisition_not_control_center(self):
+    def test_outreach_candidates_go_to_control_center(self):
         contract = json.dumps(core.load_contract('acquisition', ROOT))
         job = ' '.join((ROOT / 'jobs' / 'acquisition.md').read_text(encoding='utf-8').split())
         for text in (contract, job):
             self.assertIn('approval_digest', text)
-            self.assertIn('Mindmake', text)
-        self.assertIn('nothing goes to Control Center', job)
+            self.assertIn('sent to Control Center', text)
+            self.assertIn('drafts that Krish sends himself', text)
         engagement = ' '.join((ROOT / 'jobs' / 'engagement.md').read_text(encoding='utf-8').split())
         self.assertIn('explicit approval of the exact text', engagement)
 

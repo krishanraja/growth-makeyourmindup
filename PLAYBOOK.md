@@ -11,9 +11,10 @@ The promise: **AI news for the creative industries, every morning.** Series name
 growth levers. The work itself runs as four engines, one per session:
 Acquisition, Engagement, Publishing, and Measurement and Allocation
 (`AGENTS.md`, "Four engines"). Pitches, partners and swaps feed Acquisition,
-which owns Make Your Mind Up outreach; Krish enacts outreach and engagement
-in his own Codex sessions on the exact payload he approves (`AGENTS.md`,
-"Outreach for Make Your Mind Up").
+which still drafts Make Your Mind Up outreach. Weekly outreach candidates
+are sent to Control Center for tracking and management (Ruling, Krish,
+2026-12-29). Outreach messages stay drafts that Krish sends himself
+(`AGENTS.md`, "Outreach for Make Your Mind Up").
 
 ## Seven growth levers ("engines" in the source doctrine), one work queue
 

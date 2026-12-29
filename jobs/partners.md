@@ -1,12 +1,13 @@
 # Job: partners
 
-**Current (5 November 2026).** This outreach is this engine's own and feeds
-the Acquisition engine (`jobs/acquisition.md`; `AGENTS.md`, "Outreach for Make
-Your Mind Up"). Its pack never goes to Control Center: `cc finish` holds it
-with the reason "Make Your Mind Up outreach is this engine's own, enacted in
-Krish's Codex sessions; it never goes to Control Center", and `post --deliver`
-refuses it. This job drafts; Krish sends in his own Codex session, on the
-exact draft he approves.
+**Current (29 December 2026).** Weekly outreach candidates from this job
+are sent to Control Center, the Mindmaker OS / control-center system, for
+tracking and management (`AGENTS.md`, "Outreach for Make Your Mind Up").
+This job still drafts and feeds the Acquisition engine (`jobs/acquisition.md`).
+Outreach messages are drafts that Krish sends himself, on the exact draft
+he approves. The 100-account target mix and the warmth ladder stay. Current
+code still holds the pack on `cc finish` and `post --deliver` still refuses
+it; that skip is unchanged.
 
 Kind `partners`. Read the shared instructions and `docs/ENGINE.md`. Map
 quality matters more than a quota. This work shares the day's budget.

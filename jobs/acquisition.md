@@ -2,7 +2,7 @@
 
 Krish says "Run Acquisition". This file is the whole job. The rules come from the growth engine
 review of 5 November 2026 (`docs/reviews/2026-11-05-growth-engine-review.md`, sections 1 to 3) and
-the outreach ruling of the same day (`AGENTS.md`, "Outreach for Make Your Mind Up"). Read
+the outreach ruling of 29 December 2026 (`AGENTS.md`, "Outreach for Make Your Mind Up"). Read
 `AGENTS.md` (the rules that never bend), then `engines/acquisition.json` (what this engine owns,
 may do and must not do), then this file.
 
@@ -84,15 +84,9 @@ one, or at U3 to U5 to draft `recover.daily_outreach` (docs/ENGINE.md, "The subs
 - Treat a later rung as proof of an earlier one. Sent, delivered, replied, declined, booked,
   live and subscriber attributed are each recorded on their own, with evidence.
 
-## Outreach (Ruling, Krish, 2026-11-05)
+## Outreach (Ruling, Krish, 2026-12-29)
 
-Acquisition owns Make Your Mind Up outreach: shows, newsletters, creators, editorial features,
-swaps and partners. Mindmake outreach stays with Control Center; nothing goes to Control Center.
-In a Codex session Krish is driving, this session may enact one outreach send through the browser
-or a connector only after Krish approves that exact bound payload (its `approval_digest` of
-sender, recipient, channel, subject, body and links) in that session, immediately before sending.
-It then records the receipt as sent and nothing further until evidenced. Scheduled jobs and
-sessions he is not driving only draft.
+Acquisition still finds and drafts Make Your Mind Up outreach: shows, newsletters, creators, editorial features, swaps and partners. Weekly outreach candidates are sent to Control Center for tracking and management. Outreach messages are drafts that Krish sends himself. In a Codex session Krish is driving, this session may enact one outreach send through the browser or a connector only after Krish approves that exact bound payload (its `approval_digest` of sender, recipient, channel, subject, body and links) in that session, immediately before sending. It then records the receipt as sent and nothing further until evidenced. Scheduled jobs and sessions he is not driving only draft.
 
 ## Recording and handing off
 

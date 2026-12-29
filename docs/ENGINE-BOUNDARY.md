@@ -105,14 +105,14 @@ Ruling: Krish, 26 October 2026. Superseded on 26 November 2026 where it leaves a
 **As of 5 November 2026.** The dated sections below added to or superseded the 26 October split where they said so.
 Two later facts sat on top of all of it:
 
-- **Make Your Mind Up outreach is Growth's** (Ruling, Krish, 2026-11-05;
-  `AGENTS.md`, "Outreach for Make Your Mind Up"). Outreach for this show
-  (shows, newsletters, creators, editorial features, swaps and partners) is
-  owned by the Acquisition engine, and social engagement by the Engagement
-  engine. Krish enacts both in his own Codex sessions, in the browser or
-  through connectors, on the exact payload he approves. Only Mindmake's own
-  outreach, visibility, networking, events and partners stay with Control
-  Center.
+- **Make Your Mind Up outreach candidates go to Control Center** (Ruling,
+  Krish, 2026-12-29; `AGENTS.md`, "Outreach for Make Your Mind Up"). Weekly
+  outreach candidates (networking, collabs, content partnerships) are sent
+  to Control Center for tracking and management. The Acquisition engine
+  still drafts this show's outreach (shows, newsletters, creators,
+  editorial features, swaps and partners). Social engagement stays the
+  Engagement engine's. Outreach messages are drafts that Krish sends
+  himself.
 - **Growth runs as four engines** (built 5 November 2026; `AGENTS.md`, "Four
   engines"; `docs/LANES.md`): Acquisition, Engagement, Publishing, and
   Measurement and Allocation, each one Codex session Krish opens on
