@@ -42,6 +42,11 @@ one, or at U3 to U5 to draft `recover.daily_outreach` (docs/ENGINE.md, "The subs
 
 ## Ranking a route
 
+- Check Control Center's Pipeline, To meet for open picks. For all decisions read Mindmaker OS `guests` with `target_type=partner_target` and `raw_data.mymu_weekly`. Join negative `feedback_queue` votes on `source_table=guests` and `source_id=guests.id`. Missing reasons stay unknown. A closed pick disappears from To meet.
+- Match the weekly public URL to the existing opportunity across runs. Keep its tag for attribution and reuse its angle and warm route. Never create a duplicate or a guest invitation. Hold an uncertain match if the read fails. Keep personal details out of shared records.
+- A yes sets `pitched` before a send. Require the actual message receipt for credit or cooldown. Respect declines. Keep skipped picks closed. For a wrong angle retire that angle, for bad fit exclude that match, and for “not now” wait for its revisit condition.
+- Once live, hand the placement to Measurement. Compare confirmed subscribers per hour across similar placements in the existing experiment. Send Publishing only public questions stripped of private details.
+
 `rank_routes` in `engine/engines/acquisition.py` orders open opportunities:
 
 - A reader path first. An interested reader can find, follow and subscribe to MYMU afterward. A

@@ -12,6 +12,8 @@ Kind `pitches`. Read the shared instructions and `docs/ENGINE.md`.
 
 First, before reading any source: `python growth.py cc start --job pitches --deliver`.
 Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
+Before choosing a target, follow [the weekly partner decisions](acquisition.md#ranking-a-route).
+Reuse open picks, respect skipped ones and require a receipt before treating a pick as sent.
 
 1. Read recent published pieces. Find at most three genuinely relevant shows
    or newsletters taking guests, with a recent episode or article read in

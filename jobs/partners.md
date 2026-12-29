@@ -14,6 +14,8 @@ quality matters more than a quota. This work shares the day's budget.
 
 First, before reading any source: `python growth.py cc start --job partners --deliver`.
 Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
+Before choosing a target, follow [the weekly partner decisions](acquisition.md#ranking-a-route).
+Reuse open picks, respect skipped ones and require a receipt before treating a pick as sent.
 
 1. Read `lists/partners.md`. Build towards the source playbook's 100-account
    map as relevant evidence allows: peers, leaders, adjacent creators,
