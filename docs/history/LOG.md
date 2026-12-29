@@ -4,6 +4,16 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-29
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
+- The weekly plan places a finished idea only where its files fit. An idea made as one video goes to Instagram as a video, and one made of pictures takes no YouTube slot. (2026-12-27)
+- Krish ruled that an explainer counts as practical advice in the week's mix when it gives the reader one thing to do. How-to and quiz posts still have no lane. (2026-12-27)
+- The brief of the one Claude scheduled session (docs/CREDITS.md) no longer tells it to record narration, because content-engine makes every asset (Ruling, Krish, 2026-11-26). The session now runs the Apify research a decision needs, and puts one costed idea for a paid shot on a piece before that piece's production plan is made. It spends nothing on making. (2026-12-27)
+
 ## 2026-12-27
 
 Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
