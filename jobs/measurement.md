@@ -59,6 +59,8 @@ decision. Act first on `krish_instruction` (his instruction; its own lines say h
 - Use one `funnel` record per engine. Track access through subscriptions for Acquisition,
   responses for Engagement, and delivery and defects for Publishing.
 
+For a weekly partner pick, use the existing Acquisition opportunity and its placement receipt. Keep selection, sent, answered, live and subscribed separate. Pipeline's `pitched` means selected and cannot prove a send. After seven days, return confirmed organic subscribers, the observation window, coverage and hours to Acquisition. A missing source leaves the rate unknown. Deduplicate by placement before judging a route.
+
 ## Judging and allocating
 
 - Judge windows: a Note at 24 hours; LinkedIn, X and Threads at 48 hours;

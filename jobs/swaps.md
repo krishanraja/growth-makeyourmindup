@@ -13,6 +13,8 @@ Recommendations are a fit hypothesis to measure, not a guaranteed source.
 
 First, before reading any source: `python growth.py cc start --job swaps --deliver`.
 Read the directive it prints ("Reporting to Control Center" in `AGENTS.md`).
+Before choosing a target, follow [the weekly partner decisions](acquisition.md#ranking-a-route).
+Reuse open picks, respect skipped ones and require a receipt before treating a pick as sent.
 
 1. Read swaps/partner lists and confirm actual sent/replied events. Use the
    60-day cooldown for confirmed asks, not for unsent drafts. Respect a
