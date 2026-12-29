@@ -38,9 +38,8 @@ browser audits may repair existing metadata and subscription links under
 the explicit scoped authority in AGENTS.md. Other publication stays gated.
 
 **26 November 2026 (Ruling, Krish; `CHANGES.md`).** "I believe that growth should move all asset production to
-Content Engine." Content-engine makes every asset (hero pieces, carousels, memes, Substack Notes images and copy, captions and titles per channel, covers, thumbnails, cuts and the weekly edition package) and hands Growth finished, approved assets with captions in the piece manifest; growth-makeyourmindup grows the channel: posting, scheduling in Buffer, the edition's Substack placement, distribution, the subscribe route, measurement, learning, mix.json and experiments, and reports performance back. Production runs in content-engine's v5 Library
-(`python scripts/covers/make_covers.py <piece> --out <folder>` for covers and thumbnails,
-`python scripts/library/make_piece.py <piece> --set <set>` for carousels). The Canva lane (27 October) and this
+Content Engine." Content-engine makes every asset (hero pieces, carousels, memes, Substack Notes images and copy, captions and titles per channel, covers, thumbnails, cuts and the weekly edition package) and hands Growth finished, approved assets with captions in the piece manifest; growth-makeyourmindup grows the channel: posting, scheduling in Buffer, the edition's Substack placement, distribution, the subscribe route, measurement, learning, mix.json and experiments, and reports performance back. Production runs in content-engine. See [the handoff](docs/ENGINE-BOUNDARY.md) for the current
+cover, carousel and video commands. The Canva lane (27 October) and this
 repository's renderer, piece kits (13 November, R126) and caption writer (19 November) are retired and deleted;
 `tests/test_production_boundary.py` fails if one comes back (`docs/ENGINE-BOUNDARY.md`, "26 November 2026").
 

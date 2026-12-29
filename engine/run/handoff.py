@@ -83,8 +83,7 @@ Four event types, each with a closed client_payload (unknown keys refused):
   is written as the manifest's next version, after its last numbered record,
   and so is one whose optional "mock_covers" {video sha256: thumbnailOffset
   ms} changed (the designed cover's frame in the cut, named by content-engine
-  once it has a cover-in-cut route; a video the maker finds with none is held,
-  `video_cover_in_cut_gap`), or whose optional "mock_captions"
+  using scripts/covers/cover_in_cut.py, required to clear `video_cover_in_cut_gap`), or whose optional "mock_captions"
   {concept_id: {channel or "channel:format": {"words", "title"?}}} changed:
   the caption and YouTube title content-engine wrote for each concept and
   channel (Ruling, Krish, 2026-11-26: content-engine writes every caption;

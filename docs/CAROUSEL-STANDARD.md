@@ -1,7 +1,8 @@
 # Carousel production: content-engine's, a pointer
 
 **Current (26 November 2026).** Ruling, Krish: "I believe that growth should move all asset production to Content
-Engine." Content-engine makes every carousel, with its captions, from content-engine's v5 Library (`python scripts/covers/make_covers.py <piece> --out <folder>` for covers and thumbnails, `python scripts/library/make_piece.py <piece> --set <set>` for carousels). Its rules are
+Engine." Content-engine makes every carousel and its captions. The full maker checks the deck, cover and
+slides together. See [the handoff](ENGINE-BOUNDARY.md) for its command and look selection. Its rules are
 content-engine's `docs/ve/cards/library/` (`CAROUSEL-FORMAT.md` above all) and
 [content-engine/docs/CAROUSEL-STANDARD.md](https://github.com/krishanraja/content-engine/blob/main/docs/CAROUSEL-STANDARD.md).
 This file holds no production rule, and Growth makes no carousel.

@@ -9,6 +9,9 @@ instructions and evidence.
 
 ## Week of 28 December 2026
 
+**29 December.** A video missing its cover offset goes back to content-engine for `scripts/covers/cover_in_cut.py`.
+Keep the release on hold until the inspected cut arrives with its frame named. See [the handoff](ENGINE-BOUNDARY.md).
+
 **Checked 23 December.** [Content Engine #1210](https://github.com/krishanraja/content-engine/pull/1210)
 superseded the refused draft in #1197. The [merged report](https://github.com/krishanraja/content-engine/blob/c64c27d2ad4a5439d271d931ad46da3e58652dee/docs/plans/2026-12-28-week/run-report.md)
 records 43 open ideas and a passing editorial review. The six daily Control

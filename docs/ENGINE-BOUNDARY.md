@@ -32,13 +32,11 @@ mix.json and experiments, and reports performance back.
 | Measurement, experiments, learning, and performance reported back | Growth |
 | Creative acceptance and publishing authority | Krish under the applicable approval rules |
 
-**Where production lives.** Content-engine's v5 Library is locked (26 November 2026: Krish delegated its approval and
-said "I approve the new cover thumbnail systems, go"). Its templates are the only artwork:
+**Where production lives.** Content-engine uses News Bill for new work from 28 December 2026.
+Older work and explicit exceptions keep the approved v5 look. See content-engine's `docs/ve/cards/library/NEWS-BILL.md`.
 
-- covers and thumbnails: `python scripts/covers/make_covers.py <piece> --out <folder>` (writes `covers.json`, read by
-  post-pack as `cover_set`);
-- carousels: `python scripts/library/make_piece.py <piece> --set <set>` (`library.json` carousel sets: piece,
-  good-news, simple-advice, how-to, explainer, quiz, meme);
+- `python scripts/covers/make_covers.py <piece> --out <folder>` writes the covers, thumbnails and `covers.json`.
+- `python scripts/carousel_make.py <piece> --set <set> --deck <deck.json> --out <folder>` checks and draws the full deck.
 - captions and titles: content-engine's captions step at make time, recorded in the piece manifest (schema
   `content-engine-piece-manifest/1.1` when a channel carries a title).
 
@@ -53,13 +51,12 @@ word (`docs/MAKER.md`); the board write-backs (posted, off-day posts, the judges
 measurement, learn, the subscribe route, the engines, the experiments and `mix.json`; and the weekly edition's
 Substack editor step (PR 144), which places a finished asset and schedules it.
 
-**Known stop: the cover in the cut.** `video_cover.py` appended the designed cover to a cut and set
-`thumbnailOffset`; it went with the renderer. Content-engine has no route that does it yet: its
-`config/asset-routes.json` lists kind `video-cover-in-cut` as a gap (`make_covers.py` writes the cover image only).
-Until that route lands, no cut arrives with its cover frame named, so every video on Instagram, TikTok, YouTube,
-Facebook, Threads or X holds: the maker as `video_cover_in_cut_gap` (loud) and release as `video_without_designed_cover`,
-each naming the gap (`engine/run/cover_gate.py` `CUT_ROUTE_GAP`). It fails safe: nothing ships with frame 0. Carousels,
-stills and words are not held by it.
+**The cover in the cut.** Content-engine embeds the designed cover with
+`python scripts/covers/cover_in_cut.py <cut> --covers <folder> --out <folder>/<name>-with-cover.mp4`.
+Inspect the embedded frame before handing over the finished file and the corresponding offset in milliseconds.
+Growth requires that binding for videos on Instagram, TikTok, YouTube, Facebook, Threads and X.
+If it is missing, return that cut to production. The maker records `video_cover_in_cut_gap` and release reports
+`video_without_designed_cover`. Keep the release on hold until the offset matches the delivered file.
 
 **How it is held.** `invariants/boundary.json` assigns every asset kind to content-engine, and
 `tests/test_production_boundary.py` fails the build if a renderer, template, font, image tool or caption writer

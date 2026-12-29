@@ -49,9 +49,9 @@ per channel, covers, thumbnails, cuts and the weekly edition package) and hands 
 captions in the piece manifest; growth-makeyourmindup grows the channel: posting, scheduling in Buffer, the edition's
 Substack placement, distribution, the subscribe route, measurement, learning, mix.json and experiments, and reports
 performance back. This engine makes nothing and writes no caption: the maker posts content-engine's captions word for
-word (`docs/MAKER.md`). Production lives in content-engine's v5 Library (`python scripts/covers/make_covers.py <piece>
---out <folder>` for covers and thumbnails, `python scripts/library/make_piece.py <piece> --set <set>` for carousels),
-run there, never here. The Canva lane is retired, and this repository's renderer, piece kits, cover compositing,
+word (`docs/MAKER.md`). Production lives in content-engine. Follow its current News Bill and v5 routing in
+`docs/ENGINE-BOUNDARY.md`. Its full carousel maker checks the deck and cover together.
+The Canva lane is retired, and this repository's renderer, piece kits, cover compositing,
 plain-English lint and caption writer are deleted (`docs/ENGINE-BOUNDARY.md`, "26 November 2026";
 `invariants/boundary.json`; `tests/test_production_boundary.py`, R132). Where an older line below says Growth makes,
 renders, writes captions for or commissions in Canva any asset, this wins.
@@ -333,7 +333,7 @@ growth-mindmake's" above.)
 
 His words then: "all the carousels should now be done in Claude, but using the Codex plug in as per the other usual
 workflows"; then "memes and Notes images should go the same way". Since 26 November 2026 content-engine makes every
-carousel, meme and Notes image from its v5 Library (`python scripts/library/make_piece.py <piece> --set <set>`); this
+carousel, meme and Notes image. Follow the current production route in `docs/ENGINE-BOUNDARY.md`. This
 engine's piece kits, `render/` and its Codex kit queue are deleted, and no workflow here makes one (R126, R132). This
 engine's sessions still load the Codex plugin (`.claude/settings.json`, `.claude/hooks/codex-login.sh`) for the
 social legwork below, never to build an asset.
