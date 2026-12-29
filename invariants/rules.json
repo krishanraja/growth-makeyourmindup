@@ -246,9 +246,9 @@
     },
     {
       "id": "R20",
-      "statement": "Make Your Mind Up outreach is this engine's, enacted by Krish in Codex sessions; pitches, swaps and partner notes never go to Control Center (Ruling, Krish, 2026-11-05).",
+      "statement": "Weekly outreach candidates for Make Your Mind Up are sent to Control Center for tracking and management; outreach messages stay drafts that Krish sends himself (Ruling, Krish, 2026-12-29). Current code still holds pitches, swaps and partners packs.",
       "source_file": "AGENTS.md",
-      "quote": "So outreach for Make Your Mind Up (shows, newsletters, creators, editorial features, swaps and partners) is this engine's",
+      "quote": "Weekly outreach candidates for Make Your Mind Up are sent to Control Center for tracking and management.",
       "enforced_by": [
         "engine/cc_loop.py:workspace_report"
       ],

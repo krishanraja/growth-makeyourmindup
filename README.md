@@ -48,10 +48,11 @@ repository's renderer, piece kits (13 November, R126) and caption writer (19 Nov
 session: Acquisition, Engagement, Publishing, and Measurement and
 Allocation ([Four engines](#four-engines) below; AGENTS.md, "Four engines").
 Make Your Mind Up outreach (shows, newsletters, creators, editorial
-features, swaps and partners) is this engine's, owned by Acquisition, and
-social engagement is Engagement's. Krish enacts both in his own Codex
-sessions on the exact payload he approves; only Mindmake's outreach stays
-with Control Center (AGENTS.md, "Outreach for Make Your Mind Up"). They
+features, swaps and partners) is drafted by Acquisition, and weekly
+outreach candidates are sent to Control Center for tracking and management
+(Ruling, Krish, 2026-12-29). Social engagement is Engagement's. Outreach
+messages stay drafts that Krish sends himself (AGENTS.md, "Outreach for
+Make Your Mind Up"). They
 started beside the PC automations, the daily heartbeat
 ([jobs/daily-growth.md](jobs/daily-growth.md)) and the GitHub workflows, and no
 date for ending that overlap is recorded.
@@ -227,9 +228,10 @@ Every scheduled job starts with `python growth.py cc start --job KIND --deliver`
 and ends with `python growth.py cc finish --job KIND ... --deliver`: the growth
 engine protocol loop (attempt, directive, report with a digest readback,
 decisions, attempt end). Each selected post or comment draft goes to Krish as
-a proposal with its exact words. Pitches, partners and swaps never go to
-Control Center: `cc finish` holds them, because Make Your Mind Up outreach is
-this engine's own. The loop itself never posts or sends; only an approved
+a proposal with its exact words. Weekly outreach candidates are sent to
+Control Center for tracking and management (Ruling, Krish, 2026-12-29).
+Current code still holds pitches, partners and swaps on `cc finish`; that
+skip is unchanged. The loop itself never posts or sends; only an approved
 go-live does, through the go-live step. Without `--deliver` both are
 local dry runs. Control Center also wakes `.github/workflows/control-center.yml`
 every morning; that runner checks the engine offline and reports what it can

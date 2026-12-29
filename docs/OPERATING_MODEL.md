@@ -10,8 +10,10 @@ decisions below stand. Since then: the ledger runs daily on GitHub
 Growth's own work also runs as four engine sessions Krish opens on
 request (Acquisition, Engagement, Publishing, and Measurement and
 Allocation; `AGENTS.md`, "Four engines"), started beside the existing
-jobs in a shadow week with no end recorded; Make Your Mind Up outreach and social engagement are
-Krish's own, in his Codex sessions (Ruling, Krish, 2026-11-05); and Buffer's
+jobs in a shadow week with no end recorded; weekly Make Your Mind Up outreach
+candidates are sent to Control Center for tracking and management (Ruling, Krish,
+2026-12-29), outreach messages stay drafts that Krish sends himself, social
+engagement stays Krish's own in his Codex sessions; and Buffer's
 TikTok short-video route is held (`docs/PUBLISHING-AUTHORITY.md`). The
 snapshot table in section 4 and sections 5 and 6 are the 31 October
 picture, kept as history; the live rows are in each ledger run's artifact.

@@ -10,8 +10,9 @@ Checked on 26 December 2026: eleven GitHub Actions workflows run in L0
 ("The automations" below); the four
 engine sessions (Acquisition, Engagement, Publishing, and Measurement and
 Allocation) run only when Krish opens one ("The four engine
-sessions" below); and Make Your Mind Up outreach and social engagement are
-Krish's own hands in his Codex sessions (L3), never Control Center's.
+sessions" below); weekly Make Your Mind Up outreach candidates are sent to
+Control Center for tracking and management (Ruling, Krish, 2026-12-29);
+and outreach messages and social engagement stay Krish's own hands (L3).
 
 ## Times
 
@@ -203,14 +204,14 @@ Only he can do these. Nothing in L0 or L2, and no session he is not driving,
 does them for him.
 
 - **Make Your Mind Up outreach and social engagement** (Ruling, Krish,
-  2026-11-05). Outreach for this show (shows, newsletters, creators,
-  editorial features, swaps and partners) is the Acquisition engine's, and
-  social engagement is the Engagement engine's. Krish enacts both himself,
-  in his own Codex sessions, in the browser or through connectors, and
-  sends only after he approves the exact payload (sender, recipient,
-  channel, subject, body and links). Scheduled jobs and sessions he is not
-  driving only draft. None of it goes to Control Center; only Mindmake's own
-  outreach, visibility, networking, events and partners stay there.
+  2026-12-29 for outreach routing; social engagement still 2026-11-05).
+  Outreach for this show (shows, newsletters, creators, editorial features,
+  swaps and partners) is still drafted by the Acquisition engine, and
+  weekly outreach candidates are sent to Control Center for tracking and
+  management. Social engagement is the Engagement engine's. Outreach
+  messages are drafts that Krish sends himself, after he approves the exact
+  payload (sender, recipient, channel, subject, body and links). Scheduled
+  jobs and sessions he is not driving only draft.
 
 - **LinkedIn.** His own posts are his hands: he presses publish himself.
   Since 13 November 2026 growth-mindmake prepares them, not this engine

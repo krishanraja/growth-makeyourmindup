@@ -6,8 +6,9 @@ the engines' decisions with what this job actually did. A session Krish opens
 as one engine runs that engine's job file, not this one. Make Your Mind Up
 outreach belongs to Acquisition and social engagement to Engagement; Krish
 enacts both in his own Codex sessions on the exact payload he approves
-(`AGENTS.md`, "Outreach for Make Your Mind Up"). This job still only drafts
-them.
+(`AGENTS.md`, "Outreach for Make Your Mind Up"). Weekly outreach candidates
+are sent to Control Center for tracking and management. This job still only
+drafts them; Krish sends outreach messages himself.
 
 Read `docs/ASSET-STORAGE.md` and `docs/SESSION-HANDOVER.md` first. Store exact
 approved distribution assets in the existing structured Growth library; keep

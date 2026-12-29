@@ -7,12 +7,12 @@ Krish, 2026-12-26: "the full plan for everything, all of it"; `docs/GET-GOING.md
 ## Who drafts
 
 This engine does, in a session Krish is driving. There is no second drafter.
-Control Center's protocol ("On his list: one ask at a time, one copy of a
-thing") says its People and Visibility pages own outreach for Make Your Mind Up.
-Krish's later ruling of 5 November 2026 gives it to this engine (`AGENTS.md`,
-"Outreach for Make Your Mind Up"), and this repository follows that ruling. Before
-drafting to anyone, check that Control Center holds no open note or pitch to them.
-If it does, leave that person to Control Center.
+Weekly outreach candidates for Make Your Mind Up are sent to Control Center,
+the Mindmaker OS / control-center system, for tracking and management
+(Ruling, Krish, 2026-12-29; `AGENTS.md`, "Outreach for Make Your Mind Up").
+This engine still drafts. Before drafting to anyone, check that Control
+Center holds no open note or pitch to them. If it does, leave that person
+to Control Center.
 
 Krish approves each exact draft and sends it. Nothing here sends.
 

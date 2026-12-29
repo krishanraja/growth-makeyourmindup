@@ -35,7 +35,7 @@ cannot land in one issue, "Stray branches and pull requests". A red pull request
 
 Krish locked the v5 look on 25 Nov ("s3h is great, lock v5") and asked that this engine carry all of the rebrand's work. `docs/V5-REBRAND.md` says what changed: the look and what is retired, the promise ("AI news for the creative industries, every morning."), no series names on new surfaces, the Saturday edition going to all subscribers ("substack weekly should be sent to ALL subscribers"), nothing sending until the Substack branding is v5, content-engine making every asset, and the social profiles and ManyChat work in flight. Where an older section below disagrees on the look, the copy or who makes what, that file wins.
 
-**Current (5 November 2026).** The work runs as four engines, one per session: read "Four engines" below before anything else. Make Your Mind Up outreach is this engine's and social engagement is the Engagement engine's; Krish enacts both in his own Codex sessions on the exact payload he approves, and only Mindmake's outreach stays with Control Center ("Outreach for Make Your Mind Up" below). The existing automations, `jobs/daily-growth.md` and the GitHub workflows started beside the engines, and no date for ending that overlap is recorded. Krish's personal LinkedIn is growth-mindmake's since 13 November 2026, not this engine's ("Krish's personal LinkedIn is growth-mindmake's" below). Older sections below stay as dated evidence; where an older section says otherwise, this section and `docs/V5-REBRAND.md` win.
+**Current (29 December 2026).** The work runs as four engines, one per session: read "Four engines" below before anything else. Weekly outreach candidates for Make Your Mind Up (networking, collabs, content partnerships) are sent to Control Center, the Mindmaker OS / control-center system, for tracking and management ("Outreach for Make Your Mind Up" below). Social engagement is the Engagement engine's. Outreach messages stay drafts that Krish sends himself. The existing automations, `jobs/daily-growth.md` and the GitHub workflows started beside the engines, and no date for ending that overlap is recorded. Krish's personal LinkedIn is growth-mindmake's since 13 November 2026, not this engine's ("Krish's personal LinkedIn is growth-mindmake's" below). Older sections below stay as dated evidence; where an older section says otherwise, this section and `docs/V5-REBRAND.md` win.
 
 ## Content-engine makes every asset; Growth grows the channel (Ruling, Krish, 2026-11-26)
 
@@ -511,11 +511,15 @@ the Threads and Facebook copy of a vertical post goes out on the week's go-live,
 one-a-day cap until he raises it. Where an older line here says the off-day lane is Instagram, TikTok and YouTube
 Shorts only, this wins.
 
-## Outreach for Make Your Mind Up (Ruling, Krish, 2026-11-05)
+## Outreach for Make Your Mind Up (Ruling, Krish, 2026-12-29)
 
-Krish: "only Outreach for MindMake belongs to Control Center, alongside visibility and networking and events and partners. Anything to do with Make Your Mind Up growth belongs to the Make Your Mind Up engine. I'll be just running Codex sessions, which are connected to all my tools, to enact things like outreach or social engagement rapidly in browser or via the connectors."
+Krish, 29 December 2026: Make Your Mind Up outreach candidates (networking, collabs, content partnerships) are routed to Control Center, the Mindmaker OS / control-center system, which manages people and outreach from there. Weekly outreach candidates for Make Your Mind Up are sent to Control Center for tracking and management.
 
-So outreach for Make Your Mind Up (shows, newsletters, creators, editorial features, swaps and partners) is this engine's, owned by the Acquisition engine (`jobs/acquisition.md`, "Four engines" below). Social engagement is the Engagement engine's. Krish enacts both in his own Codex sessions, in the browser or through connectors, on the exact draft he approves: an approval binds sender, recipient, channel, subject, body and links, and a redirected recipient needs a fresh decision. None of it goes to Control Center: `growth.py cc finish` still holds pitches, partners and swaps packs and `post --deliver` refuses them, now with the reason "Make Your Mind Up outreach is this engine's own, enacted in Krish's Codex sessions; it never goes to Control Center". Mindmake's own outreach, visibility, networking, events and partners stay with Control Center. This supersedes the 2026-10-21 ruling that Control Center's People and Visibility own this show's outreach. Rule 1 below is unchanged for scheduled jobs and for sessions Krish is not driving: they draft, he acts. His list in Control Center also shows one of this engine's asks at a time, a go-live first, then a check-in, then a plan, so never add a second ask of a kind that already waits.
+This supersedes the routing in the 5 November 2026 ruling, which kept this show's outreach off Control Center. Those 5 November words stay as dated evidence: "only Outreach for MindMake belongs to Control Center, alongside visibility and networking and events and partners. Anything to do with Make Your Mind Up growth belongs to the Make Your Mind Up engine. I'll be just running Codex sessions, which are connected to all my tools, to enact things like outreach or social engagement rapidly in browser or via the connectors."
+
+The Acquisition engine still finds and drafts this outreach (`jobs/acquisition.md`, "Four engines" below): shows, newsletters, creators, editorial features, swaps and partners. Social engagement stays the Engagement engine's. Outreach messages are drafts that Krish sends himself: an approval binds sender, recipient, channel, subject, body and links, and a redirected recipient needs a fresh decision. The 100-account target mix and the warmth ladder stay as they are (`lists/partners.md`, `jobs/partners.md`).
+
+Current engine code still holds pitches, partners and swaps packs on `growth.py cc finish` and `post --deliver` still refuses them, with the reason "Make Your Mind Up outreach is this engine's own, enacted in Krish's Codex sessions; it never goes to Control Center". That skip is unchanged here; no new Control Center integration is added. Rule 1 below is unchanged for scheduled jobs and for sessions Krish is not driving: they draft, he acts. His list in Control Center also shows one of this engine's asks at a time, a go-live first, then a check-in, then a plan, so never add a second ask of a kind that already waits.
 
 ## Four engines (built 2026-11-05)
 
@@ -723,9 +727,10 @@ truth. First-person experience must be present in the published source.
    27 October 2026 (`CHANGES.md`; `docs/plans/2026-10-27-engine-architecture.md`):
    pitches, partners and swaps are held from Control Center: skip
    `post --deliver` for those kinds, which exits 1 with the outreach hold;
-   `cc finish` still reports the hold. The reason was "Control Center owns
-   outreach" until 5 November; it is now that this outreach is this
-   engine's own ("Outreach for Make Your Mind Up" above).
+   `cc finish` still reports the hold. The standing rule since 29 December
+   2026 is that weekly outreach candidates go to Control Center for tracking
+   and management ("Outreach for Make Your Mind Up" above). The current code
+   skip is unchanged.
 7. Every scheduled job then ends with `growth.py cc finish ... --deliver`
    (the next section), which reports the same selected drafts as proposals.
 
@@ -798,7 +803,7 @@ two steps; in short:
    `python growth.py cc finish --job KIND --envelope FILE --queue .scratch/queue.json --deliver`
    (the numbers job adds `--observations .scratch/observations.json`). It
    turns the selected drafts into proposals for Krish (posts and comments
-   behind the `post` wall, pitches and asks held from Control Center ("Outreach for Make Your Mind Up" above), report
+   behind the `post` wall, pitches and asks still held by the current code skip ("Outreach for Make Your Mind Up" above), report
    recommendations behind `strategy`, each with its exact words), deferred
    and blocked work into holds, reports with the run's stable id
    (`makeyourmindup:<New York date>:<kind>`), reads the report back by its

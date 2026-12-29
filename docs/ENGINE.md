@@ -487,19 +487,20 @@ attempt `failed` with `report_conflict`.
 | daily | `post`, with the exact words | `published` |
 | radar | `post`: one engagement task for the day (below) | `tapped` |
 | conversion | `post`, the exact copy | `applied` |
-| pitches, swaps, partners | never proposed: each item is a hold (below) | not reported |
+| pitches, swaps, partners | weekly candidates go to Control Center for tracking (Ruling, Krish, 2026-12-29); current code still holds each item (below) | not reported |
 | report | `strategy` | `reviewed` |
 | numbers | `none` | `verified` |
 
-**Outreach never goes to Control Center** (Ruling, Krish, 2026-11-05;
-`AGENTS.md`, "Outreach for Make Your Mind Up"). Make Your Mind Up outreach is
-this engine's own, owned by the Acquisition engine, and Krish enacts it in
-his own Codex sessions on the exact payload he approves. So `cc finish`
-turns every pitches, swaps or partners item into a hold with the reason
-"Make Your Mind Up outreach is this engine's own, enacted in Krish's Codex
-sessions; it never goes to Control Center" (`engine/cc_loop.py`,
-`OWNED_REASON`), and `post --deliver` refuses those packs. Only Mindmake's
-own outreach is Control Center's.
+**Weekly outreach candidates go to Control Center** (Ruling, Krish,
+2026-12-29; `AGENTS.md`, "Outreach for Make Your Mind Up"). Weekly outreach
+candidates for Make Your Mind Up are sent to Control Center, the Mindmaker
+OS / control-center system, for tracking and management. The Acquisition
+engine still drafts. Outreach messages are drafts that Krish sends himself.
+Current code still turns every pitches, swaps or partners item into a hold
+with the reason "Make Your Mind Up outreach is this engine's own, enacted
+in Krish's Codex sessions; it never goes to Control Center"
+(`engine/cc_loop.py`, `OWNED_REASON`), and `post --deliver` refuses those
+packs. That skip is unchanged; this update adds no new integration.
 
 **The engagement task (protocol 1.14.0).** The radar's selected replies and
 comments go as one ask, `makeyourmindup:engage:<New York date>`, never one
