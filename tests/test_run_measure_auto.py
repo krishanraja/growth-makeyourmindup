@@ -373,6 +373,25 @@ class MeasureJobTests(unittest.TestCase):
             held = [h for h in report['holds'] if h['reason'].startswith('Scheduled post with no tracked')]
             self.assertEqual(len(held), 1, report['holds'])
 
+    def test_channel_recovery_is_distinct_from_wrong_account(self):
+        instagram, facebook, wrong = (post(i, cid, 3, 5) for i, cid in enumerate(
+            ['instagram', 'facebook', 'x'], start=600))
+        instagram['channel']['isDisconnected'] = True
+        facebook['channel']['isLocked'] = True
+        wrong['channel']['id'] = channel_id(77)
+        with tempfile.TemporaryDirectory() as folder:
+            self.workspace(folder)
+            fake = FakeBuffer(self.posts() + [instagram, facebook, wrong])
+            code, text = self.run_main(['--now', NOW, '--mode', 'synthetic'], folder, (fake, None))
+            self.assertEqual(code, 0, text)
+            report = validate_report(read_json(Path(folder) / '.scratch/cc/report-measure.json'))
+            holds = {h['reason']: h['detail'] for h in report['holds']}
+            self.assertIn('instagram', holds['Buffer channel disconnected'])
+            self.assertIn('facebook', holds['Buffer channel locked'])
+            self.assertIn('x:', holds['Buffer channel not pinned'])
+            self.assertIn('insufficient=9', text)
+            self.assertNotIn(CHANNEL_IDS['facebook'], text)
+
     def test_without_buffer_it_still_runs_the_ga4_part(self):
         with tempfile.TemporaryDirectory() as folder:
             self.workspace(folder)

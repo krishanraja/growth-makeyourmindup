@@ -30,7 +30,7 @@ import os
 
 from ..buffer_channels import BUFFER_CHANNEL_ID, HANDED_OFF_CHANNELS, read_channel
 from ..core import instant
-from .release import CHANNELS, resolve_channel
+from .release import CHANNELS, ChannelUnavailable, resolve_channel
 
 KEY_ENV = 'BUFFER_API_KEY'
 NOT_CONFIGURED = 'Buffer not configured'
@@ -171,6 +171,8 @@ def sent_posts(client, since, now=None):
     for cid in BUFFER_CHANNEL_ID:
         try:
             pinned[resolve_channel({'channel': cid}, list(seen.values()))['id']] = cid
+        except ChannelUnavailable as exc:
+            held.append({'channel': cid, 'reason': str(exc), 'status': exc.status})
         except ValueError as exc:
             (missing if str(exc).startswith('no Buffer channel') else held).append(
                 {'channel': cid, 'reason': str(exc)})

@@ -426,6 +426,14 @@ def slot_day(slot):
         return None
 
 
+class ChannelUnavailable(ValueError):
+    """Identity matched, but Buffer says the channel needs attention."""
+
+    def __init__(self, service, channel):
+        self.status = 'locked' if channel.get('isLocked') else 'disconnected'
+        super().__init__('Buffer channel for ' + service + ' is ' + self.status)
+
+
 def resolve_channel(slot, channels, for_write=False):
     """This engine's one Buffer channel for the slot, pinned by service, name and channelId.
 
@@ -451,7 +459,7 @@ def resolve_channel(slot, channels, for_write=False):
     if errors:
         raise ValueError(errors[0] + '; never guess')
     if channel.get('isDisconnected') or channel.get('isLocked'):
-        raise ValueError('Buffer channel for ' + service + ' is disconnected or locked')
+        raise ChannelUnavailable(service, channel)
     return channel
 
 
