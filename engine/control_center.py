@@ -146,6 +146,8 @@ OBJECTIVES = {'new_subscribers': 'people', 'paid_boosts_usd': 'USD',
               'ai_cited_first': 'questions', 'ai_cited_any': 'questions', 'subscribers_from_search': 'people',
               'subscribers_from_ai': 'people', 'subscribers_from_site': 'people', 'ai_visits': 'sessions'}
 WALLED = ('spend', 'send', 'post', 'strategy')
+# Asks that come back by design under one title: the week is in what they carry, never in the title (engine/earlier.py).
+SAME_TITLE_EACH_WEEK = re.compile(r"This week's mix|Review the ")
 
 
 class ProtocolError(ValueError):
@@ -667,6 +669,30 @@ def without_state(report):
     return validate_report(plain)
 
 
+def checked(client, report):
+    """The report after asking what Krish already decided about each ask in it (engine/earlier.py), resealed. Unserved,
+    unread or with nothing to ask, it is the report as it was."""
+    from . import earlier
+    if not any(p.get('wall') in WALLED for p in report['proposals']):
+        return report
+    try:
+        features = client.capabilities().get('features')
+    except ProtocolError:
+        return report
+    kept, _, line = earlier.ask(report['proposals'], features, lambda body: client.earlier(body),
+                                [w['proposal_id'] for w in report.get(WITHDRAWN_FEATURE, [])],
+                                lambda p: bool(SAME_TITLE_EACH_WEEK.match(p['title'])))
+    if line is None:
+        return report
+    plain = {key: value for key, value in report.items() if key != 'payload_sha256'}
+    plain.update(proposals=kept, activity=report['activity'][:39] + [{'line': line, 'evidence_url': None}])
+    plain['schema_version'] = report_version(kept, plain.get('credits_spent'), any(k in plain for k in V17_FIELDS),
+                                             any(k in plain for k in STATE_FIELDS), USED_FEATURE in plain,
+                                             WITHDRAWN_FEATURE in plain, bool(forecast_features(plain)))
+    plain['payload_sha256'] = report_digest(plain)
+    return validate_report(plain)
+
+
 def protocol_copy_line(client, root=None):
     """The one counted line the protocol asks of each run ("Keep one copy of this protocol"): whether docs/control-center/
     is the bundle Control Center serves. Never a hold: a copy that is behind stops nothing, and is refreshed by hand from
@@ -984,6 +1010,11 @@ class Client:
         if result.get('ok') is not True:
             raise ProtocolError('meter_not_confirmed')
         return result
+
+    def earlier(self, body):
+        """What Krish already decided about these questions (POST earlier, features.earlier_answers): codes, dates and
+        this engine's own proposal ids, never his words (engine/earlier.py)."""
+        return self._request('POST', 'earlier', body)
 
     def decisions(self, since):
         result = self._request('GET', 'decisions?since=' + quote(iso(since), safe=''))

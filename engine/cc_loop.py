@@ -22,7 +22,7 @@ import tempfile
 
 from . import meter
 from .control_center import (ENGAGE_CHANNEL, ENGINE_ID, FORECAST_FEATURE, FORECAST_VERSION, SLUG, STALE_FEATURE,
-                             STATE_FIELDS, ProtocolError, _decided_at, action_key, action_errors, build_report,
+                             STATE_FIELDS, ProtocolError, _decided_at, action_key, action_errors, build_report, checked,
                              canonical_json, copy_open, engage_action, forecast_features, golive_review, iso,
                              match_decisions, objective, proposal, protocol_copy_line, without_forecast,
                              without_state, _stops)
@@ -179,6 +179,7 @@ class Loop:
         try:
             self.phase = 'work'
             report, work_error = build(self.directive)
+            report = checked(self.client, report)
             outcome['report'] = report
             self.phase = 'report'
             tried = set()
@@ -205,6 +206,7 @@ class Loop:
                     tried.add('engage')
                     self.phase = 'work'
                     report, work_error = degrade(self.directive)
+                    report = checked(self.client, report)
                     if 'state' in tried:
                         report = without_state(report)
                     if 'forecast' in tried:

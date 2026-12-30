@@ -123,6 +123,9 @@ class EngagementTask(unittest.TestCase):
             def attempt(self, record):
                 return {'ok': True}
 
+            def capabilities(self):
+                return {'ok': True, 'features': {}}
+
             def directive(self):
                 return {'ok': True, 'directive': {}}
 

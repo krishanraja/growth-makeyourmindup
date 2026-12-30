@@ -648,6 +648,9 @@ cannot take it (`schema_version_unsupported`, `schema_version_unconfirmed`,
 without the new fields and without any line naming his instruction, and
 says "engine state not taken".
 
+**What he already decided.** Before a report goes, the engine asks Control Center what Krish already decided about each question in it that needs him, by its title (`POST earlier`, only where the capabilities say `features.earlier_answers: true`). The answer is codes, dates and this engine's own proposal ids, never his words. A strategy question goes unasked only when his newest answer to the same title was No ("not now" does not count) or when the same title is already waiting for him under another id. An ask that comes back each week under one title (`SAME_TITLE_EACH_WEEK`: the mix, a review) is never judged by its title. A send, a post, a spend, a go-live and a check-in always go, because the title is not the whole of what he would be approving; a close match is counted and never decides anything. One activity line says what was left out by id and date, and how many could not be checked: a failed read sends every question as before and is never taken as "nothing found". An earlier answer is never a permission. The rule is `engine/earlier.py`, called by `checked` in
+`engine/control_center.py`; the tests are `tests/test_earlier.py`.
+
 **His instruction.** `krish_instruction` is null (none open), absent (not
 read today, or an older Control Center) or `{ id, words, given_at,
 given_by, supersedes }`. It is never an approval: the walls do not move.
