@@ -10,6 +10,14 @@ Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md unde
 
 From "Where it is right now":
 
+- The first scheduled weekly plan run (27 December) found no package for the week of 28 December, so that week has no plan. The missing-plan notice wrongly said Krish had nothing to press. It now says that approving ideas on the content board is the missing step when none is approved for the week. The notice already filed for that week keeps its old words. (2026-12-27)
+
+## 2026-12-30
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
 - The site stopped counting sign-ups on 27 December at 13:16 UTC, when its Subscribe buttons began to open Substack's own page. The reports now say later days are not measured, never zero. (2026-12-27)
 
 ## 2026-12-30
