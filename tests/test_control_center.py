@@ -105,6 +105,8 @@ class StandIn:
                     # wants a hard fail sets stand.voice_hard.
                     return self.reply(200, {'ok': True, 'check': {'hard': list(getattr(stand, 'voice_hard', [])),
                                                                      'warn': [], 'checks': [], 'distance': 0.1}})
+                if method == 'POST' and route == 'earlier' and getattr(stand, 'earlier', None):
+                    return self.reply(200, {'ok': True, 'answers': [stand.earlier(q) for q in body['questions']]})
                 if method == 'GET' and route == 'capabilities' and stand.capabilities is not None:
                     return self.reply(200, stand.capabilities)
                 if method == 'GET' and route == 'directive':
