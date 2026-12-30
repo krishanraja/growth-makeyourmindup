@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/growth-makeyourmindup
 product: makeyourmindup growth engine
-as_of: 2026-12-29
-head: 07b1345
+as_of: 2026-12-30
+head: 9657967
 lifecycle: live
 production_url: none
 state_doc: README.md
@@ -25,12 +25,13 @@ The makeyourmindup growth engine: it plans, schedules, posts and measures the wo
 
 People who make the calls or make the work in the creative, arts, music, entertainment, media and sports industries (`docs/NORTH_STAR.md`, narrowed 26 Nov 2026). Start with `docs/V5-REBRAND.md`.
 
-## Where it is right now (as of 2026-12-29)
+## Where it is right now (as of 2026-12-30)
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":1826,"current":0,"current_as_of":"2026-12-27","current_source":"Substack new-subscriber emails to Krish's inbox, New York week of 2026-12-21: 0 new, 0 organic; counted by Control Center","urgency":5,"urgency_reason":"under 40% of the week's target two weeks running (0% now)"} --> **North Star number: U5, needs a new plan.** New publication subscribers a week from organic posts and shares, zero paid: 0, against 1,826 in the week of 21 December 2026, 1,826 short, on the way to 2,500 by 29 March 2027. This number needs a new plan. The next step that moves it goes first, every time, and other building carries on.
 
 Lifecycle: live. The detail is in `README.md`.
 
+- The shared protocol copy now describes weekly Observatory coverage, current research and the public counts boundary. (2026-12-30)
 - Acquisition and Measurement use the existing weekly partner decisions, separate a selected pick from a sent message and return verified subscriber results to the next review. (2026-12-29)
 - The measurement report separates disconnected channels and account locks from an identity mismatch. It names the recovery action and leaves those posts out. (2026-12-29)
 - The release hold now points a missing cover frame back to the working content-engine command. Growth still refuses a video missing that binding. (2026-12-29)
@@ -38,7 +39,6 @@ Lifecycle: live. The detail is in `README.md`.
 - The question of who Make Your Mind Up is for is settled: the public promise stays the creative industries, and the engine may still choose pieces any leader would read (Ruling, Krish, 2026-12-27). No rule, page, target or date changed. (2026-12-27)
 - The first scheduled weekly plan run (27 December) found no package for the week of 28 December, so that week has no plan. The missing-plan notice wrongly said Krish had nothing to press. It now says that approving ideas on the content board is the missing step when none is approved for the week. The notice already filed for that week keeps its old words. (2026-12-27)
 - The site stopped counting sign-ups on 27 December at 13:16 UTC, when its Subscribe buttons began to open Substack's own page. The reports now say later days are not measured, never zero. (2026-12-27)
-- The reports now say the site's sign-up count is requests Substack accepted, not subscribers, and that post verdicts use sign-up signals. A site sign-up on 27 December did not reach Substack's list, so the Instagram link test waits until one is seen there. That test sign-up is left out of the site's count. (2026-12-27)
 
 ## What changed recently
 
@@ -55,14 +55,14 @@ Lifecycle: live. The detail is in `README.md`.
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-12-29): Check one weekly pick against its actual send and placement receipts before using it to judge the route.
+- Next (2026-12-30): Check the protocol copy line on the next routine report. No publishing or spending decision changed.
 - Waiting on Krish (11 November): run Tasks 2 and 4 of the Cowork subscriber-push brief, the subscribe surfaces and the ranked swap list for Acquisition (`docs/briefs/2026-11-11-cowork-substack-subscriber-push.md`). Its Task 1 reading is now the weekly subscriber job (`jobs/subscribers.md`, first run 12 November) and its Task 3 profile links are the browser audit's (`jobs/channel-audit.md`, approved 12 November).
 - Waiting on Krish (10 November): his yes or no on one outreach draft at his gate, a recommendation ask to Nate's Newsletter. Its author, Nate B. Jones, wrote the post it cites, read in full; it passed `growth.py check` and the voice check. He sends it from his own Codex session, on the exact draft he approves. Three more are held, not at his gate, until their source is read in full: pitches to Claire Vo (How I AI) and Dan Turchin (AI and the Future of Work), and an ask to Gennaro Cuofano (The Business Engineer). Rows are in `lists/swaps.md` and `lists/pitches.md`; exact words stay in the ignored `.scratch/`.
 - Waiting on Krish (10 November): two rulings, nothing built until he gives them. At U5, may the swaps and pitches jobs research more than three a run (`intensity.json` raises only posts and engagement taps)? Is one honest follow-up, seven or more days after no reply, allowed under "no follow chasing" (rule 5)? The third question, whether Substack shows subscribers per Note, was answered by the 12 November read: it found per-item subscriber metrics for posts and for Notes (two items inspected, not the whole week).
 - Waiting on Krish (29 October, not re-checked since): six set-up answers. The Canva Cowork prompt (retired with the Canva lane on 26 November); the Substack handle (@mindmake belongs to another profile named Mindmake); the Buffer plan purchase, his click; whether the blind send-test reader gets the North Star persona (`send_test.reader` in `social/share.json`) and whether share asks are refused beyond snackable posts (`share_cta_scope`); and his own handles and address that spell his name, which public copy can no longer carry.
 - Waiting on Krish (11 November, optional): one instruction from Control Centre's Engine drawer, to prove protocol 1.20.0 live end to end. The runner acks it received, then a workspace job or an engine session acks started, done or blocked.
 - Open elsewhere: the GA4 paid event name (`invariants/ga4.json`; `sign_up` is verified, 12 November), and the Wave 2 fields Control Center was asked to name on 29 October, not re-checked since (`docs/briefs/2026-10-29-wave2-content-engine-and-control-center.md`).
-- North Star check (2026-12-29): holds.
+- North Star check (2026-12-30): holds.
 
 ## Read next
 

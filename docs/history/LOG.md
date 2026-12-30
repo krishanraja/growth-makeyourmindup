@@ -4,6 +4,14 @@ Newest first. Entries are written by the docs steward (`krishanraja/ai-harness`,
 and by people doing the same job by hand. Nothing in this file describes current behaviour; `NOW.md` and
 `README.md` do. Text moved here from `NOW.md` keeps its wording verbatim.
 
+## 2026-12-30
+
+Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
+
+From "Where it is right now":
+
+- The reports now say the site's sign-up count is requests Substack accepted, not subscribers, and that post verdicts use sign-up signals. A site sign-up on 27 December did not reach Substack's list, so the Instagram link test waits until one is seen there. That test sign-up is left out of the site's count. (2026-12-27)
+
 ## 2026-12-29
 
 Moved verbatim from `NOW.md` (closeout fold: out of date, or to keep NOW.md under its byte cap).
