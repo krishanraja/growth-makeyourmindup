@@ -14,8 +14,8 @@ into a Substack draft, schedules that draft once Krish has approved exactly that
 went out.
 
 **v5 (Krish, 26 Nov 2026).** Read `docs/V5-REBRAND.md` first, section 5 above all: the Saturday email is real text
-and real links, its only pictures are the photos and the sign-off, each with alt text, and nothing sends until the
-Substack branding is v5. Where a line below disagrees with that file, that file wins.
+and real links, its only pictures are the photos and the sign-off, each with alt text, and nothing sends until Krish
+has said the Substack branding is finished (he did on 30 December 2026). Where a line below disagrees with that file, that file wins.
 
 ## Where and when it runs
 
@@ -62,10 +62,10 @@ email to the publication owner, and scheduling that one post after his press. No
   headshot, krishraja.com and one line that links mindmake.co. Those come only from the package and nowhere else:
   this job never writes, adds or completes them. His headshot and signature files are private: never commit them or
   copy them into a shared folder.
-- **Nothing sends until the Substack branding is v5.** Krish, 26 Nov 2026: "send nothing until all this is done"
-  (`docs/V5-REBRAND.md`, section 5: the email banner becomes the v5 masthead, the one masthead on every email). Until
-  that section records, in a dated line with Krish's words, that the publication's Substack branding is v5 (the one
-  form is in "Readiness" below, check 2), part B schedules nothing and records `branding_not_v5`. Part A may still build the draft and send the test email to the
+- **Nothing sends until the Substack branding is finished.** Krish, 26 Nov 2026: "send nothing until all this is done"
+  (`docs/V5-REBRAND.md`, section 5: the email banner is the one masthead on every email). Until
+  that section records, in a dated line with Krish's words, that the publication's Substack branding is finished (the one
+  form is in "Readiness" below, check 2), part B schedules nothing and records `branding_not_finished`. Part A may still build the draft and send the test email to the
   owner: neither reaches a subscriber.
 - **Test email to the owner only.** Use Substack's "Send test email" as it fills itself for the signed-in owner.
   Never type an address and never add a recipient.
@@ -87,7 +87,7 @@ One file per edition: `.scratch/edition/<edition_date>/record.json`, never commi
 `package_sha256`, `draft_url`, each part's `at` (with its offset) and `outcome`, the scheduled time as the page
 showed it with its zone, that time in New York, and `post_url` and `sent_at` (the send time Substack shows, with
 its offset) once published. Outcome codes: `draft_built`,
-`draft_changed`, `images_pending`, `images_missing`, `branding_not_v5`, `not_ready`, `no_package`, `package_refused`,
+`draft_changed`, `images_pending`, `images_missing`, `branding_not_finished`, `not_ready`, `no_package`, `package_refused`,
 `no_press`, `press_mismatch`, `press_unreadable`, `too_late`, `scheduled`, `schedule_mismatch`, `wrong_audience`,
 `published`, `not_published`, `editor_changed`, `signed_out`, `browser_unavailable`. Every part ends with a final
 message of three lines: the edition date, the outcome with its reason, and the draft or post link.
@@ -104,24 +104,24 @@ never a write. `--json` prints the same list as data.) It exits 0 only at 4 of 4
 a record that cannot be read is unknown, and unknown is not ready. Run it on Friday so Krish sees the list before
 part A, and again at the start of part B. Nothing is scheduled below 4 of 4.
 
-1. **The v5 banner** (`docs/V5-REBRAND.md` section 5: nothing sends until the Substack branding is v5). Krish
-   places the v5 masthead as the email header himself: this job uploads nothing and changes no setting. A browser
+1. **The live banner** (`docs/V5-REBRAND.md` section 5: nothing sends until the Substack branding is finished). Krish
+   places the masthead as the email header himself: this job uploads nothing and changes no setting. A browser
    session then reads, and only reads, the publication's email settings on `home.makeyourmindup.ai`, compares the
-   header with the v5 masthead in content-engine's Library, and saves `.scratch/edition/banner-read.json`:
+   header with `site/email-banner.png` in makeyourmindup's brand kit, and saves `.scratch/edition/banner-read.json`:
 
        {"schema": "edition-banner-read/1", "read_at": "<ISO time with its offset>",
         "page": "https://home.makeyourmindup.ai/<the settings page it read>",
-        "header_is_v5_masthead": true, "compared_with": "<the Library masthead it compared against>"}
+        "header_is_live_masthead": true, "compared_with": "<the file it compared against>"}
 
    Ready only when read within the 7 days before 08:00 New York on the edition's Saturday, on that host, saying
-   what it compared against, with `header_is_v5_masthead` true. A header that is not the masthead is not ready.
-2. **The dated section 5 line.** When Krish says the Substack branding is v5, a session adds exactly one line to
+   what it compared against, with `header_is_live_masthead` true. A header that is not the masthead is not ready.
+2. **The dated section 5 line.** When Krish says the Substack branding is finished, a session adds exactly one line to
    section 5 of `docs/V5-REBRAND.md`, his own typed words in the quotes, in this form and no other:
 
-       - **Substack branding is v5:** Krish, YYYY-MM-DD: "<his words>"
+       - **Substack branding is finished:** Krish, YYYY-MM-DD: "<his words>"
 
    Never on a session's own judgement, never paraphrased, never dated after the day he said it. This is the line
-   part B's branding gate reads (the walls, "Nothing sends until the Substack branding is v5").
+   part B's branding gate reads (the walls, "Nothing sends until the Substack branding is finished").
 3. **The edition job's `lanes.json` status.** Not ready while `lanes.json` holds this job `off-until-krish`. The three
    edition automations ("Growth: edition draft", "Growth: edition schedule", "Growth: edition read-back") wait in a
    pull request labelled `keep`, which only Krish merges; then a Codex session creates them on the worker ("Where
@@ -222,7 +222,7 @@ holds.
 
 1. Get the latest and read the record. No `draft_built` or `images_pending`: stop, recording the reason part A gave.
    Then run the readiness check ("Readiness" above) with this week's card read. Below 4 of 4, schedule nothing:
-   record `branding_not_v5` when check 1 or 2 is not ready or unknown (the walls), otherwise `not_ready` with each
+   record `branding_not_finished` when check 1 or 2 is not ready or unknown (the walls), otherwise `not_ready` with each
    failing check's code, and stop.
 2. **Read the press.** Read the week's edition through the engine API, `GET /api/board/<Monday>/edition` on
    Growth's key (content-engine contract 1.35.0, PR 980; the same item the board's view carries as

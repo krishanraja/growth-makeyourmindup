@@ -464,4 +464,8 @@ list. This adds to the rulings above and changes none of them.
 - **The press is not a precondition.** Krish's Approve for send is printed beside the four and never counted as one
   of them; it still binds to the package's sha256, and part B schedules only on it.
 
+- **30 December 2026: the look that is live counts.** Ruling (Krish, 2026-12-30): "Yes, it counts", answering "Does
+  the look that is live on Substack now count as finished?". The banner check and the section 5 line now name the live
+  look where they named v5. The other two preconditions, and his press on each email, are unchanged.
+
 No setting, send, post or spend follows from this.

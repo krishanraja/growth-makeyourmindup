@@ -6,7 +6,7 @@ Growth owns this from 26 November 2026. The site itself lives in the `makeyourmi
 
 ## What is live (1 December 2026)
 
-- **The front door.** The homepage leads with "Today, in three", each story with a question to sit with picked by content-engine's curation judge; on phones it is the card edition; a first-visit splash reads "Brain Food for visionaries and creatives"; Brain Food sign-up is one step from every screen (makeyourmindup #73 to #77). The daily Edition stalled from 27 Nov to 1 Dec 2026; the weekly reading now flags an edition more than two days old (`engine/run/discoverability.py`, `STALE_DAYS`).
+- **The front door** (updated 30 December 2026). The homepage is the day's Edition: three lead stories, each with a question to sit with, then the rest. On phones it is a set of illustrated pages. Brain Food is one press from every screen, through Substack's own box or page. The weekly reading flags an edition more than two days old (`engine/run/discoverability.py`, `STALE_DAYS`), because the Edition once stopped from 27 November to 1 December 2026.
 
 - **Pages.** Dated editions at `/edition/YYYY-MM-DD` (the first automatic one is 27 November, 06:00 UTC), six desks (`/music`, `/film-tv`, `/gaming`, `/sport`, `/publishing-media`, `/art-design`), `/creative-24` (a schema.org Dataset), `/editions`. makeyourmindup #57.
 - **Discovery files.** `sitemap.xml` (every edition date), `news-sitemap.xml`, `/edition/feed.xml`, `llms.txt` and `llms-full.txt`, and a `robots.txt` that names and allows every AI crawler.

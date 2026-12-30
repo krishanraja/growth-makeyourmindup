@@ -10,7 +10,13 @@ Written by the v5 rebrand session for this engine, at Krish's request on 26 Nov 
 - **Why the creative industries:** "These industries run on creativity, and AI is changing how creative work makes money: who gets paid, what it costs, who wins the market. Our AI Music breakdown showed how much these readers want that explained."
 - **What makes it different:** "We don't hand you a verdict. Every piece climbs five whys from one story to how the money moves, so you make your own mind up. Positive about what AI lets makers do, honest about who gets paid."
 
-## 1. The look is locked: v5 only
+## 1. The look: News Bill on new work, the v5 marks everywhere
+
+**Current since 25 December 2026 (Ruling, Krish):** the News Bill look, with Anton headlines, Epunda Slab text and sheets of butter, coral, lilac, mint and cream. The site has worn it since 25 December, Substack since 28 December, and content-engine uses it for new work from 28 December. Its rules live in content-engine `docs/ve/cards/library/NEWS-BILL.md`, and the pictures and marks are in makeyourmindup's `brand-kit/makeyourmindup-brand-kit.zip`.
+
+Still in force from the v5 look below: the marks, their light drawings, the retired list and the rules on every surface. The v5 colours and typefaces apply only to work made before 28 December and to the exceptions content-engine names.
+
+### The v5 look, as locked on 25 November 2026
 
 Krish locked full look v5 on 25 Nov 2026 ("s3h is great, lock v5") and asked that everything before it be "unable to be accidentally used". Everything older is retired.
 
@@ -91,27 +97,28 @@ Retired: `v9.svg` (the horizontal lockup, the icon beside the wordmark), replace
 - **The email:** Substack-native, with real text and real links. The only images are the photos and the sign-off, each with alt text, so a reader who blocks images still gets every word.
   - Content-engine's Library template (`newsletter-weekly-edition`, local branch `library/weekly-edition-content`, status "proposed") renders the same content as an image for review.
 - **Audience:** Krish, 26 Nov: "substack weekly should be sent to ALL subscribers". Every edition goes to everyone, free and paid.
-- **Nothing sends** until the Substack branding is v5. Krish, 26 Nov: "send nothing until all this is done".
+- **Nothing sends** until the Substack branding is finished. Krish, 26 Nov: "send nothing until all this is done". Substack has worn the News Bill masthead since 28 December 2026.
+- **Substack branding is finished:** Krish, 2026-12-30: "Yes, it counts"
+- **What still stands before a send:** the edition job is switched off until Krish switches it on, a browser session reads the banner in the week of the send, and each email needs his Approve for send (`jobs/edition.md`, "Readiness").
 - **Edition one** is draft 226648035. One test went to his own address.
-- **Substack branding:** the email banner becomes the v5 masthead and is the one masthead on every email. The edition body carries none.
+- **Substack branding:** the email banner is the one masthead on every email. Krish's Cowork session placed the News Bill banner on 28 December 2026. The edition body carries none.
 - **Still open, Krish's call:** the publication name "makeyourmind/up" and the sender name "makeyourmindup" don't match.
 
 ## 6. The site (makeyourmindup.ai)
 
-Live since 1 Dec 2026 (makeyourmindup #73 to #77, content-engine #1064; Ruling, Krish, 2026-12-01: "Love it all"):
-- **The splash:** on a reader's first visit of the day the square mark fills with ink and "Brain Food for visionaries and creatives" soaks in beneath it.
-- **Desktop:** "Today, in three": three stories, each with its why-line and a question to sit with, picked by content-engine's permanent curation judge for an idea, another angle and a question. One "For" control chooses the industry.
-- **Phones (up to 760px):** the card edition: picture cards for today's three, a thumbnail on every other story (a story with no picture shows its source as type), a card per story with Next story, an industries menu with pictures and counts, and a Brain Food button.
-- **Subscribe:** one step from every screen. The site's `/api/subscribe` sends the email to Substack's free sign-up with the landing page and its tracking tags (label `cover_site`, organic by Ruling, Krish, 2026-12-01); if Substack refuses, it falls back to `home.makeyourmindup.ai/subscribe` with the email and tags.
-- No italics anywhere (Ruling, Krish, 2026-12-01).
-- Still live from 26 Nov: dated edition pages, the six desks, `/creative-24`, `/editions`, sitemaps and a news sitemap, the Edition RSS feed, `llms-full.txt`, JSON-LD and IndexNow after each edition (makeyourmindup #57, content-engine #987). The ticker left the front page on 1 Dec.
-- Generated v5 share cards on every page (makeyourmindup #59).
+As it stands on 30 December 2026. makeyourmindup's `apps/cover/README.md` is the live description; this is the short version.
+
+- **The front page:** the day's Edition in the News Bill look. Three stories lead, each with a question to sit with, and the rest of the day follows. On phones it is a set of illustrated pages the reader turns, with the full list one press away.
+- **Subscribe:** one press from every screen opens Substack's own email box, or Substack's own page. Since 27 December 2026 the site takes no address and counts no sign-up. Substack's list and its sources are the only count. The label `cover_site` marks sign-ups sent by the site before then.
+- **Other pages:** dated editions, the six desks, companies, numbers, `/creative-24`, `/editions`, saved stories and members, with sitemaps, the Edition feed, `llms-full.txt` and a Markdown copy of each page.
+- **No italics anywhere** (Ruling, Krish, 2026-12-01).
+- **The splash** still reads "Brain Food for visionaries and creatives" (Ruling, Krish, 2026-12-01: "Love it all").
 
 The site's discoverability is this engine's job (`docs/DISCOVERABILITY.md`).
 
 ## 7. In flight for Growth
 
-- **Social profiles to v5:** YouTube `@makeyourmind-up`, Instagram `@makeyourmind.up`, the Facebook Page, Substack, and the header and bio on Krish's own X and TikTok. A worker session runs it from this repository.
+- **Social profiles:** the profile pictures use the v5 marks, which are still current. YouTube `@makeyourmind-up`, Instagram `@makeyourmind.up`, the Facebook Page, Substack, and the header and bio on Krish's own X and TikTok. A worker session runs it from this repository.
   - The v5 profile set is final. It is in Drive, `makeyourmindup > 1 Brand kit (permanent) > Channel art` (folder id `1FVfcoSMT3DCzvyvsq0KHdSgr8JTzRBIe`), and in makeyourmindup `brand-kit/makeyourmindup-brand-kit.zip` under `Channel art/`, with the exact profile copy in `bios-and-descriptions.txt`. content-engine's `scripts/channel-kit/` is retired. A worker session uploads the set.
   - Record what each profile carries in content-engine `docs/AMPLIFICATION.md` ("The profiles every link lands on") and here.
 - **ManyChat:** the keyword-DM test (`docs/plans/2026-11-13-keyword-dm-test.md`, `docs/GET-GOING.md` Step 0.4).
