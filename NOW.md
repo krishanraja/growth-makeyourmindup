@@ -2,7 +2,7 @@
 repo: krishanraja/growth-makeyourmindup
 product: makeyourmindup growth engine
 as_of: 2026-12-30
-head: 9657967
+head: 987ecac
 lifecycle: live
 production_url: none
 state_doc: README.md
@@ -31,6 +31,7 @@ People who make the calls or make the work in the creative, arts, music, enterta
 
 Lifecycle: live. The detail is in `README.md`.
 
+- Brain Food's readiness check now accepts the look that is live on Substack, on Krish's word of 30 December 2026. It had asked for an older look, so it could never pass. One of its four checks is ready. The rebrand, discovery and account documents describe the look and the sign-up as they are now. Nothing was sent, posted or switched on. (2026-12-30)
 - The shared protocol copy now describes weekly Observatory coverage, current research and the public counts boundary. (2026-12-30)
 - Acquisition and Measurement use the existing weekly partner decisions, separate a selected pick from a sent message and return verified subscriber results to the next review. (2026-12-29)
 - The measurement report separates disconnected channels and account locks from an identity mismatch. It names the recovery action and leaves those posts out. (2026-12-29)
@@ -38,7 +39,6 @@ Lifecycle: live. The detail is in `README.md`.
 - A good-news story may now be up to 21 days old when its week starts, instead of 7 (Ruling, Krish, 2026-12-27). Under 7 days none of content-engine's good news could enter a weekly plan. Every other check on good news is unchanged. content-engine keeps a copy of mix.json and applies the same limit from it: its own session updates that copy, which cannot be done from here. (2026-12-27)
 - The question of who Make Your Mind Up is for is settled: the public promise stays the creative industries, and the engine may still choose pieces any leader would read (Ruling, Krish, 2026-12-27). No rule, page, target or date changed. (2026-12-27)
 - The first scheduled weekly plan run (27 December) found no package for the week of 28 December, so that week has no plan. The missing-plan notice wrongly said Krish had nothing to press. It now says that approving ideas on the content board is the missing step when none is approved for the week. The notice already filed for that week keeps its old words. (2026-12-27)
-- The site stopped counting sign-ups on 27 December at 13:16 UTC, when its Subscribe buttons began to open Substack's own page. The reports now say later days are not measured, never zero. (2026-12-27)
 
 ## What changed recently
 
@@ -55,7 +55,7 @@ Lifecycle: live. The detail is in `README.md`.
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-12-30): Check the protocol copy line on the next routine report. No publishing or spending decision changed.
+- Next (2026-12-30): Krish switches on the job that prepares Brain Food; the ask is on his list in Control Center.
 - Waiting on Krish (11 November): run Tasks 2 and 4 of the Cowork subscriber-push brief, the subscribe surfaces and the ranked swap list for Acquisition (`docs/briefs/2026-11-11-cowork-substack-subscriber-push.md`). Its Task 1 reading is now the weekly subscriber job (`jobs/subscribers.md`, first run 12 November) and its Task 3 profile links are the browser audit's (`jobs/channel-audit.md`, approved 12 November).
 - Waiting on Krish (10 November): his yes or no on one outreach draft at his gate, a recommendation ask to Nate's Newsletter. Its author, Nate B. Jones, wrote the post it cites, read in full; it passed `growth.py check` and the voice check. He sends it from his own Codex session, on the exact draft he approves. Three more are held, not at his gate, until their source is read in full: pitches to Claire Vo (How I AI) and Dan Turchin (AI and the Future of Work), and an ask to Gennaro Cuofano (The Business Engineer). Rows are in `lists/swaps.md` and `lists/pitches.md`; exact words stay in the ignored `.scratch/`.
 - Waiting on Krish (10 November): two rulings, nothing built until he gives them. At U5, may the swaps and pitches jobs research more than three a run (`intensity.json` raises only posts and engagement taps)? Is one honest follow-up, seven or more days after no reply, allowed under "no follow chasing" (rule 5)? The third question, whether Substack shows subscribers per Note, was answered by the 12 November read: it found per-item subscriber metrics for posts and for Notes (two items inspected, not the whole week).
