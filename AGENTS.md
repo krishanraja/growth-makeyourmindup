@@ -31,9 +31,9 @@ request was closed, opens a pull request for any branch idle six hours without o
 merges every ready pull request once every check on its head commit is green, whatever its name, and lists whatever it
 cannot land in one issue, "Stray branches and pull requests". A red pull request on that list is fixed or closed the same day.
 
-## makeyourmindup v5: read `docs/V5-REBRAND.md` first (Rulings, Krish, 25 and 26 November 2026)
+## The look and the rebrand: read `docs/V5-REBRAND.md` first (Rulings, Krish, 25 and 26 November and 25 December 2026)
 
-Krish locked the v5 look on 25 Nov ("s3h is great, lock v5") and asked that this engine carry all of the rebrand's work. `docs/V5-REBRAND.md` says what changed: the look and what is retired, the promise ("AI news for the creative industries, every morning."), no series names on new surfaces, the Saturday edition going to all subscribers ("substack weekly should be sent to ALL subscribers"), nothing sending until the Substack branding is v5, content-engine making every asset, and the social profiles and ManyChat work in flight. Where an older section below disagrees on the look, the copy or who makes what, that file wins.
+New work wears the News Bill look since 25 December 2026, with the v5 marks; that file says what still holds from v5. Krish locked the v5 look on 25 Nov ("s3h is great, lock v5") and asked that this engine carry all of the rebrand's work. `docs/V5-REBRAND.md` says what changed: the look and what is retired, the promise ("AI news for the creative industries, every morning."), no series names on new surfaces, the Saturday edition going to all subscribers ("substack weekly should be sent to ALL subscribers"), nothing sending until the Substack branding is finished (it is, by his word of 30 December 2026), content-engine making every asset, and the social profiles and ManyChat work in flight. Where an older section below disagrees on the look, the copy or who makes what, that file wins.
 
 **Current (29 December 2026).** The work runs as four engines, one per session: read "Four engines" below before anything else. Weekly outreach candidates for Make Your Mind Up (networking, collabs, content partnerships) are sent to Control Center, the Mindmaker OS / control-center system, for tracking and management ("Outreach for Make Your Mind Up" below). Social engagement is the Engagement engine's. Outreach messages stay drafts that Krish sends himself. The existing automations, `jobs/daily-growth.md` and the GitHub workflows started beside the engines, and no date for ending that overlap is recorded. Krish's personal LinkedIn is growth-mindmake's since 13 November 2026, not this engine's ("Krish's personal LinkedIn is growth-mindmake's" below). Older sections below stay as dated evidence; where an older section says otherwise, this section and `docs/V5-REBRAND.md` win.
 
@@ -320,7 +320,7 @@ Instagram, TikTok and YouTube Shorts). Since 26 November 2026 content-engine
 makes the derived carousels and every off-day post; Growth posts them.
 Go-live is "Approve each day Monday"; every carousel and Short passes
 content-engine's 10/10 judges when content-engine makes it (Ruling, Krish, 2026-11-12: "Judge them; count passes. Every Growth carousel goes through the same 10/10 judges, and each one that passes and goes live counts."), and Growth binds the pass to the post it saves (`engine/run/judges.py`); every route goes through Buffer,
-pinned by channelId to this engine's eight channels, and every post passes
+pinned by channelId to this engine's channels (eight then, seven now), and every post passes
 content-engine's copy lint. Engagement is a daily 10-minute queue across X,
 TikTok, Instagram and LinkedIn, still prepared only. LinkedIn stays his click.
 (Since 5 November the Engagement engine prepares that queue and Krish enacts

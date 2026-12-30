@@ -19,7 +19,7 @@ from engine.run.invariants import check_lanes, load_lanes, read
 ROOT = Path(__file__).resolve().parents[1]
 SAT = e.dt.date(2026, 12, 12)
 NOW = '2026-12-11T20:00:00Z'  # the Friday before, afternoon in New York
-LINE = '- **Substack branding is v5:** Krish, 2026-12-10: "synthetic words for the fixture"'
+LINE = '- **Substack branding is finished:** Krish, 2026-12-10: "synthetic words for the fixture"'
 REBRAND = '# v5\n\n## 4. Who\n\n- something\n\n## 5. The Saturday edition\n\n- **Nothing sends** yet.\n{line}\n\n## 6. Site\n'
 PACKAGE = json.dumps({'schema': 'content-engine-edition/2', 'edition_date': '2026-12-12', 'subject': 'Brain Food: x'},
                      sort_keys=True).encode('utf-8')
@@ -28,7 +28,7 @@ SHA = hashlib.sha256(PACKAGE).hexdigest()
 
 def banner(**over):
     row = {'schema': 'edition-banner-read/1', 'read_at': '2026-12-11T09:00:00-05:00',
-           'page': 'https://home.makeyourmindup.ai/publish/settings', 'header_is_v5_masthead': True,
+           'page': 'https://home.makeyourmindup.ai/publish/settings', 'header_is_live_masthead': True,
            'compared_with': 'synthetic Library masthead'}
     row.update(over)
     return row
@@ -87,7 +87,7 @@ class Readiness(unittest.TestCase):
         self.assertIn('unknown, so not ready', e.render(result))
         self.assertIn('Nothing is scheduled below 4 of 4.', e.render(result))
 
-    def test_the_banner_read_must_be_fresh_on_the_publication_and_say_v5(self):
+    def test_the_banner_read_must_be_fresh_on_the_publication_and_say_live_look(self):
         self.assertEqual(status(report(banner_record='unreadable'), 'banner'), ('unknown', 'banner_read_unreadable'))
         self.assertEqual(status(report(banner_record=banner(schema='other/1')), 'banner'),
                          ('unknown', 'banner_read_unreadable'))
@@ -106,8 +106,8 @@ class Readiness(unittest.TestCase):
         self.assertEqual(status(report(banner_record=banner(compared_with=' ')), 'banner'),
                          ('unknown', 'banner_not_compared'))
         for value in (False, None, 'yes'):
-            self.assertEqual(status(report(banner_record=banner(header_is_v5_masthead=value)), 'banner'),
-                             ('not_ready', 'banner_not_v5'))
+            self.assertEqual(status(report(banner_record=banner(header_is_live_masthead=value)), 'banner'),
+                             ('not_ready', 'banner_not_live_look'))
 
     def test_the_branding_line_is_one_dated_line_in_his_words_inside_section_5(self):
         self.assertEqual(status(report(rebrand_text=None), 'branding_line'), ('not_ready', 'no_rebrand_doc'))
@@ -119,9 +119,9 @@ class Readiness(unittest.TestCase):
         moved = REBRAND.format(line='').replace('- something', LINE)
         self.assertEqual(status(report(rebrand_text=moved), 'branding_line'), ('not_ready', 'no_branding_line'))
         # Empty words, a paraphrase without quotes or another form never match.
-        for line in ('- **Substack branding is v5:** Krish, 2026-12-10: ""',
-                     '- **Substack branding is v5:** Krish, 2026-12-10: he said yes',
-                     '- Substack branding is v5 (Krish, 2026-12-10)'):
+        for line in ('- **Substack branding is finished:** Krish, 2026-12-10: ""',
+                     '- **Substack branding is finished:** Krish, 2026-12-10: he said yes',
+                     '- Substack branding is finished (Krish, 2026-12-10)'):
             self.assertEqual(status(report(rebrand_text=REBRAND.format(line=line)), 'branding_line'),
                              ('not_ready', 'no_branding_line'), line)
         self.assertEqual(status(report(rebrand_text=REBRAND.format(line=LINE + '\n' + LINE)), 'branding_line'),
@@ -144,9 +144,9 @@ class Readiness(unittest.TestCase):
         text = (ROOT / e.REBRAND).read_text(encoding='utf-8')
         self.assertIsNotNone(e.section_5(text))
         guide = (ROOT / 'jobs/edition.md').read_text(encoding='utf-8')
-        self.assertIn('- **Substack branding is v5:** Krish, YYYY-MM-DD: "<his words>"', guide)
+        self.assertIn('- **Substack branding is finished:** Krish, YYYY-MM-DD: "<his words>"', guide)
         self.assertTrue(e.BRANDING_LINE.match(
-            '- **Substack branding is v5:** Krish, YYYY-MM-DD: "<his words>"'.replace('YYYY-MM-DD', '2026-12-10')))
+            '- **Substack branding is finished:** Krish, YYYY-MM-DD: "<his words>"'.replace('YYYY-MM-DD', '2026-12-10')))
         self.assertIn('edition-banner-read/1', guide)
 
     def test_the_lanes_check_is_off_until_the_three_automations_are_on(self):

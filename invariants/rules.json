@@ -1895,7 +1895,7 @@
     },
     {
       "id": "R134",
-      "statement": "Brain Food is scheduled only at 4 of 4 readiness: the v5 Substack banner read back from the publication's own settings within 7 days, the one dated branding line in Krish's words in docs/V5-REBRAND.md section 5, the edition job switched on in lanes.json with its three automations, and the Saturday card's sha256 equal to the saved package's. A record that cannot be read is unknown and never a pass, and his Approve for send is reported beside the four, never counted as one.",
+      "statement": "Brain Food is scheduled only at 4 of 4 readiness: the live Substack banner read back from the publication's own settings within 7 days, the one dated branding line in Krish's words in docs/V5-REBRAND.md section 5, the edition job switched on in lanes.json with its three automations, and the Saturday card's sha256 equal to the saved package's. A record that cannot be read is unknown and never a pass, and his Approve for send is reported beside the four, never counted as one.",
       "source_file": "docs/PUBLISHING-AUTHORITY.md",
       "quote": "Brain Food is scheduled only when all four send preconditions hold at once",
       "enforced_by": [

@@ -4,10 +4,10 @@ Brain Food goes to every subscriber on Saturday at 08:00 New York, only on Krish
 (`jobs/edition.md`). Before that press can do anything, four preconditions must hold. This command lists them for
 one Saturday, each as ready, not ready or unknown, with the one thing that closes it:
 
-1. banner: the Substack email banner is the v5 masthead (`docs/V5-REBRAND.md` section 5: "Nothing sends until the
-   Substack branding is v5"). Read from a browser read-back record of Substack's email settings, never assumed.
+1. banner: the Substack email banner is the masthead of the look that is live (`docs/V5-REBRAND.md` section 5:
+   nothing sends until Krish says the Substack branding is finished). Read from a browser read-back record of Substack's email settings, never assumed.
 2. branding line: section 5 of `docs/V5-REBRAND.md` carries the dated line, in Krish's words, that the Substack
-   branding is v5 (the gate part B of `jobs/edition.md` reads).
+   branding is finished (the gate part B of `jobs/edition.md` reads).
 3. lanes: the edition job is switched on. `lanes.json` no longer holds it `off-until-krish`, and the three edition
    automations are in `automations.json`.
 4. card: the Saturday card on the week's board shows exactly the package saved for this edition (its sha256 equals
@@ -35,7 +35,7 @@ from ..core import instant, ny_time
 ROOT = Path(__file__).resolve().parents[2]
 CHECKS = ('banner', 'branding_line', 'lanes', 'card')
 LABELS = {
-    'banner': 'the v5 Substack banner',
+    'banner': 'the live Substack banner',
     'branding_line': 'the dated section 5 line',
     'lanes': "the edition job's lanes.json status",
     'card': "the Saturday card's package sha256",
@@ -45,7 +45,7 @@ EDITION_AUTOMATIONS = ('Growth: edition draft', 'Growth: edition schedule', 'Gro
 REBRAND = 'docs/V5-REBRAND.md'
 SECTION_5 = re.compile(r'^## 5\.')
 # The one form of the branding line (READINESS_DOC): a session writes it only on Krish's typed words.
-BRANDING_LINE = re.compile(r'^- \*\*Substack branding is v5:\*\* Krish, (\d{4}-\d{2}-\d{2}): "([^"]*\S[^"]*)"\s*$')
+BRANDING_LINE = re.compile(r'^- \*\*Substack branding is finished:\*\* Krish, (\d{4}-\d{2}-\d{2}): "([^"]*\S[^"]*)"\s*$')
 BANNER_SCHEMA = 'edition-banner-read/1'
 BANNER_HOST = 'home.makeyourmindup.ai'
 BANNER_MAX_AGE = dt.timedelta(days=7)
@@ -64,13 +64,13 @@ FIX = {
     'banner_read_in_future': 'The banner read is dated after now; read it again.',
     'banner_read_wrong_page': 'The banner read is not from the publication\'s own Substack settings on '
                               + BANNER_HOST + '; read it again there.',
-    'banner_not_compared': 'The read does not say what it compared the header against; compare it with the v5 '
-                           'masthead from content-engine\'s Library and read it again.',
-    'banner_not_v5': 'The email header is not the v5 masthead. Krish uploads the v5 masthead in Substack, '
+    'banner_not_compared': 'The read does not say what it compared the header against; compare it with '
+                           'site/email-banner.png in makeyourmindup\'s brand kit and read it again.',
+    'banner_not_live_look': 'The email header is not the live masthead. Krish uploads the masthead in Substack, '
                      'then a session reads it again.',
     'no_rebrand_doc': REBRAND + ' is missing.',
     'no_section_5': REBRAND + ' has no section 5.',
-    'no_branding_line': 'No dated line in ' + REBRAND + ' section 5. When Krish says the Substack branding is v5, '
+    'no_branding_line': 'No dated line in ' + REBRAND + ' section 5. When Krish says the Substack branding is finished, '
                         'a session adds it in his exact words (' + READINESS_DOC + ', check 2).',
     'branding_line_bad_date': 'The branding line\'s date is not a real date; fix it to the day Krish said it.',
     'branding_line_future': 'The branding line is dated after today or after the edition; fix the date.',
@@ -152,8 +152,8 @@ def banner_check(record, edition, now):
     compared = record.get('compared_with')
     if not isinstance(compared, str) or not compared.strip():
         return _result('banner', 'unknown', 'banner_not_compared')
-    if record.get('header_is_v5_masthead') is not True:
-        return _result('banner', 'not_ready', 'banner_not_v5', 'read ' + read_at.date().isoformat())
+    if record.get('header_is_live_masthead') is not True:
+        return _result('banner', 'not_ready', 'banner_not_live_look', 'read ' + read_at.date().isoformat())
     return _result('banner', 'ready', None, 'read ' + read_at.date().isoformat())
 
 

@@ -67,8 +67,8 @@ SEARCH_LABELS = {'google', 'google search', 'bing', 'duckduckgo', 'search', 'yah
                  'yandex', 'baidu', 'naver', 'qwant'}
 AI_WORDS = ('chatgpt', 'openai', 'perplexity', 'claude', 'anthropic', 'gemini', 'copilot', 'meta.ai', 'grok',
             'mistral', 'deepseek', 'you.com', 'phind', 'kagi')
-# cover_site: the site's one-step Brain Food sign-up (makeyourmindup apps/cover/app/api/subscribe), organic by
-# Krish's ruling of 2026-12-01 (invariants/sources.json).
+# cover_site: sign-ups the site sent to Substack until 2026-12-27, when it stopped taking addresses; organic by
+# Krish's ruling of 2026-12-01 (invariants/sources.json). Kept so those weeks still read.
 SITE_LABELS = set(SITE_HOSTS) | {'cover_site'}
 STALE_DAYS = 2
 EDITION_DAY = re.compile(r'^/edition/(\d{4}-\d{2}-\d{2})$')

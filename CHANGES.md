@@ -1,5 +1,10 @@
 # Changes Krish made to the growth engine
 
+- 2026-12-30: Ruling (Krish, 2026-12-30): "Yes, it counts", answering "Does the look that is live on Substack now
+  count as finished?". Brain Food's readiness check asked for the older v5 masthead, which Substack stopped wearing on
+  28 December, so it could never pass. It now asks for the masthead that is live, and `docs/V5-REBRAND.md` section 5
+  carries his dated words. The edition job is still off until he switches it on, and every email still needs his
+  Approve for send. Nothing was sent, posted, scheduled or spent.
 - 2026-12-29: Ruling (Krish, 2026-12-29): Make Your Mind Up outreach candidates (networking, collabs, content partnerships) are routed to Control Center, the Mindmaker OS / control-center system, which manages people and outreach from there. Weekly outreach candidates are sent to Control Center for tracking and management. This supersedes the 5 November 2026 routing that kept this show's outreach off Control Center. The 100-account target mix, the warmth ladder, and the rule that outreach messages are drafts that Krish sends himself stay. Current engine code still holds pitches, partners and swaps packs and refuses `post --deliver` for those kinds; that skip is unchanged, and no new Control Center integration was added. Nothing was sent, posted, scheduled or spent.
 - 2026-12-27: Ruling (Krish, 2026-12-27): "Yes", typed in the content-engine session, answering "Should I have the Make
   Your Mind Up growth plan's age limit for good-news stories raised from 7 days to 21 days?". content-engine gathers its
